@@ -79,6 +79,41 @@
 
 .hero-visual:is(:hover, :focus-visible) .hero-art { transform: scale(1.035); }
 
+.hero-scene { position: relative; }
+.cat-motion { position: absolute; inset: 0; height: 100%; pointer-events: none; }
+.cat-motion[hidden], .cat-motion-control[hidden] { display: none; }
+
+.cat-motion-control {
+  position: absolute;
+  inset: 10px auto auto 10px;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid #d9d0f747;
+  border-radius: 50%;
+  color: #f3edf9;
+  background: #131224cf;
+  cursor: pointer;
+}
+
+.cat-motion-control:hover { background: #32284f; }
+.cat-motion-control::before {
+  content: '';
+  width: 11px;
+  height: 12px;
+  border-inline: 3px solid currentColor;
+}
+.cat-motion-control.is-paused::before {
+  width: 0;
+  height: 0;
+  margin-left: 3px;
+  border: 6px solid transparent;
+  border-right: 0;
+  border-left: 9px solid currentColor;
+}
+
 .works { padding-top: clamp(62px, 6vw, 96px); }
 .works .section-heading { margin-bottom: 26px; }
 .works .section-heading h2, .more .section-heading h2 { margin-top: 6px; }
