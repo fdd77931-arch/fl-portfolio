@@ -10,6 +10,7 @@
     precision highp float;
     varying vec2 uv;
     uniform sampler2D portrait;
+    uniform sampler2D silhouette;
     uniform vec3 motion;
     uniform float headAngle;
     const vec2 art = vec2(864.0, 576.0);
@@ -62,14 +63,83 @@
       float c = cos(angle), s = sin(angle);
       position = neck + mat2(c,s,-s,c) * (position-neck);
       float breath = region(position, vec2(454.0, 287.0), vec2(171.0, 168.0));
-      position += vec2(0.95, 2.75) * motion.x * breath;
+      position += vec2(0.95, 2.75) * motion.x * breath * (1.0 - smoothstep(343.0, 373.0, position.y));
       float ear = region(position, vec2(341.0, 174.0), vec2(47.0, 43.0));
       position += vec2(4.9, -2.0) * motion.z * ear;
       position = eyelid(position, vec2(446.0, 278.0), vec2(24.0, 20.5), -2.0);
       position = eyelid(position, vec2(518.0, 259.0), vec2(19.0, 20.5), -2.5);
-      gl_FragColor = texture2D(portrait, position / art);
+      vec2 pixel = uv * art;
+      if (pixel.y >= 373.) {
+        gl_FragColor = texture2D(portrait, uv);
+        return;
+      }
+      float fixedMatte = texture2D(silhouette, uv).g;
+      float movedCat = texture2D(silhouette, position / art).r;
+      vec3 studio = texture2D(portrait, uv).rgb;
+      if (fixedMatte > 0.001 && movedCat < 0.999) {
+        // Extend from the nearest uncovered studio pixels, past the old fur glow.
+        // Sample along the panel edge and chair rail to preserve their geometry.
+        vec2 direction = normalize(pixel - vec2(444., 289.));
+        if (pixel.x < 378.) {
+          direction = vec2(-1., -.105 * (1. - smoothstep(211.,238.,pixel.y)));
+        } else if (pixel.x > 546. || (pixel.x > 454. && pixel.y < 171.)) {
+          direction = vec2(1., 0.);
+        }
+        vec2 sampleAt = pixel;
+        for (int i = 0; i < 84; i++) {
+          sampleAt += direction;
+          if (texture2D(silhouette, sampleAt / art).g < .005) break;
+        }
+        vec3 extension = texture2D(portrait, sampleAt / art).rgb;
+        studio = mix(studio, extension, fixedMatte);
+      }
+      vec3 composite = mix(studio, texture2D(portrait, position / art).rgb, movedCat);
+      float shoulder = smoothstep(351., 373., pixel.y);
+      gl_FragColor = vec4(mix(composite, texture2D(portrait, uv).rgb, shoulder), 1.0);
     }
   `;
+
+  // Trace the ears, headband, headphones and shoulders in illustration coordinates.
+  function makeSilhouette() {
+    const matte = document.createElement('canvas');
+    matte.width = image.naturalWidth;
+    matte.height = image.naturalHeight;
+    const ctx = matte.getContext('2d');
+    ctx.scale(matte.width / 864, matte.height / 576);
+    ctx.fillStyle = 'black';
+    ctx.fillRect(0, 0, 864, 576);
+    ctx.fillStyle = 'white';
+    const cat = new Path2D(`
+      M 319 268
+      C 317 259 318 252 318 245
+      C 311 225 310 201 313 182
+      C 315 163 320 146 333 149
+      C 347 151 368 163 387 174
+      C 408 161 431 157 452 160
+      C 467 144 481 124 492 122
+      C 507 119 519 164 524 189
+      C 533 198 542 216 550 229
+      C 568 237 577 258 575 282
+      C 574 300 565 309 552 316
+      C 557 328 551 340 549 346
+      C 550 362 563 383 567 399
+      L 563 407 L 311 407
+      C 298 397 301 381 304 366
+      C 305 349 311 340 322 336
+      C 307 324 304 288 319 268 Z`);
+    // Red carries the moving silhouette; green also covers the stationary fur halo.
+    ctx.filter = 'blur(2.6px)';
+    ctx.fillStyle = ctx.strokeStyle = '#00ff00';
+    ctx.lineWidth = 14;
+    ctx.lineJoin = 'round';
+    ctx.stroke(cat);
+    ctx.fill(cat);
+    ctx.globalCompositeOperation = 'lighter';
+    ctx.filter = 'blur(1px)';
+    ctx.fillStyle = '#ff0000';
+    ctx.fill(cat);
+    return matte;
+  }
 
   function createRenderer() {
     const gl = canvas.getContext('webgl', { alpha: false, antialias: false });
@@ -105,12 +175,18 @@
     const point = gl.getAttribLocation(program, 'point');
     gl.enableVertexAttribArray(point);
     gl.vertexAttribPointer(point, 2, gl.FLOAT, false, 0, 0);
-    gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, image);
+    function bindTexture(name, unit, source) {
+      gl.activeTexture(gl.TEXTURE0 + unit);
+      gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, source);
+      gl.uniform1i(gl.getUniformLocation(program, name), unit);
+    }
+    bindTexture('portrait', 0, image);
+    bindTexture('silhouette', 1, makeSilhouette());
     const motion = gl.getUniformLocation(program, 'motion');
     const headAngle = gl.getUniformLocation(program, 'headAngle');
     gl.viewport(0, 0, canvas.width, canvas.height);

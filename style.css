@@ -74,10 +74,7 @@
   display: block;
   width: 100%;
   height: auto;
-  transition: transform .55s cubic-bezier(.2,.8,.2,1);
 }
-
-.hero-visual:is(:hover, :focus-visible) .hero-art { transform: scale(1.035); }
 
 .hero-scene { position: relative; }
 .cat-motion { position: absolute; inset: 0; height: 100%; pointer-events: none; }
