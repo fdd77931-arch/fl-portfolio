@@ -1,5 +1,37 @@
 [
   {
+    "id": "evaluator-case",
+    "name": "Agent 评测工作台",
+    "en": "Product-Focus LLM Evaluator",
+    "cat": "Agent Evaluation",
+    "kind": "AI",
+    "cover": "evaluator-preview.webp",
+    "image": "assets/evaluator-preview.webp",
+    "url": "evaluator/",
+    "intro": "从逐条复盘到版本回归，检验 Agent 的产品边界。",
+    "desc": "比较模型与策略，复盘失败样本，验证下一版能否上线。",
+    "tags": [
+      "失败模式",
+      "版本回归"
+    ],
+    "tech": [
+      "Next.js",
+      "FastAPI"
+    ],
+    "cta": "打开评测工作台",
+    "color": "cyan",
+    "metrics": [],
+    "scope": "公开版采用固定回放。",
+    "flow": [
+      "导入用例",
+      "批量评测",
+      "复盘失败",
+      "对比版本"
+    ],
+    "challenge": "自然语言回答可能掩盖工具漏调。",
+    "result": "把调用记录纳入验收条件。"
+  },
+  {
     "id": "healthinvest",
     "name": "HealthInvest AI",
     "cover": "healthinvest-terminal.webp",
