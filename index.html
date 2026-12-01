@@ -1,4 +1,4 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#101116"><meta name="description" content="方璐的个人作品集，收录产品案例与在线体验。"><meta property="og:title" content="FL. Portfolio — 方璐"><meta property="og:description" content="方璐的个人作品集，收录产品案例与在线体验。"><title>FL. Portfolio — 方璐</title><link rel="icon" href="assets/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="style.css?v=fixed-studio"><script defer src="app.js"></script><script defer src="hero-cat-motion.js?v=cat-greeting"></script></head><body><a class="skip" href="#main">跳到主要内容</a><header class="nav"><a class="logo" href="#" aria-label="FL 首页">FL<span>.</span></a><nav aria-label="主导航"><a class="paw-link" href="#works"><span class="paw-icon" aria-hidden="true"></span>项目</a><a class="paw-link" href="#about"><span class="paw-icon" aria-hidden="true"></span>关于</a><a class="paw-link" href="#experience"><span class="paw-icon" aria-hidden="true"></span>经历</a><a class="paw-link" href="#contact"><span class="paw-icon" aria-hidden="true"></span>联系</a></nav><button class="menu" aria-label="展开导航" aria-expanded="false">菜单</button></header><main id="main">
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#101116"><meta name="description" content="方璐的个人作品集，收录产品案例与在线体验。"><meta property="og:title" content="FL. Portfolio — 方璐"><meta property="og:description" content="方璐的个人作品集，收录产品案例与在线体验。"><title>FL. Portfolio — 方璐</title><link rel="icon" href="assets/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="style.css?v=fixed-studio"><script defer src="app.js"></script><script defer src="hero-cat-motion.js?v=cat-greeting"></script><link rel="stylesheet" href="inference/shelf.css"></head><body><a class="skip" href="#main">跳到主要内容</a><header class="nav"><a class="logo" href="#" aria-label="FL 首页">FL<span>.</span></a><nav aria-label="主导航"><a class="paw-link" href="#works"><span class="paw-icon" aria-hidden="true"></span>项目</a><a class="paw-link" href="#skills"><span class="paw-icon" aria-hidden="true"></span>Skills</a><a class="paw-link" href="#about"><span class="paw-icon" aria-hidden="true"></span>关于</a><a class="paw-link" href="#experience"><span class="paw-icon" aria-hidden="true"></span>经历</a><a class="paw-link" href="#contact"><span class="paw-icon" aria-hidden="true"></span>联系</a></nav><button class="menu" aria-label="展开导航" aria-expanded="false">菜单</button></header><main id="main">
 <section class="hero" id="top" aria-labelledby="hero-title">
  <div class="hero-content">
   <p class="hero-name">方璐 <span lang="en">FANG LU</span></p>
@@ -73,11 +73,11 @@
   <p>合并森林动物，从瓢虫出发，解锁图鉴并遇见森林之王。</p>
   <a class="project-case paw-link" href="forest-evolution.html"><span class="paw-icon" aria-hidden="true"></span>查看案例</a>
  </article><article class="project violet" data-category="Research">
-  <a class="visual" href="inference/kv/index.html"><div class="window-stage violet"><div class="browser-window"><img src="inference/kv/trends.png" alt="长上下文 KV Cache 淘汰实验实测趋势" loading="lazy"></div></div></a>
+  <a class="visual" href="inference/kv/index.html"><div class="window-stage bench-stage"><div class="browser-window"><img src="inference/kv/curves.png" alt="长上下文 KV Cache 淘汰实验实测趋势" loading="lazy"></div></div></a>
   <div class="project-meta">LLM Systems</div><h3><a href="inference/kv/index.html">长上下文 KV Cache 淘汰实验</a></h3>
   <p>在预训练 Qwen2.5-0.5B 上比较三种缓存策略的容量、速度与回答质量。</p><a class="project-case paw-link" href="inference/kv/index.html">查看实验</a>
  </article><article class="project violet" data-category="Research">
-  <a class="visual" href="inference/moe/index.html"><div class="window-stage violet"><div class="browser-window"><img src="inference/moe/trends.png" alt="Qwen-MoE 稀疏路由实验实测趋势" loading="lazy"></div></div></a>
+  <a class="visual" href="inference/moe/index.html"><div class="window-stage bench-stage"><div class="browser-window"><img src="inference/moe/curves.png" alt="Qwen-MoE 稀疏路由实验实测趋势" loading="lazy"></div></div></a>
   <div class="project-meta">LLM Systems</div><h3><a href="inference/moe/index.html">Qwen-MoE 稀疏路由实验</a></h3>
   <p>用两层、八专家的随机初始化模型，观察路由决策如何改变专家负载。</p><a class="project-case paw-link" href="inference/moe/index.html">查看实验</a>
  </article></div>
@@ -111,6 +111,9 @@
   <a class="more-jump paw-badge" href="https://fdd77931-arch.github.io/terminal-collect/?p=2026-09#/fill" target="_blank" rel="noopener noreferrer" aria-label="打开终端数据收集演示"><span class="paw-icon" aria-hidden="true"></span></a>
  </article></div>
 </section>
+<section id="skills" class="section skill-shelf" aria-labelledby="skills-title"><div class="section-heading"><h2 id="skills-title">我的 Skills</h2></div>
+<article class="skill-entry"><div><h3>LLM 推理评测</h3><p>在本机复测 KV Cache 淘汰与 MoE 路由策略，生成逐请求数据、性能曲线和实验报告。</p><a class="skill-download" href="inference/llm-inference-bench.zip" download>下载 Codex Skill ↓</a><details><summary>安装方法</summary><p>解压后，将 llm-inference-bench 文件夹放入 ~/.codex/skills/。打开新的 Codex 对话，输入调用示例即可开始测试。首次运行需安装 Python 依赖。</p></details></div>
+<div class="skill-invoke"><small>安装后的调用示例</small><code>$llm-inference-bench 快速测试</code><div><a href="inference/kv/index.html">KV Cache 实测 ↗</a>　<a href="inference/moe/index.html">MoE 实测 ↗</a></div></div></article></section>
 <section class="about section" id="about">
  <div class="about-grid"><h2>关于我</h2><div class="about-copy">
   <p class="large-copy">你好，我是方璐。</p>
