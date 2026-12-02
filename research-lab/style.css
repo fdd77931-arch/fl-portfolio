@@ -20,3 +20,7 @@ main>header {flex:none}
 #question {max-height:22dvh}
 #library {min-height:0; overflow:auto; padding-bottom:30px}
 @media(max-width:760px){.composer{padding-bottom:max(9px,env(safe-area-inset-bottom))}#transcript{padding-inline:0}.welcome{margin-top:12vh}}
+/* Keep the composer comfortably above the viewport edge. */
+#research {padding-bottom:clamp(48px,15dvh,150px)}
+@media(max-width:760px){#research{padding-bottom:clamp(36px,12dvh,96px)}}
+@media(max-height:540px){#research{padding-bottom:3dvh}}
