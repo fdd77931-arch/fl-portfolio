@@ -1,0 +1,89 @@
+'use strict';
+const $=id=>document.getElementById(id);
+const endpoint='https://fl-public-health-research.fdd77931-drug-safety.workers.dev/research';
+function read(key){try{return JSON.parse(localStorage.getItem('phlab-'+key))||[]}catch{return []}}
+function write(key,value){try{localStorage.setItem('phlab-'+key,JSON.stringify(value))}catch{}}
+let library=read('library'), history=read('history'), featured=[], current=null, request=null;
+const pages={research:'证据检索',library:'我的文献夹',forest:'森林图工作台'};
+function el(tag,txt,cls){const n=document.createElement(tag);if(txt!=null)n.textContent=txt;if(cls)n.className=cls;return n}
+function page(id){
+ Object.keys(pages).forEach(key=>$(key).hidden=key!==id);
+ document.querySelectorAll('[data-page]').forEach(b=>b.classList.toggle('active',b.dataset.page===id));
+ $('crumb').textContent=pages[id];document.querySelector('.nav').classList.remove('open');
+ if(id==='library')list($('saved'),library);
+}
+function indexNav(){
+ $('count').textContent=library.length;
+ $('history').replaceChildren(...history.map(item=>{let b=el('button',item.question);b.onclick=()=>{cancel();display(item);page('research')};return b}));
+}
+function list(node,items){
+ node.replaceChildren();
+ if(!items.length){node.append(el('p',node.id==='saved'?'在检索结果中点击「收藏」，即可在这里查看。':'未找到匹配文献。'));return}
+ items.forEach((a,i)=>{
+  const article=el('article',null,'paper');article.id=node.id+'-'+(i+1);
+  const info=el('div');info.append(el('div',[a.pubYear,a.journalTitle,'PMID '+a.id].filter(Boolean).join('　·　'),'meta'),el('h3',a.title));
+  const saved=library.some(row=>row.id===a.id),button=el('button',saved?'已收藏 ✓':'＋ 收藏');
+  button.setAttribute('aria-pressed',String(saved));
+  button.onclick=()=>{library=saved?library.filter(row=>row.id!==a.id):[a,...library];write('library',library);indexNav();list($('papers'),current?.articles||featured);if(!$('library').hidden)list($('saved'),library)};
+  const details=el('details'),summary=el('summary','查看摘要与来源'),link=el('a','打开 PubMed 原始记录 ↗');
+  link.href='https://pubmed.ncbi.nlm.nih.gov/'+encodeURIComponent(a.id)+'/';link.target='_blank';link.rel='noopener noreferrer';
+  details.append(summary,el('p',a.abstractText||'该记录未提供摘要。'),link);
+  article.append(info,button,details);node.append(article)
+ })
+}
+function display(item){
+ current=item;$('question').value=item?.question||'';$('findings').hidden=!item;$('notice').textContent='';
+ $('resultsTitle').textContent=item?'来源文献':'专题选读';
+ $('scope').textContent=item?item.articles.length+' 篇记录':'睡眠与 CKM 综合征';
+ if(item){
+  $('query').textContent=item.query;$('answer').replaceChildren();
+  for(const part of item.answer.split(/(\[\d+\])/g)){
+   const n=/^\[(\d+)\]$/.exec(part);
+   if(n&&item.articles[Number(n[1])-1]){
+    const link=el('a',part);link.href='#papers-'+n[1];link.onclick=()=>{document.querySelector(link.hash+' details').open=true};$('answer').append(link)
+   }else $('answer').append(document.createTextNode(part))
+  }
+ }
+ list($('papers'),item?.articles||featured);
+}
+function cancel(){if(request)request.abort();request=null;$('submit').disabled=false}
+async function search(question){
+ if(!question.trim())return $('question').focus();
+ cancel();const ctrl=new AbortController();request=ctrl;page('research');$('question').value=question;
+ $('submit').disabled=true;$('notice').textContent='正在解析问题、检索文献并整理摘要…';$('findings').hidden=true;$('papers').replaceChildren();$('resultsTitle').textContent='检索中';$('scope').textContent='';
+ const timer=setTimeout(()=>ctrl.abort(),90000);
+ try{
+  const res=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({question}),signal:ctrl.signal});
+  const payload=await res.json();if(!res.ok)throw Error(payload.error||'检索服务暂时不可用。');
+  if(request!==ctrl)return;
+  const item={question,...payload};history=[item,...history.filter(h=>h.question!==question)].slice(0,7);write('history',history);indexNav();display(item)
+ }catch(e){
+  if(request!==ctrl)return;
+  display(null);$('question').value=question;
+  $('notice').textContent=(e.name==='AbortError'?'检索超时。':e.message==='Failed to fetch'?'当前网络无法连接检索服务。':e.message)+' 可重新检索，或查看下方专题选读。'
+ }finally{clearTimeout(timer);if(request===ctrl){request=null;$('submit').disabled=false}}
+}
+$('menu').onclick=()=>document.querySelector('.nav').classList.toggle('open');
+document.querySelectorAll('[data-page]').forEach(b=>b.onclick=()=>page(b.dataset.page));
+$('new').onclick=()=>{cancel();display(null);page('research');$('question').focus()};
+$('ask').onsubmit=e=>{e.preventDefault();search($('question').value.trim())};
+document.querySelectorAll('.topics button').forEach(b=>b.onclick=()=>search(b.textContent));
+function draw(){
+ const parts=$('rows').value.trim().split(/\n/).map(s=>s.split(/[,，]/).map(v=>v.trim()));
+ if(parts.length>30||parts.some(r=>r.length!==4||!r[0]||r.slice(1).some(v=>!Number.isFinite(Number(v))||Number(v)<=0)||+r[2]>+r[1]||+r[1]>+r[3])){
+  $('plotstatus').textContent='请填写 1–30 行，所有数值为正数，且下限 ≤ 点估计 ≤ 上限。';$('plot').replaceChildren();$('export').disabled=true;return
+ }
+ const NS='http://www.w3.org/2000/svg',width=800,height=80+parts.length*48;
+ function svgNode(tag,attrs,text){let n=document.createElementNS(NS,tag);for(const [k,v] of Object.entries(attrs))n.setAttribute(k,v);if(text)n.textContent=text;return n}
+ const svg=svgNode('svg',{xmlns:NS,viewBox:'0 0 '+width+' '+height,role:'img','aria-label':'森林图，对数刻度，参考线为 1'});
+ const min=Math.min(0,...parts.map(r=>Math.log(+r[2])))-0.1,max=Math.max(0,...parts.map(r=>Math.log(+r[3])))+0.1;
+ const x=v=>175+(Math.log(v)-min)/(max-min)*360;
+ function line(x1,y1,x2,y2,color,dash){svg.append(svgNode('line',{x1,y1,x2,y2,stroke:color,'stroke-width':2,'stroke-dasharray':dash||'none'}))}
+ function label(x,y,value){svg.append(svgNode('text',{x,y,fill:'#254535','font-size':16,'font-family':'sans-serif'},value))}
+ label(16,28,'分组');label(575,28,$('metric').value+'（95% CI）');line(x(1),40,x(1),height-27,'#94a095','4 4');label(x(1)-4,height-9,'1');
+ parts.forEach(([name,est,lo,hi],i)=>{const y=61+i*48;label(16,y+5,name.slice(0,10));line(x(lo),y,x(hi),y,'#347451');line(x(lo),y-5,x(lo),y+5,'#347451');line(x(hi),y-5,x(hi),y+5,'#347451');svg.append(svgNode('circle',{cx:x(est),cy:y,r:6,fill:'#20583d'}));label(575,y+5,est+' ('+lo+'–'+hi+')')});
+ $('plot').replaceChildren(svg);$('plotstatus').textContent='已绘制 '+parts.length+' 组 · 对数刻度 · 虚线为无效值 1';$('export').disabled=false
+}
+$('draw').onsubmit=e=>{e.preventDefault();draw()};$('export').onclick=()=>{const a=el('a');const url=URL.createObjectURL(new Blob([$('plot').firstChild.outerHTML],{type:'image/svg+xml'}));a.href=url;a.download='forest-plot.svg';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)};
+indexNav();draw();
+fetch('collection.json').then(r=>r.json()).then(a=>{featured=a;if(!current&&!request)display(null)}).catch(()=>{$('notice').textContent='精选文献加载失败，请刷新重试。'});

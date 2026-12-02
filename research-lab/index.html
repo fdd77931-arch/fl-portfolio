@@ -1,0 +1,12 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#f7f7f2"><title>公共卫生科研平台 · 研究工作台</title><link rel="stylesheet" href="style.css"></head>
+<body><div class="shell"><aside class="nav"><a class="brand" href="./"><span class="mark" aria-hidden="true">✳</span> 公共卫生科研平台</a><button id="new" class="new">＋　新建研究</button><div class="group">工作空间</div><nav><button data-page="research" class="active">⌕　证据检索</button><button data-page="library">▤　我的文献夹 <small id="count">0</small></button><button data-page="forest">⊞　森林图工作台</button></nav><div class="group">最近研究</div><div id="history"></div><a class="back" href="../">←　返回作品集</a></aside>
+<main><header><button id="menu" aria-label="打开或收起导航">☰</button><span>研究工作台</span><i>/</i><strong id="crumb">证据检索</strong></header>
+<section id="research"><div class="hero"><div class="eyeline"><span></span> EVIDENCE WORKSPACE</div><h1>从一个研究问题开始<span>。</span></h1><p>检索公共卫生文献，逐条核对研究结论与摘要出处。</p></div>
+<form id="ask"><label class="sr" for="question">研究问题</label><textarea id="question" maxlength="450" placeholder="例如：睡眠规律性与 CKM 综合征人群的死亡风险有关吗？"></textarea><div class="tools"><span>文献证据检索</span><button class="primary" id="submit">检索证据　↗</button></div></form><div class="topics"><button>睡眠与 CKM 综合征</button><button>步行环境与高血压</button><button>体力活动与健康老龄化</button></div>
+<div id="notice" role="status" aria-live="polite"></div><div id="findings" hidden><div class="sectionhead"><h2>研究回答</h2></div><div id="answer"></div><details><summary>查看实际检索式</summary><code id="query"></code></details></div>
+<div class="sectionhead"><h2 id="resultsTitle">专题选读</h2><span id="scope">睡眠与 CKM 综合征</span></div><div id="papers"></div></section>
+<section id="library" hidden><div class="hero"><h1>我的文献夹<span>。</span></h1><p>保存在当前浏览器的研究文献。</p></div><div id="saved"></div></section>
+<section id="forest" hidden><div class="hero"><h1>森林图工作台<span>。</span></h1><p>录入或修改效应值与 95% 置信区间，再核对图上的点估计与参考线。</p></div><form id="draw"><label>效应量 <select id="metric"><option>HR</option><option>OR</option><option>RR</option></select></label><label for="rows">每行填写：组名, 点估计, 下限, 上限</label><textarea id="rows" rows="5">演示组 A,0.82,0.71,0.95
+演示组 B,1.08,0.84,1.39
+演示组 C,0.93,0.69,1.25</textarea><div class="tools"><span>初始值为教学示例</span><button class="primary">重绘森林图　↗</button></div></form><p id="plotstatus" role="status"></p><div id="plot"></div><button id="export">下载 SVG</button></section>
+</main></div><script src="app.js" defer></script></body></html>
