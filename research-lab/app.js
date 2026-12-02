@@ -21,7 +21,7 @@ function show(page){
 function clearFile(){$('figure').value='';$('attached').hidden=true}
 function select(t){
  busy?.abort();busy=null;$('submit').disabled=false;active=t;$('question').value='';clearFile();status('');
- show('research');render();nav();window.scrollTo(0,0);
+ show('research');render(true);nav();
 }
 function nav(){
  $('count').textContent=library.length;
@@ -39,10 +39,14 @@ function papers(node,items){
   d.append(el('p',a.abstractText||'这条记录没有提供摘要。'),url);row.append(info,toggle,d);node.append(row);
  });
 }
-function render(){
- const host=$('conversation');host.replaceChildren();
- $('research').querySelector('.topics').hidden=!!active?.turns.length;
- for(const turn of active?.turns||[]){
+function render(reset=false){
+ const host=$('conversation'), pane=$('transcript'), turns=active?.turns||[];
+ const follow=reset||pane.scrollHeight-pane.clientHeight-pane.scrollTop<48;
+ if(reset)host.replaceChildren();
+ const start=reset?0:Math.min(host.children.length,Math.max(0,turns.length-1));
+ $('research').querySelector('.welcome').hidden=!!turns.length;
+ for(let i=start;i<turns.length;i++){
+  const turn=turns[i];
   const row=el('article',null,'turn');row.append(el('p',turn.question,'question-bubble'));
   const pending=busy&&turn===active.turns.at(-1),steps=turn.steps||[];
   if(steps.length){const log=disclosure(pending?steps.at(-1):'处理记录 · '+steps.length+' 步','process'+(pending?' pending':''));log.open=!!pending;
@@ -64,8 +68,9 @@ function render(){
    row.append(next);
   }
   if(turn.failed&&!pending)row.append(button('重新提问',()=>{$('question').value=turn.question;$('question').focus()}));
-  host.append(row);
+  if(host.children[i])host.children[i].replaceWith(row);else host.append(row);
  }
+ if(follow)pane.scrollTop=pane.scrollHeight;
 }
 function chartEditor(turn){
  const box=el('div',null,'chart');box.innerHTML='<label>效应量 <select data-key="metric"><option>HR</option><option>OR</option><option>RR</option></select></label><label class="sr">组名、点估计、下限、上限</label><textarea data-key="rows" aria-label="组名、点估计、下限、上限" rows="3" placeholder="每行：组名, 点估计, 下限, 上限"></textarea><button type="button" data-key="redraw">确认数值并绘图</button><p data-key="plotstatus" role="status"></p><div data-key="plot"></div><button type="button" data-key="export" disabled>下载 SVG</button>';
@@ -90,7 +95,7 @@ async function submit(question,source=null){
  const turn={question,steps:[],answer:''};thread.turns.push(turn);const ctrl=new AbortController();busy=ctrl;
  const timer=setTimeout(()=>ctrl.abort(),120000);
  function step(s){if(active===thread&&busy===ctrl){turn.steps.push(s);render()}}
- $('submit').disabled=true;$('question').value='';clearFile();show('research');status('');nav();step('已收到问题');
+ $('submit').disabled=true;$('question').value='';clearFile();show('research');status('');nav();$('transcript').scrollTop=$('transcript').scrollHeight;step('已收到问题');
  try{
   if(file){
    const forest=/森林|置信区间|重绘|forest plot/i.test(question);
