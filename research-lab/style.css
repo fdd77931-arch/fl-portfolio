@@ -24,3 +24,23 @@ main>header {flex:none}
 #research {padding-bottom:clamp(48px,15dvh,150px)}
 @media(max-width:760px){#research{padding-bottom:clamp(36px,12dvh,96px)}}
 @media(max-height:540px){#research{padding-bottom:3dvh}}
+
+/* One composer: centred for a new conversation, docked once it has turns. */
+.composer > .topics {display:none}
+#research:has(.welcome:not([hidden])) {
+  justify-content:center;
+  padding-bottom:clamp(20px,5dvh,55px);
+  overflow:auto;
+}
+#research:has(.welcome:not([hidden])) #transcript {
+  flex:0 0 auto;
+  padding:0;
+}
+.welcome {margin:0 auto;text-align:center}
+#research:has(.welcome:not([hidden])) .composer {
+  width:min(100%,820px);
+  margin-inline:auto;
+}
+#research:has(.welcome:not([hidden])) .topics {
+  display:flex;justify-content:center;margin:12px 0 0;
+}
