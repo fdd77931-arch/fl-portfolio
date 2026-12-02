@@ -1,5 +1,38 @@
 [
   {
+    "id": "research-lab-case",
+    "name": "公共卫生科研平台",
+    "en": "Public Health Research Workspace",
+    "cat": "Research AI",
+    "kind": "Research",
+    "image": "assets/public-health-workspace.webp",
+    "cover": "public-health-workspace.webp",
+    "url": "research-lab/",
+    "desc": "从中文问题检索公共卫生证据，核对原文并复绘森林图。",
+    "intro": "在同一工作台完成文献检索、原文核对与图表复核。",
+    "tags": [
+      "证据检索",
+      "科研可视化"
+    ],
+    "tech": [
+      "Workers AI",
+      "PubMed",
+      "JavaScript"
+    ],
+    "cta": "进入研究工作台",
+    "color": "mint",
+    "metrics": [],
+    "scope": "网页公开版支持文献检索、收藏和森林图；完整方案评审在本地 Python 版运行。",
+    "flow": [
+      "提出研究问题",
+      "检索文献",
+      "核对出处",
+      "复绘图表"
+    ],
+    "challenge": "对照具体人群与效应值，核验生成回答。",
+    "result": "访客可检索公开文献、保存在本机并导出核对后的图表。"
+  },
+  {
     "id": "evaluator-case",
     "name": "Agent 评测工作台",
     "en": "Product-Focus LLM Evaluator",

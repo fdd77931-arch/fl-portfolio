@@ -47,14 +47,33 @@ function display(item){
  list($('papers'),item?.articles||featured);
 }
 function cancel(){if(request)request.abort();request=null;$('submit').disabled=false}
+async function directSearch(question,signal){
+ const pairs=[['睡眠','sleep'],['CKM','cardiovascular-kidney-metabolic'],['死亡','mortality'],['步行','walkability'],['高血压','hypertension'],['体力活动','physical activity'],['老龄化','healthy aging'],['糖尿病','diabetes'],['队列','cohort']];
+ const words=pairs.filter(([word])=>question.includes(word)).map(([,term])=>'"'+term+'"');
+ const query=/[一-龥]/.test(question)&&words.length?words.join(' AND '):question;
+ const url=new URL('https://www.ebi.ac.uk/europepmc/webservices/rest/search');
+ url.search=new URLSearchParams({query:'('+query+') AND SRC:MED',format:'json',resultType:'core',pageSize:'8'});
+ const res=await fetch(url,{signal});if(!res.ok)throw Error('文献服务暂时不可用。');
+ const data=await res.json();
+ const articles=data.resultList.result.map(a=>({id:a.id,title:a.title,pubYear:a.pubYear,journalTitle:a.journalInfo?.journal?.title||'',abstractText:(a.abstractText||'').replace(/<[^>]+>/g,' ')}));
+ return {query,articles,answer:'已切换到公开文献直连检索。'+(articles.length?'请展开下方原始摘要核对研究人群、方法与结局。':'未找到记录，可尝试英文主题词。')};
+}
 async function search(question){
  if(!question.trim())return $('question').focus();
  cancel();const ctrl=new AbortController();request=ctrl;page('research');$('question').value=question;
  $('submit').disabled=true;$('notice').textContent='正在解析问题、检索文献并整理摘要…';$('findings').hidden=true;$('papers').replaceChildren();$('resultsTitle').textContent='检索中';$('scope').textContent='';
  const timer=setTimeout(()=>ctrl.abort(),90000);
  try{
-  const res=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({question}),signal:ctrl.signal});
-  const payload=await res.json();if(!res.ok)throw Error(payload.error||'检索服务暂时不可用。');
+  let payload;
+  try{
+   const res=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({question}),signal:AbortSignal.any([ctrl.signal,AbortSignal.timeout(55000)])});
+   payload=await res.json();
+   if(!res.ok){if(res.status===429)throw Error(payload.error);payload=await directSearch(question,ctrl.signal)}
+  }catch(error){
+   if(ctrl.signal.aborted||error.message?.includes('频繁'))throw error;
+   $('notice').textContent='正在通过公开文献库直连检索…';
+   payload=await directSearch(question,ctrl.signal);
+  }
   if(request!==ctrl)return;
   const item={question,...payload};history=[item,...history.filter(h=>h.question!==question)].slice(0,7);write('history',history);indexNav();display(item)
  }catch(e){
@@ -87,3 +106,24 @@ function draw(){
 $('draw').onsubmit=e=>{e.preventDefault();draw()};$('export').onclick=()=>{const a=el('a');const url=URL.createObjectURL(new Blob([$('plot').firstChild.outerHTML],{type:'image/svg+xml'}));a.href=url;a.download='forest-plot.svg';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)};
 indexNav();draw();
 fetch('collection.json').then(r=>r.json()).then(a=>{featured=a;if(!current&&!request)display(null)}).catch(()=>{$('notice').textContent='精选文献加载失败，请刷新重试。'});
+
+const Recognition=window.SpeechRecognition||window.webkitSpeechRecognition;
+if(Recognition){
+ const voice=$('voice');voice.hidden=false;
+ voice.onclick=()=>{const mic=new Recognition();mic.lang='zh-CN';voice.disabled=true;voice.textContent='正在听…';
+ mic.onresult=e=>{$('question').value=($('question').value+' '+e.results[0][0].transcript).trim().slice(0,450);$('question').focus()};
+ mic.onerror=()=>{$('notice').textContent='未收到语音，可以直接键入问题。'};
+ mic.onend=()=>{voice.disabled=false;voice.textContent='语音输入'};mic.start()};
+}
+$('readFigure').onclick=async()=>{
+ const file=$('figure').files[0],status=$('readStatus');
+ if(!file||!['image/jpeg','image/png'].includes(file.type)||file.size>1500000){status.textContent='请选择 1.5 MB 以内的 PNG 或 JPEG。';return}
+ $('readFigure').disabled=true;status.textContent='正在读取图中标注的数值…';
+ try{
+  const res=await fetch(endpoint.replace('/research','/read-figure'),{method:'POST',headers:{'Content-Type':file.type},body:file,signal:AbortSignal.timeout(60000)});
+  const data=await res.json();if(!res.ok)throw Error(data.error);
+  if(!data.rows?.length)throw Error('没有读到完整的效应值及区间，请手动填写。');
+  $('rows').value=data.rows.map(row=>row.join(',')).join('\n');$('plot').replaceChildren();$('export').disabled=true;
+  $('plotstatus').textContent='';status.textContent='已填入候选数值。请核对组名、指标类型与区间，再点击重绘。';
+ }catch(e){status.textContent=e.message||'识别未完成，请手动填写。'}finally{$('readFigure').disabled=false}
+};
