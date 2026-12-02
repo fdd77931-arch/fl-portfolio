@@ -57,7 +57,12 @@ function render(){
   row.append(ans);
   if(articles.length){papers(list,articles);if(turn.query)refs.append(el('p','检索式：'+turn.query,'meta'));refs.append(list);row.append(refs)}
   if(turn.chart)row.append(chartEditor(turn));
-  if(!pending&&articles.length)row.append(button('基于这些文献起草方案',()=>submit('基于这些文献起草研究方案',turn)));
+  if(!pending&&articles.length){
+   const next=el('div',null,'next');
+   next.append(button('基于这些文献起草方案',()=>submit('基于这些文献起草研究方案',turn)),
+               button('这些研究有哪些局限？',()=>submit('结合前面讨论的主题，这些研究有哪些方法学局限？')));
+   row.append(next);
+  }
   if(turn.failed&&!pending)row.append(button('重新提问',()=>{$('question').value=turn.question;$('question').focus()}));
   host.append(row);
  }
@@ -70,6 +75,8 @@ function chartEditor(turn){
  field('rows').oninput=edit;field('metric').onchange=edit;
  field('redraw').onclick=()=>{draw(box);turn.chart.confirmed=!field('export').disabled;save()};
  if(turn.chart.confirmed)draw(box);
+ const explain=button('解读这些区间',()=>submit('请解读这些已核对的效应值和置信区间。',turn));
+ box.append(explain);
  field('export').onclick=()=>{const url=URL.createObjectURL(new Blob([field('plot').firstChild.outerHTML],{type:'image/svg+xml'}));const a=el('a');a.href=url;a.download='forest-plot.svg';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)};
  return box;
 }
@@ -92,6 +99,14 @@ async function submit(question,source=null){
    const res=await fetch(base+path,{method:'POST',headers:{'Content-Type':file.type},body:file,signal:ctrl.signal});const data=await res.json();if(!res.ok)throw Error(data.error);
    if(forest){turn.chart={rows:(data.rows||[]).map(r=>r.join(',')).join('\n'),metric:'HR'};turn.answer='请核对图中的组名、效应量类型与 95% 置信区间，再确认绘图。读不清的行可以手动补录。'}
    else turn.answer=data.answer;
+  }else if((source?.chart||(/解读|解释|跨过|包含.?1/.test(question)&&!/[重绘制]图/.test(question)&&thread.turns.at(-2)?.chart))){
+   const chart=(source||thread.turns.at(-2)).chart;
+   step('核对效应量、区间和参考值 1');
+   if(!chart.confirmed){turn.answer='请先在上一条回答里核对组名和区间，点击「确认数值并绘图」，再解读这些数值。'}
+   else{
+    const lines=chart.rows.trim().split(/\n/).map(s=>s.split(/[,，]/).map(v=>v.trim()));
+    turn.answer=lines.map(([name,est,lo,hi])=>name+'：'+chart.metric+' '+est+'（95% CI '+lo+'–'+hi+'），区间'+(+lo<=1&&+hi>=1?'包含 1。':+hi<1?'完全低于 1。':'完全高于 1。')).join('\n')+'\n\n效应方向还取决于结局编码和参照组。比较组间效应差异，需要交互检验或直接对比估计。';
+   }
   }else if(/森林图|forest plot/i.test(question)){
    step('准备效应量与区间核对表');
    const rows=question.split(/[\n；;]/).map(s=>s.trim()).filter(s=>/^[^,，]+[,，]\s*[\d.]+\s*[,，]\s*[\d.]+\s*[,，]\s*[\d.]+$/.test(s));
