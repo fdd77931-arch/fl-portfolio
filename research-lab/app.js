@@ -32,7 +32,7 @@ function list(node,items){
  })
 }
 function display(item){
- current=item;$('question').value=item?.question||'';$('findings').hidden=!item;$('notice').textContent='';
+ current=item;$('protocol').replaceChildren();$('plan').hidden=!item?.articles?.length;$('plan').disabled=false;$('question').value=item?.question||'';$('findings').hidden=!item;$('notice').textContent='';
  $('resultsTitle').textContent=item?'来源文献':'专题选读';
  $('scope').textContent=item?item.articles.length+' 篇记录':'睡眠与 CKM 综合征';
  if(item){
@@ -126,4 +126,16 @@ $('readFigure').onclick=async()=>{
   $('rows').value=data.rows.map(row=>row.join(',')).join('\n');$('plot').replaceChildren();$('export').disabled=true;
   $('plotstatus').textContent='';status.textContent='已填入候选数值。请核对组名、指标类型与区间，再点击重绘。';
  }catch(e){status.textContent=e.message||'识别未完成，请手动填写。'}finally{$('readFigure').disabled=false}
+};
+
+$('plan').onclick=async()=>{
+ const target=current;if(!target)return;
+ const area=$('protocol');$('plan').disabled=true;area.textContent='正在起草方案并进行方法学初审…';
+ try{
+  const res=await fetch(endpoint.replace('/research','/protocol'),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({question:target.question,pmids:target.articles.map(a=>a.id)}),signal:AbortSignal.timeout(90000)});
+  const data=await res.json();if(!res.ok)throw Error(data.error);
+  if(current!==target)return;
+  area.replaceChildren(el('h3','研究方案初稿'),el('p',data.plan),el('h3','方法学初审'),el('p',data.review));
+ }catch(e){if(current===target)area.textContent=e.message||'方案生成未完成。'}
+ finally{if(current===target)$('plan').disabled=false}
 };
