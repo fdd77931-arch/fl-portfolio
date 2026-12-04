@@ -1,5 +1,23 @@
 [
   {
+    "id": "antibody-hic",
+    "name": "治疗性抗体跨研究评测",
+    "en": "Cross-study antibody evaluation",
+    "cat": "Research AI",
+    "kind": "Research",
+    "image": "assets/antibody-hic-preview.webp",
+    "cover": "antibody-hic-preview.webp",
+    "url": "antibody-hic/",
+    "desc": "版本审计与蛋白质语言模型跨研究评测",
+    "color": "mint",
+    "cta": "查看评测",
+    "tech": [
+      "Python",
+      "ESM-2",
+      "scikit-learn"
+    ]
+  },
+  {
     "id": "research-lab-case",
     "name": "公共卫生科研平台",
     "en": "Public Health Research Workspace",
