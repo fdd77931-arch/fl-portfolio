@@ -165,14 +165,77 @@ function startShallowWater() {
   let onScreen = true;
   let resting = reducedMotion.matches;
   let splash = null;
-  canvas.addEventListener('pointerdown', event => {
-    const rect = canvas.getBoundingClientRect();
-    splash = { x: event.clientX - rect.left, y: event.clientY - rect.top, time };
-  }, { passive: true });
+  const poster = hero.querySelector('picture img');
+  const water = document.createElement('canvas');
+  const waterCtx = water.getContext('2d');
+  const waves = [];
+  let lastStroke = -Infinity;
+
+  function disturb(event, point, moving) {
+    if (event.target.closest('a,button')) return;
+    const now = performance.now();
+    if (moving && now - lastStroke < 85) return;
+    lastStroke = now;
+    const rect = hero.getBoundingClientRect();
+    splash = { x: point.clientX - rect.left, y: point.clientY - rect.top, time };
+    waves.push({ ...splash, born: now });
+    if (waves.length > 6) waves.shift();
+    if (!timer) tick(now);
+  }
+  // Receive native touches on the whole hero, including over transparent layers.
+  for (const type of ['touchstart', 'touchmove']) {
+    hero.addEventListener(type, event => {
+      if (event.touches.length === 1) disturb(event, event.touches[0], type === 'touchmove');
+    }, { passive: true, capture: true });
+  }
+  for (const type of ['pointerdown', 'pointermove']) {
+    hero.addEventListener(type, event => {
+      if (event.pointerType !== 'touch') disturb(event, event, type === 'pointermove');
+    }, { passive: true });
+  }
+
+  function drawWater(now) {
+    if (!poster.naturalWidth || !width || !height) return;
+    const w = water.width, h = water.height;
+    const cover = Math.max(w / poster.naturalWidth, h / poster.naturalHeight);
+    const sw = w / cover, sh = h / cover;
+    const left = (poster.naturalWidth - sw) / 2, top = (poster.naturalHeight - sh) / 2;
+    // Refract the actual seabed and lettering in narrow horizontal bands.
+    for (let y = 0; y < h; y += 3) {
+      const offset = 3.8 * Math.sin(y * .043 + time * 1.8) + 2.4 * Math.sin(y * .021 - time * 1.3);
+      const lift = 1.8 * Math.sin(y * .035 - time);
+      waterCtx.drawImage(poster, left, top + (y + 3 + lift) * (sh - 7/cover) / h,
+        sw, 3 / cover, offset - 8, y, w + 16, 3);
+    }
+    ctx.drawImage(water, 0, 0, width, height);
+    const duration = reducedMotion.matches ? 360 : 1400;
+    while (waves.length && now - waves[0].born >= duration) waves.shift();
+    for (const wave of waves) {
+      const progress = (now - wave.born) / duration;
+      for (const trailing of [0, 18]) {
+        const radius = 7 + progress * 115 - trailing;
+        if (radius < 4) continue;
+        ctx.save();
+        ctx.translate(wave.x, wave.y);
+        ctx.scale(1, .74);
+        ctx.beginPath();
+        ctx.arc(0, 0, radius, 0, Math.PI * 2);
+        ctx.arc(0, 0, Math.max(0, radius - 5), 0, Math.PI * 2, true);
+        ctx.clip();
+        ctx.scale(1.09, 1.09);
+        ctx.drawImage(water, -wave.x, -wave.y/.74, width, height/.74);
+        ctx.strokeStyle = 'rgba(208,255,250,' + (.75 * (1-progress)) + ')';
+        ctx.lineWidth = 2.4;
+        ctx.stroke();
+        ctx.restore();
+      }
+    }
+  }
   const fish = [[.12,.23,17], [.19,.26,13], [.24,.20,16], [.46,.39,19], [.54,.36,14], [.73,.17,15]];
 
   function draw() {
     ctx.clearRect(0, 0, width, height);
+    drawWater(performance.now());
     // Light travelling across the sand beneath the fish.
     const x = width * (.42 + .14 * Math.sin(time * .25));
     const light = ctx.createRadialGradient(x,height*.48,0,x,height*.48,width*.68);
@@ -207,9 +270,9 @@ function startShallowWater() {
 
   function tick(now) {
     timer = 0;
-    if (resting || !onScreen || document.hidden) { lastFrame = 0; return; }
+    if ((resting && !waves.length) || !onScreen || document.hidden) { lastFrame = 0; return; }
     if (!lastFrame || now - lastFrame >= 32) {
-      if (lastFrame) time += Math.min((now-lastFrame)/1000,.1);
+      if (lastFrame && !resting) time += Math.min((now-lastFrame)/1000,.1);
       lastFrame = now;
       draw();
     }
@@ -225,6 +288,8 @@ function startShallowWater() {
   }
   function resize() {
     width = hero.clientWidth; height = hero.clientHeight;
+    water.width = Math.max(1, Math.min(540, width));
+    water.height = Math.max(1, Math.round(height * water.width / width));
     const scale = Math.min(devicePixelRatio || 1, 1.5);
     surface.width = Math.round(width * scale); surface.height = Math.round(height * scale);
     ctx.setTransform(scale,0,0,scale,0,0);
@@ -242,7 +307,7 @@ function startShallowWater() {
 function enablePreviewRipples() {
   let lastRipple = -Infinity;
   function ripple(event) {
-    if (hero.classList.contains('is-live') || (reducedMotion.matches && !hero.classList.contains('is-shallow'))) return;
+    if (hero.classList.contains('is-live') || hero.classList.contains('is-shallow') || reducedMotion.matches) return;
     if (event.type === 'pointermove' && (event.pointerType !== 'touch' && event.buttons)) return;
     const now = performance.now();
     if (event.type === 'pointermove' && now - lastRipple < 110) return;
