@@ -147,15 +147,103 @@ async function start() {
   } catch (error) {
     // WebGL 不可用：保留 CSS 静态海面与全部文字、按钮
     console.warn('浅海场景不可用，显示静态海面。', error);
-    hero.classList.add('is-static');
+    startShallowWater();
   }
+}
+
+
+function startShallowWater() {
+  // A separate surface also works after a failed WebGL context allocation.
+  const surface = document.createElement('canvas');
+  surface.className = 'shoal-surface';
+  surface.setAttribute('aria-hidden', 'true');
+  canvas.before(surface);
+  const ctx = surface.getContext('2d');
+  if (!ctx) return;
+  hero.classList.add('is-shallow');
+  let width, height, time = 0, lastFrame = 0, timer = 0;
+  let onScreen = true;
+  let resting = reducedMotion.matches;
+  let splash = null;
+  canvas.addEventListener('pointerdown', event => {
+    const rect = canvas.getBoundingClientRect();
+    splash = { x: event.clientX - rect.left, y: event.clientY - rect.top, time };
+  }, { passive: true });
+  const fish = [[.12,.23,17], [.19,.26,13], [.24,.20,16], [.46,.39,19], [.54,.36,14], [.73,.17,15]];
+
+  function draw() {
+    ctx.clearRect(0, 0, width, height);
+    // Light travelling across the sand beneath the fish.
+    const x = width * (.42 + .14 * Math.sin(time * .25));
+    const light = ctx.createRadialGradient(x,height*.48,0,x,height*.48,width*.68);
+    light.addColorStop(0, 'rgba(193,249,225,.14)');
+    light.addColorStop(1, 'rgba(193,249,225,0)');
+    ctx.fillStyle = light;
+    ctx.fillRect(0,0,width,height);
+    fish.forEach(([start, depth, size], i) => {
+      const phase = time * 3 + i;
+      const px = ((start * width + time * (12 + i % 3)) % (width + 60)) - 30;
+      const py = height * depth + Math.sin(time * .55 + i) * 9;
+      ctx.save();
+      const distance = splash ? Math.hypot(px - splash.x, py - splash.y) : Infinity;
+      const age = splash ? time - splash.time : Infinity;
+      const dart = age < 1.6 ? Math.sin(Math.PI * age / 1.6) * Math.max(0,1-distance/150) : 0;
+      ctx.translate(px + 24*dart, py + (splash && py < splash.y ? -1 : 1)*12*dart);
+      ctx.rotate(Math.cos(time * .55 + i) * .23);
+      ctx.scale(size / 18, size / 18);
+      ctx.fillStyle = '#71b7bf';
+      ctx.beginPath();
+      ctx.moveTo(-5, 0);
+      ctx.lineTo(-12, -3 + Math.sin(phase)*2);
+      ctx.lineTo(-11, 3 + Math.sin(phase)*2);
+      ctx.fill();
+      const body = ctx.createLinearGradient(0,-3,0,3);
+      body.addColorStop(0,'#bbded9'); body.addColorStop(.42,'#629ba9'); body.addColorStop(1,'#316e80');
+      ctx.fillStyle = body;
+      ctx.beginPath(); ctx.ellipse(0,0,8,2.8,0,0,2*Math.PI); ctx.fill();
+      ctx.restore();
+    });
+  }
+
+  function tick(now) {
+    timer = 0;
+    if (resting || !onScreen || document.hidden) { lastFrame = 0; return; }
+    if (!lastFrame || now - lastFrame >= 32) {
+      if (lastFrame) time += Math.min((now-lastFrame)/1000,.1);
+      lastFrame = now;
+      draw();
+    }
+    timer = requestAnimationFrame(tick);
+  }
+  function sync() {
+    pauseBtn.hidden = false;
+    pauseBtn.classList.toggle('is-paused', resting);
+    pauseBtn.setAttribute('aria-pressed', String(resting));
+    pauseBtn.title = resting ? '播放海面动画' : '暂停海面动画';
+    pauseBtn.setAttribute('aria-label', pauseBtn.title);
+    if (!timer) tick(performance.now());
+  }
+  function resize() {
+    width = hero.clientWidth; height = hero.clientHeight;
+    const scale = Math.min(devicePixelRatio || 1, 1.5);
+    surface.width = Math.round(width * scale); surface.height = Math.round(height * scale);
+    ctx.setTransform(scale,0,0,scale,0,0);
+    draw();
+  }
+  resize();
+  window.addEventListener('resize', resize);
+  pauseBtn.addEventListener('click', () => { resting = !resting; sync(); });
+  reducedMotion.addEventListener('change', () => { resting = reducedMotion.matches; sync(); });
+  document.addEventListener('visibilitychange', sync);
+  new IntersectionObserver(([entry]) => { onScreen = entry.isIntersecting; sync(); }).observe(hero);
+  sync();
 }
 
 function enablePreviewRipples() {
   let lastRipple = -Infinity;
   function ripple(event) {
-    if (hero.classList.contains('is-live') || reducedMotion.matches) return;
-    if (event.type === 'pointermove' && (event.pointerType === 'touch' || event.buttons)) return;
+    if (hero.classList.contains('is-live') || (reducedMotion.matches && !hero.classList.contains('is-shallow'))) return;
+    if (event.type === 'pointermove' && (event.pointerType !== 'touch' && event.buttons)) return;
     const now = performance.now();
     if (event.type === 'pointermove' && now - lastRipple < 110) return;
     lastRipple = now;
@@ -169,7 +257,7 @@ function enablePreviewRipples() {
     ring.animate([
       { transform: 'translate(-50%, -50%) scale(.18)', opacity: .8 },
       { transform: 'translate(-50%, -50%) scale(1)', opacity: 0 }
-    ], { duration: 850, easing: 'ease-out' }).finished.then(() => ring.remove());
+    ], { duration: reducedMotion.matches ? 220 : 850, easing: 'ease-out' }).finished.then(() => ring.remove());
   }
   canvas.addEventListener('pointermove', ripple, { passive: true });
   canvas.addEventListener('pointerdown', ripple, { passive: true });
@@ -177,5 +265,6 @@ function enablePreviewRipples() {
 
 if (canvas && hero && pauseBtn) {
   enablePreviewRipples();
-  start();
+  if (matchMedia('(pointer: coarse)').matches || navigator.maxTouchPoints > 0) startShallowWater();
+  else start();
 }

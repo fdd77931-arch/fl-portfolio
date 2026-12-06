@@ -507,3 +507,7 @@ main:has(.sea-hero) .section h2 {
   border: 1px solid #e4fff5bf;
   box-shadow: inset 0 2px 4px #f4ffff50, 0 2px 3px #164d5d60;
 }
+
+.shoal-surface { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; pointer-events: none; }
+.sea-hero.is-shallow .sea-pause { display: grid; }
+.sea-hero.is-shallow .preview-ripple { border-width: 2px; width: 110px; height: 82px; }
