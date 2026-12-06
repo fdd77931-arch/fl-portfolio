@@ -151,4 +151,4 @@ async function start() {
   }
 }
 
-if (canvas && hero && pauseBtn) start();
+if (canvas && hero && pauseBtn && !matchMedia('(pointer: coarse), (hover: none) and (max-width: 900px)').matches) start();
