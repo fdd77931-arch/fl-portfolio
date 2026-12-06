@@ -71,7 +71,7 @@ function syncMotion() {
   }
 }
 
-async function start() {
+async function start(stopPreview) {
   try {
     const [{ createScene }, { worldAtHours }] = await Promise.all([
       import('./sea/water-object-study/coastal-scene.js'),
@@ -83,6 +83,7 @@ async function start() {
     coast = await createScene(canvas);
     coast.resize();
     paint(0, false);
+    stopPreview();
     hero.classList.add('is-live');
     syncMotion();
 
@@ -91,7 +92,7 @@ async function start() {
     let down = null;
     const interactive = () => coast && !paused && !reducedMotion.matches;
     canvas.addEventListener('pointermove', (e) => {
-      if (e.pointerType === 'touch' || !interactive()) return;
+      if (!e.isPrimary || !interactive()) return;
       const hit = coast.hit(e.clientX, e.clientY, world);
       if (!hit) { prev = null; coast.endPointer(); return; }
       const now = performance.now();
@@ -106,6 +107,7 @@ async function start() {
       const hit = coast.hit(e.clientX, e.clientY, world);
       down = { x: e.clientX, y: e.clientY, time: performance.now(), type: e.pointerType, moved: false };
       prev = null;
+      if (hit) prev = { uv: hit.uv, time: performance.now() };
       if (hit && e.pointerType === 'mouse') {
         coast.inject({ from: hit.uv, to: hit.uv, strength: 0.0036, radius: hit.brushRadius * 1.35 });
       }
@@ -147,7 +149,7 @@ async function start() {
   } catch (error) {
     // WebGL 不可用：保留 CSS 静态海面与全部文字、按钮
     console.warn('浅海场景不可用，显示静态海面。', error);
-    startShallowWater();
+    // Keep the running lightweight surface if WebGL initialization fails.
   }
 }
 
@@ -159,7 +161,9 @@ function startShallowWater() {
   surface.setAttribute('aria-hidden', 'true');
   canvas.before(surface);
   const ctx = surface.getContext('2d');
-  if (!ctx) return;
+  if (!ctx) return () => {};
+  const lifecycle = new AbortController();
+  const signal = lifecycle.signal;
   hero.classList.add('is-shallow');
   let width, height, time = 0, lastFrame = 0, timer = 0;
   let onScreen = true;
@@ -169,29 +173,33 @@ function startShallowWater() {
   const water = document.createElement('canvas');
   const waterCtx = water.getContext('2d');
   const waves = [];
-  let lastStroke = -Infinity;
-
+  let previous = null;
   function disturb(event, point, moving) {
     if (event.target.closest('a,button')) return;
     const now = performance.now();
-    if (moving && now - lastStroke < 85) return;
-    lastStroke = now;
     const rect = hero.getBoundingClientRect();
-    splash = { x: point.clientX - rect.left, y: point.clientY - rect.top, time };
-    waves.push({ ...splash, born: now });
-    if (waves.length > 6) waves.shift();
+    const current = { x: point.clientX - rect.left, y: point.clientY - rect.top, born: now };
+    const from = moving && previous && now-previous.born < 180 ? previous : current;
+    if (moving && from !== current && Math.hypot(current.x-from.x,current.y-from.y) < 3) return;
+    waves.push({ from, to: current, born: now });
+    if (waves.length > 64) waves.shift();
+    previous = current;
+    splash = { ...current, time };
     if (!timer) tick(now);
+  }
+  for (const type of ['touchend', 'touchcancel', 'pointerleave']) {
+    hero.addEventListener(type, () => { previous = null; }, { signal });
   }
   // Receive native touches on the whole hero, including over transparent layers.
   for (const type of ['touchstart', 'touchmove']) {
     hero.addEventListener(type, event => {
       if (event.touches.length === 1) disturb(event, event.touches[0], type === 'touchmove');
-    }, { passive: true, capture: true });
+    }, { passive: true, capture: true, signal });
   }
   for (const type of ['pointerdown', 'pointermove']) {
     hero.addEventListener(type, event => {
       if (event.pointerType !== 'touch') disturb(event, event, type === 'pointermove');
-    }, { passive: true });
+    }, { passive: true, signal });
   }
 
   function drawWater(now) {
@@ -212,21 +220,25 @@ function startShallowWater() {
     while (waves.length && now - waves[0].born >= duration) waves.shift();
     for (const wave of waves) {
       const progress = (now - wave.born) / duration;
-      for (const trailing of [0, 18]) {
-        const radius = 7 + progress * 115 - trailing;
-        if (radius < 4) continue;
+      const {from, to} = wave;
+      const dx = to.x-from.x, dy = to.y-from.y;
+      const length = Math.hypot(dx, dy);
+      const spread = 4 + 22 * progress;
+      const angle = Math.atan2(dy, dx);
+      // Re-sample the seabed on both banks of the connected stroke.
+      for (const side of [-1, 1]) {
+        const nx = -Math.sin(angle)*side, ny = Math.cos(angle)*side;
         ctx.save();
-        ctx.translate(wave.x, wave.y);
-        ctx.scale(1, .74);
+        ctx.translate(from.x+nx*spread, from.y+ny*spread);
+        ctx.rotate(angle);
         ctx.beginPath();
-        ctx.arc(0, 0, radius, 0, Math.PI * 2);
-        ctx.arc(0, 0, Math.max(0, radius - 5), 0, Math.PI * 2, true);
+        ctx.moveTo(-4,0);
+        ctx.bezierCurveTo(0,-spread*.52,length,-spread*.52,length+4,0);
+        ctx.bezierCurveTo(length,spread*.48,0,spread*.48,-4,0);
         ctx.clip();
-        ctx.scale(1.09, 1.09);
-        ctx.drawImage(water, -wave.x, -wave.y/.74, width, height/.74);
-        ctx.strokeStyle = 'rgba(208,255,250,' + (.75 * (1-progress)) + ')';
-        ctx.lineWidth = 2.4;
-        ctx.stroke();
+        ctx.rotate(-angle);
+        ctx.globalAlpha = (1-progress)*.95;
+        ctx.drawImage(water,-from.x-nx*(spread-6),-from.y-ny*(spread-6),width,height);
         ctx.restore();
       }
     }
@@ -296,41 +308,24 @@ function startShallowWater() {
     draw();
   }
   resize();
-  window.addEventListener('resize', resize);
-  pauseBtn.addEventListener('click', () => { resting = !resting; sync(); });
-  reducedMotion.addEventListener('change', () => { resting = reducedMotion.matches; sync(); });
-  document.addEventListener('visibilitychange', sync);
-  new IntersectionObserver(([entry]) => { onScreen = entry.isIntersecting; sync(); }).observe(hero);
+  window.addEventListener('resize', resize, { signal });
+  pauseBtn.addEventListener('click', () => { resting = !resting; sync(); }, { signal });
+  reducedMotion.addEventListener('change', () => { resting = reducedMotion.matches; sync(); }, { signal });
+  document.addEventListener('visibilitychange', sync, { signal });
+  const observer = new IntersectionObserver(([entry]) => { onScreen = entry.isIntersecting; sync(); });
+  observer.observe(hero);
   sync();
-}
-
-function enablePreviewRipples() {
-  let lastRipple = -Infinity;
-  function ripple(event) {
-    if (hero.classList.contains('is-live') || hero.classList.contains('is-shallow') || reducedMotion.matches) return;
-    if (event.type === 'pointermove' && (event.pointerType !== 'touch' && event.buttons)) return;
-    const now = performance.now();
-    if (event.type === 'pointermove' && now - lastRipple < 110) return;
-    lastRipple = now;
-    const rect = hero.getBoundingClientRect();
-    const ring = document.createElement('span');
-    ring.className = 'preview-ripple';
-    ring.setAttribute('aria-hidden', 'true');
-    ring.style.left = (event.clientX - rect.left) + 'px';
-    ring.style.top = (event.clientY - rect.top) + 'px';
-    hero.append(ring);
-    ring.animate([
-      { transform: 'translate(-50%, -50%) scale(.18)', opacity: .8 },
-      { transform: 'translate(-50%, -50%) scale(1)', opacity: 0 }
-    ], { duration: reducedMotion.matches ? 220 : 850, easing: 'ease-out' }).finished.then(() => ring.remove());
-  }
-  canvas.addEventListener('pointermove', ripple, { passive: true });
-  canvas.addEventListener('pointerdown', ripple, { passive: true });
+  return () => {
+    paused = resting && !reducedMotion.matches;
+    lifecycle.abort();
+    observer.disconnect();
+    cancelAnimationFrame(timer);
+    surface.remove();
+    hero.classList.remove('is-shallow');
+  };
 }
 
 if (canvas && hero && pauseBtn) {
-  enablePreviewRipples();
-  // Keep the shared portfolio URL responsive even on software-rendered desktops.
-  if (new URLSearchParams(location.search).get('sea') === '3d') start();
-  else startShallowWater();
+  const stopPreview = startShallowWater();
+  start(stopPreview);
 }
