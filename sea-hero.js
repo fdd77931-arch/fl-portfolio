@@ -288,7 +288,7 @@ function startShallowWater() {
   }
   function resize() {
     width = hero.clientWidth; height = hero.clientHeight;
-    water.width = Math.max(1, Math.min(540, width));
+    water.width = Math.max(1, Math.min(960, width));
     water.height = Math.max(1, Math.round(height * water.width / width));
     const scale = Math.min(devicePixelRatio || 1, 1.5);
     surface.width = Math.round(width * scale); surface.height = Math.round(height * scale);
@@ -330,6 +330,7 @@ function enablePreviewRipples() {
 
 if (canvas && hero && pauseBtn) {
   enablePreviewRipples();
-  if (matchMedia('(pointer: coarse)').matches || navigator.maxTouchPoints > 0) startShallowWater();
-  else start();
+  // Keep the shared portfolio URL responsive even on software-rendered desktops.
+  if (new URLSearchParams(location.search).get('sea') === '3d') start();
+  else startShallowWater();
 }
