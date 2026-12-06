@@ -25,7 +25,7 @@
     "kind": "Research",
     "image": "assets/public-health-chat.webp",
     "cover": "public-health-chat.webp",
-    "url": "research-lab/",
+    "url": "https://fdd77931-arch.github.io/fl-portfolio/research-lab/index.html",
     "desc": "从中文问题检索公共卫生证据，核对原文并复绘森林图。",
     "intro": "在同一工作台完成文献检索、原文核对与图表复核。",
     "tags": [
