@@ -1,5 +1,23 @@
 [
   {
+    "id": "medical-rag",
+    "name": "医疗 RAG 评测实验室",
+    "en": "Medical RAG Evaluation Lab",
+    "cat": "Healthcare AI",
+    "kind": "AI",
+    "image": "assets/medical-rag.webp",
+    "cover": "medical-rag.webp",
+    "url": "medical-rag/index.html",
+    "desc": "比较两种检索策略，逐题追踪证据、回答与奖励模型偏好。",
+    "color": "mint",
+    "cta": "查看实验",
+    "tech": [
+      "PyTorch",
+      "Qwen",
+      "RRF"
+    ]
+  },
+  {
     "id": "antibody-hic",
     "name": "治疗性抗体跨研究评测",
     "en": "Cross-study antibody evaluation",
