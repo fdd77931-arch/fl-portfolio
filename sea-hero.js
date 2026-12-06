@@ -82,8 +82,8 @@ async function start() {
     if (reducedMotion.matches) openT = 1;
     coast = await createScene(canvas);
     coast.resize();
-    hero.classList.add('is-live');
     paint(0, false);
+    hero.classList.add('is-live');
     syncMotion();
 
     // 指针划过：把经过的水面连成细涟漪
@@ -151,4 +151,31 @@ async function start() {
   }
 }
 
-if (canvas && hero && pauseBtn) start();
+function enablePreviewRipples() {
+  let lastRipple = -Infinity;
+  function ripple(event) {
+    if (hero.classList.contains('is-live') || reducedMotion.matches) return;
+    if (event.type === 'pointermove' && (event.pointerType === 'touch' || event.buttons)) return;
+    const now = performance.now();
+    if (event.type === 'pointermove' && now - lastRipple < 110) return;
+    lastRipple = now;
+    const rect = hero.getBoundingClientRect();
+    const ring = document.createElement('span');
+    ring.className = 'preview-ripple';
+    ring.setAttribute('aria-hidden', 'true');
+    ring.style.left = (event.clientX - rect.left) + 'px';
+    ring.style.top = (event.clientY - rect.top) + 'px';
+    hero.append(ring);
+    ring.animate([
+      { transform: 'translate(-50%, -50%) scale(.18)', opacity: .8 },
+      { transform: 'translate(-50%, -50%) scale(1)', opacity: 0 }
+    ], { duration: 850, easing: 'ease-out' }).finished.then(() => ring.remove());
+  }
+  canvas.addEventListener('pointermove', ripple, { passive: true });
+  canvas.addEventListener('pointerdown', ripple, { passive: true });
+}
+
+if (canvas && hero && pauseBtn) {
+  enablePreviewRipples();
+  start();
+}
