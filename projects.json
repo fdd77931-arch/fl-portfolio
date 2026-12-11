@@ -298,10 +298,10 @@
       "React",
       "TypeScript"
     ],
-    "url": null,
+    "url": "demos/pharmagenome/",
     "color": "violet",
     "metrics": [],
-    "scope": "本地作品，尚未配置公开演示。BeOne 案例为截至 2025-06-30 的历史快照，保留研究缺口。",
+    "scope": "BeOne 案例为截至 2025-06-30 的历史快照，保留研究缺口。",
     "flow": [
       "公开资料研究",
       "证据核验",
@@ -329,10 +329,10 @@
       "JavaScript",
       "WebRTC"
     ],
-    "url": null,
+    "url": "https://fdd77931-arch.github.io/splendor-duel/",
     "color": "gold",
     "metrics": [],
-    "scope": "本地代码包含热座与联机相关实现；公开链接待补充，联机未在本次复测。",
+    "scope": "支持双人热座对局。",
     "flow": [
       "游戏状态",
       "玩家动作",
@@ -340,7 +340,7 @@
       "胜利判定"
     ],
     "challenge": "将桌游规则拆成明确状态和可验证动作，同时保持交互易懂。",
-    "result": "实现卡牌购买、预订、皇冠与双人对战等机制；演示入口待部署。",
+    "result": "实现卡牌购买、预订、皇冠与双人对战等机制。",
     "image": "assets/splendor-screen.webp"
   },
   {
