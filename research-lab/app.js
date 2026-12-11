@@ -7,10 +7,35 @@ function el(tag,text,cls){const n=document.createElement(tag);if(text!=null)n.te
 function button(text,action,cls){const n=el('button',text,cls);n.type='button';n.onclick=action;return n}
 function disclosure(label,cls){const node=el('details',null,cls);node.append(el('summary',label));return node}
 const library=read('library');
-let threads=read('threads-v2');
-if(!threads.length)threads=read('history').map(item=>({title:item.question,turns:[item]}));
-let active=null, busy=null;
-function save(){write('threads-v2',threads.slice(0,20))}
+const prefix='phlab-turn-v3:';
+function loadThreads(){
+ const grouped=new Map();
+ let legacy=read('threads-v2');
+ if(!legacy.length)legacy=read('history').map(t=>({title:t.question,turns:[t]}));
+ function add(threadId,title,turn){
+  if(!grouped.has(threadId))grouped.set(threadId,{id:threadId,title,turns:[]});
+  const turns=grouped.get(threadId).turns, i=turns.findIndex(t=>t.id===turn.id);
+  if(i<0)turns.push(turn);else turns[i]=turn;
+ }
+ legacy.forEach((t,i)=>t.turns.forEach((turn,j)=>add('legacy-'+i,t.title,{...turn,id:'legacy-'+i+'-'+j,time:-100000*i+j})));
+ try{
+  for(const key of Object.keys(localStorage).filter(k=>k.startsWith(prefix))){
+   const {threadId,title,turn}=JSON.parse(localStorage.getItem(key));add(threadId,title,turn);
+  }
+ }catch{status('部分本地记忆未能读取。')}
+ for(const t of grouped.values())t.turns.sort((a,b)=>a.time-b.time||a.id.localeCompare(b.id));
+ return [...grouped.values()].sort((a,b)=>b.turns.at(-1).time-a.turns.at(-1).time);
+}
+let threads=loadThreads(),active=null,busy=null;
+function saveTurn(thread,turn){
+ try{localStorage.setItem(prefix+turn.id,JSON.stringify({threadId:thread.id,title:thread.title,turn}))}
+ catch{status('本轮未能保存到浏览器，关闭窗口前请保留所需内容。')}
+}
+function refresh(){
+ const id=active?.id;
+ threads=loadThreads();active=threads.find(t=>t.id===id)||active;nav();render(true);
+}
+window.addEventListener('storage',e=>{if(e.key?.startsWith(prefix)&&!busy)refresh()});
 function status(text){$('notice').textContent=text}
 function show(page){
  $('research').hidden=page!=='research';$('library').hidden=page!=='library';
@@ -19,11 +44,17 @@ function show(page){
  document.querySelector('.nav').classList.remove('open');if(page==='library')papers($('saved'),library);
 }
 function clearFile(){$('figure').value='';$('attached').hidden=true}
+function rememberThread(t){try{sessionStorage.setItem('phlab-active',t?.id||'')}catch{}}
 function select(t){
- busy?.abort();busy=null;$('submit').disabled=false;active=t;$('question').value='';clearFile();status('');
+ rememberThread(t);
+ busy?.abort();busy=null;$('submit').disabled=false;active=t;$('memory').value='';$('question').value='';clearFile();status('');
  show('research');render(true);nav();
 }
 function nav(){
+ const memory=$('memory'),chosen=memory.value;
+ memory.replaceChildren(new Option('仅当前对话',''));
+ for(const t of threads.filter(t=>t.id!==active?.id))memory.add(new Option(t.title,t.id));
+ if([...memory.options].some(o=>o.value===chosen))memory.value=chosen;
  $('count').textContent=library.length;
  $('history').replaceChildren(...threads.map(t=>{const b=button(t.title,()=>select(t));b.classList.toggle('active',t===active);return b}));
 }
@@ -53,10 +84,24 @@ function render(reset=false){
    const ol=el('ol');steps.forEach(s=>ol.append(el('li',s)));log.append(ol);row.append(log)}
   const ans=el('div',null,'reply'),articles=turn.articles||[];
   const refs=disclosure('查看回答来源 · '+articles.length+' 条','evidence'),list=el('div');
-  for(const part of String(turn.answer||'').split(/(\[\d+\])/g)){
+  if(turn.memoryTitle)row.append(el('small','本轮引用对话 · '+turn.memoryTitle,'origin'));
+  for(const paragraph of String(turn.answer||'').split(/\n\s*\n/).filter(Boolean)){
+   const cited=[...paragraph.matchAll(/\[(\d+)\]/g)].map(m=>articles[+m[1]-1]).filter(Boolean);
+   const stepsText=steps.join(' ');
+   const crossref=stepsText.includes('向 Crossref');
+   let label=turn.failed?'处理状态':turn.origin;
+   if(!label&&crossref)label='数据库核查 · Crossref';
+   if(!label&&articles.some(a=>a.journalTitle==='公式计算')&&paragraph.includes('计算'))label='公式计算';
+   if(!label&&cited.length)label='RAG · '+[...new Set(cited.map(a=>a.journalTitle==='方法学参考资料'?'方法学资料库':/^\d+$/.test(a.id)?'医学文献':'参考资料'))].join('、')+' · 模型整理';
+   if(!label&&turn.query&&!articles.length&&turn.answer.startsWith('本轮未取到'))label='文献检索状态';
+   if(!label)label=stepsText.includes('整理回答')||stepsText.includes('起草研究')||turn.generated?'模型生成 · 本段无直接引文':'历史回答 · 来源未记录';
+   ans.append(el('small',label,'origin'));
+   const block=el('div');ans.append(block);
+  for(const part of paragraph.split(/(\[\d+\])/g)){
    const num=/^\[(\d+)\]$/.exec(part);
-   if(num&&articles[+num[1]-1])ans.append(button(part,()=>{refs.open=true;const target=list.children[+num[1]-1];target.querySelector('details').open=true;target.scrollIntoView({block:'nearest'})},'citation'));
-   else ans.append(document.createTextNode(part));
+   if(num&&articles[+num[1]-1])block.append(button(part,()=>{refs.open=true;const target=list.children[+num[1]-1];target.querySelector('details').open=true;target.scrollIntoView({block:'nearest'})},'citation'));
+   else block.append(document.createTextNode(part));
+  }
   }
   row.append(ans);
   if(articles.length){papers(list,articles);if(turn.query)refs.append(el('p','检索式：'+turn.query,'meta'));refs.append(list);row.append(refs)}
@@ -73,12 +118,13 @@ function render(reset=false){
  if(follow)pane.scrollTop=pane.scrollHeight;
 }
 function chartEditor(turn){
+ const thread=active;
  const box=el('div',null,'chart');box.innerHTML='<label>效应量 <select data-key="metric"><option>HR</option><option>OR</option><option>RR</option></select></label><label class="sr">组名、点估计、下限、上限</label><textarea data-key="rows" aria-label="组名、点估计、下限、上限" rows="3" placeholder="每行：组名, 点估计, 下限, 上限"></textarea><button type="button" data-key="redraw">确认数值并绘图</button><p data-key="plotstatus" role="status"></p><div data-key="plot"></div><button type="button" data-key="export" disabled>下载 SVG</button>';
  const field=k=>box.querySelector('[data-key="'+k+'"]');
  field('metric').value=turn.chart.metric;field('rows').value=turn.chart.rows;
- const edit=()=>{Object.assign(turn.chart,{rows:field('rows').value,metric:field('metric').value,confirmed:false});field('plot').replaceChildren();field('export').disabled=true;field('plotstatus').textContent='';save()};
+ const edit=()=>{Object.assign(turn.chart,{rows:field('rows').value,metric:field('metric').value,confirmed:false});field('plot').replaceChildren();field('export').disabled=true;field('plotstatus').textContent='';saveTurn(thread,turn)};
  field('rows').oninput=edit;field('metric').onchange=edit;
- field('redraw').onclick=()=>{draw(box);turn.chart.confirmed=!field('export').disabled;save()};
+ field('redraw').onclick=()=>{draw(box);turn.chart.confirmed=!field('export').disabled;saveTurn(thread,turn)};
  if(turn.chart.confirmed)draw(box);
  const explain=button('解读这些区间',()=>submit('请解读这些已核对的效应值和置信区间。',turn));
  box.append(explain);
@@ -89,10 +135,13 @@ async function submit(question,source=null){
  if(busy)return;
  const file=$('figure').files[0];question=question.trim()||(file?'请解读这张科研图片':'');if(!question)return $('question').focus();
  if(file&&(!['image/png','image/jpeg'].includes(file.type)||file.size>1500000)){status('请选择 1.5 MB 以内的 PNG 或 JPEG 图片。');return}
- if(!active){active={title:question,turns:[]};threads.unshift(active)}
- const thread=active,prior=thread.turns.filter(t=>!t.failed).slice(-8).map(({question,answer})=>({question,answer}));
- const evidence=source||[...thread.turns].reverse().find(t=>t.articles?.length);
- const turn={question,steps:[],answer:''};thread.turns.push(turn);const ctrl=new AbortController();busy=ctrl;
+ if(!active){active={id:crypto.randomUUID(),title:question,turns:[]};threads.unshift(active);rememberThread(active)}
+ const thread=active, memory=threads.find(t=>t.id===$('memory').value&&t.id!==thread.id);
+ const current=thread.turns.filter(t=>!t.failed&&t.answer);
+ const recalled=memory?.turns.filter(t=>!t.failed&&t.answer).slice(-3)||[];
+ const prior=[...recalled,...current.slice(-(8-recalled.length))].map(({question,answer})=>({question,answer}));
+ const evidence=source||[...current].reverse().find(t=>t.articles?.length)||[...recalled].reverse().find(t=>t.articles?.length);
+ const turn={id:crypto.randomUUID(),time:Date.now(),question,steps:[],answer:'',memoryTitle:undefined};thread.turns.push(turn);const ctrl=new AbortController();busy=ctrl;
  const timer=setTimeout(()=>ctrl.abort(),120000);
  function step(s){if(active===thread&&busy===ctrl){turn.steps.push(s);render()}}
  $('submit').disabled=true;$('question').value='';clearFile();show('research');status('');nav();$('transcript').scrollTop=$('transcript').scrollHeight;step('已收到问题');
@@ -102,9 +151,11 @@ async function submit(question,source=null){
    step('正在读取图片 · '+file.name);
    const path=forest?'/read-figure':'/image-chat?q='+encodeURIComponent(question);
    const res=await fetch(base+path,{method:'POST',headers:{'Content-Type':file.type},body:file,signal:ctrl.signal});const data=await res.json();if(!res.ok)throw Error(data.error);
+   turn.origin='上传图片 · 模型识读';
    if(forest){turn.chart={rows:(data.rows||[]).map(r=>r.join(',')).join('\n'),metric:'HR'};turn.answer='请核对图中的组名、效应量类型与 95% 置信区间，再确认绘图。读不清的行可以手动补录。'}
    else turn.answer=data.answer;
   }else if(((source?.chart&&/解读|解释/.test(question))||(/解读|解释|跨过|包含.?1/.test(question)&&!/[重绘制]图/.test(question)&&thread.turns.at(-2)?.chart))){
+   turn.origin='用户数据 · 区间核对';
    const chart=(source||thread.turns.at(-2)).chart;
    step('核对效应量、区间和参考值 1');
    if(!chart.confirmed){turn.answer='请先在上一条回答里核对组名和区间，点击「确认数值并绘图」，再解读这些数值。'}
@@ -113,10 +164,12 @@ async function submit(question,source=null){
     turn.answer=lines.map(([name,est,lo,hi])=>name+'：'+chart.metric+' '+est+'（95% CI '+lo+'–'+hi+'），区间'+(+lo<=1&&+hi>=1?'包含 1。':+hi<1?'完全低于 1。':'完全高于 1。')).join('\n')+'\n\n效应方向还取决于结局编码和参照组。比较组间效应差异，需要交互检验或直接对比估计。';
    }
   }else if(/森林图|forest plot/i.test(question)){
+   turn.origin='绘图工具 · 用户输入';
    step('准备效应量与区间核对表');
    const rows=question.split(/[\n；;]/).map(s=>s.trim()).filter(s=>/^[^,，]+[,，]\s*[\d.]+\s*[,，]\s*[\d.]+\s*[,，]\s*[\d.]+$/.test(s));
    turn.chart={rows:rows.join('\n'),metric:question.match(/\b(OR|RR|HR)\b/i)?.[1].toUpperCase()||'HR'};turn.answer='可以。请按「组名, 点估计, 下限, 上限」逐行核对，或添加图片并输入“重绘森林图”。';
   }else{
+   if(recalled.length)turn.memoryTitle=memory.title;
    const sourceIds=(evidence?.articles||[]).map(a=>a.id).filter(id=>/^\d+$/.test(id));
    const body=JSON.stringify({question,context:prior,sourceIds,pinned:!!source&&/这些文献|这些研究/.test(question),progress:true});
    let data;
@@ -129,11 +182,11 @@ async function submit(question,source=null){
     }else data=await res.json();
     if(!data||data.error)throw Error(data?.error||'研究连接中断。');
    }catch(e){if(ctrl.signal.aborted||e.http===429||!/查.{0,5}文献|检索|找.{0,5}(文献|论文)/.test(question))throw e;step('切换到公开文献直连检索');data=await directSearch(question,ctrl.signal)}
-   Object.assign(turn,data);
+   Object.assign(turn,data);turn.generated=!turn.origin;
   }
   step('回答已整理');
  }catch(e){turn.answer=ctrl.signal.aborted?'本次处理已停止。':(e.message||'这次处理未完成。');turn.failed=true}
- finally{clearTimeout(timer);save();if(busy===ctrl){busy=null;$('submit').disabled=false;render();nav()}}
+ finally{clearTimeout(timer);saveTurn(thread,turn);if(busy===ctrl){busy=null;$('submit').disabled=false;refresh() }else if(!busy)refresh()}
 }
 async function directSearch(question,signal){
  const pairs=[['睡眠','sleep'],['CKM','cardiovascular-kidney-metabolic'],['死亡','mortality'],['步行','walkability'],['高血压','hypertension'],['体力活动','physical activity'],['老龄化','healthy aging'],['糖尿病','diabetes'],['队列','cohort']];
@@ -144,7 +197,7 @@ async function directSearch(question,signal){
  const res=await fetch(url,{signal});if(!res.ok)throw Error('文献服务暂时不可用。');
  const data=await res.json();
  const articles=data.resultList.result.map(a=>({id:a.id,title:a.title,pubYear:a.pubYear,journalTitle:a.journalInfo?.journal?.title||'',abstractText:(a.abstractText||'').replace(/<[^>]+>/g,' ')}));
- return {query,articles,answer:'已切换到公开文献直连检索。'+(articles.length?'请展开下方原始摘要核对研究人群、方法与结局。':'未找到记录，可尝试英文主题词。')};
+ return {origin:'数据库直查 · Europe PMC',query,articles,answer:'已切换到公开文献直连检索。'+(articles.length?'请展开下方原始摘要核对研究人群、方法与结局。':'未找到记录，可尝试英文主题词。')};
 }
 function draw(box){
  const $=key=>box.querySelector('[data-key="'+key+'"]');
@@ -181,4 +234,6 @@ $('voice').onclick=()=>{
  mic.onend=()=>{b.disabled=false;b.textContent='语音输入'};
  try{mic.start()}catch{mic.onend();status('麦克风未启动。')}
 };
-select(null);
+let restored;
+try{restored=threads.find(t=>t.id===sessionStorage.getItem('phlab-active'))}catch{}
+select(restored||null);
