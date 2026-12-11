@@ -8,7 +8,7 @@
     "image": "assets/medical-rag.webp",
     "cover": "medical-rag.webp",
     "url": "medical-rag/index.html",
-    "desc": "比较两种检索策略，逐题追踪证据、回答与奖励模型偏好。",
+    "desc": "同一道医疗问题，换一种检索方法会怎样？并排核对 18 道题的证据、回答和评分。",
     "color": "mint",
     "cta": "查看实验",
     "tech": [
@@ -26,7 +26,7 @@
     "image": "assets/antibody-hic-preview.webp",
     "cover": "antibody-hic-preview.webp",
     "url": "antibody-hic/",
-    "desc": "版本审计与蛋白质语言模型跨研究评测",
+    "desc": "换一批抗体，模型还能排准吗？核对两个数据版本，再用 105 支独立抗体比较两种方法的排序。",
     "color": "mint",
     "cta": "查看评测",
     "tech": [
@@ -44,16 +44,16 @@
     "image": "assets/public-health-chat.webp",
     "cover": "public-health-chat.webp",
     "url": "https://fdd77931-arch.github.io/fl-portfolio/research-lab/index.html",
-    "desc": "从中文问题检索公共卫生证据，核对原文并复绘森林图。",
-    "intro": "在同一工作台完成文献检索、原文核对与图表复核。",
+    "desc": "撰写研究方案 · 检索文献 · 进行统计分析 · 绘制可视化图",
+    "intro": "辅助公共卫生科研，支持撰写研究方案、检索文献、进行统计分析和绘制可视化图。",
     "tags": [
       "证据检索",
       "科研可视化"
     ],
     "tech": [
-      "Workers AI",
-      "PubMed",
-      "JavaScript"
+      "LangChain",
+      "LangGraph",
+      "RAG（PubMed 文献检索）"
     ],
     "cta": "进入研究工作台",
     "color": "mint",
@@ -78,7 +78,7 @@
     "image": "assets/evaluator-preview.webp",
     "url": "evaluator/",
     "intro": "从逐条复盘到版本回归，检验 Agent 的产品边界。",
-    "desc": "比较模型与策略，复盘失败样本，验证下一版能否上线。",
+    "desc": "回答看似正确，Agent 真的调用了工具吗？对照调用记录找出漏调，再用同一用例复测。",
     "tags": [
       "失败模式",
       "版本回归"
@@ -107,7 +107,7 @@
     "en": "Healthcare Investment Research",
     "cat": "Research AI",
     "kind": "Research",
-    "desc": "从 GLP-1 临床证据到药企财报，比较同业表现，测算估值情景。",
+    "desc": "从 GLP-1 试验查到药企财报，自己调整增长假设，观察估值怎样变化。",
     "intro": "连接美国肥胖症研究、药物试验与上市公司财报，在同一工作台核对临床证据、比较企业增长与盈利，并按自己的假设测算股权市值。",
     "tags": [
       "行业比较",
@@ -141,7 +141,7 @@
     "en": "Drug Safety Intelligence",
     "cat": "Healthcare AI",
     "kind": "AI",
-    "desc": "直接提问药物风险，查看回答所依据的文献与说明书。",
+    "desc": "点开用药回答里的引用，直接核对文献页码或官方说明书，还能把证据片段存进报告草稿。",
     "intro": "以药物安全 AI 问答为首页，基于公开文献和美国药品说明书生成带引用的回答。可进入安全知识库、药物档案、临床试验和研究报告。",
     "tags": [
       "文献证据检索",
@@ -188,7 +188,7 @@
     "en": "Literature to Insight",
     "cat": "Research AI",
     "kind": "Research",
-    "desc": "从文献证据，读懂诊疗与市场机会。",
+    "desc": "沿慢乙肝筛查、诊断、治疗和随访四个环节阅读研究，每条洞察都能点回支持它的文献。",
     "intro": "围绕慢乙肝至肝癌的筛、诊、治、康路径，将文献证据组织为可浏览、可追溯的策略洞察。",
     "tags": [
       "筛诊治康全链路",
@@ -222,7 +222,7 @@
     "en": "A Habit to Build On",
     "cat": "Web Product",
     "kind": "Web",
-    "desc": "让每一次打卡，成为庄园里的小变化。",
+    "desc": "打卡赚到的金币可以用来布置庄园，让每天完成的小事在游戏里留下痕迹。",
     "intro": "以打卡、金币、庄园布置和管家反馈构建游戏化身心管理 Demo。",
     "tags": [
       "每日打卡",
@@ -253,7 +253,7 @@
     "en": "Health Questions & Emergency Signals",
     "cat": "Healthcare AI",
     "kind": "AI",
-    "desc": "用中文问健康问题，查看指南出处和 DeepSeek 补充。",
+    "desc": "用中文提问就能核对指南引文，资料不足时，界面会单独标出模型补充的内容。",
     "intro": "从中英文资料中检索相关指南和健康主题，在回答中展示引文。资料不足时单独标注 DeepSeek 补充，并提供独立的急症危险信号入口。",
     "tags": [
       "健康知识问答",
@@ -286,7 +286,7 @@
     "en": "Enterprise Intelligence Skill",
     "cat": "Enterprise",
     "kind": "Enterprise",
-    "desc": "企业研究有结构，分析结论有出处。",
+    "desc": "以百济神州为例，把公开资料整理成可核对出处的企业画像。",
     "intro": "通过 Agent 工作流连接公开信息研究、证据核验、结构化企业画像与交互看板。",
     "tags": [
       "企业画像",
@@ -318,7 +318,7 @@
     "en": "Interactive Web Game",
     "cat": "Web Product",
     "kind": "Web",
-    "desc": "把桌游规则，变成可操作的双人体验。",
+    "desc": "两位玩家轮流拿取资源、预订或购买卡牌，在棋盘上争夺皇冠。",
     "intro": "围绕资源、卡牌、玩家动作与胜利条件，开展 AI Coding 与 Web 产品交付实践。",
     "tags": [
       "资源管理",
@@ -349,7 +349,7 @@
     "en": "Selection & Dropout",
     "cat": "Web Product",
     "kind": "Web",
-    "desc": "从季度输入，快速看到关键结果与趋势。",
+    "desc": "输入季度数据，即可查看脱落率及其变化趋势。",
     "intro": "用清晰的输入和结果组织业务测算，提供季度数据输入、关键输出与趋势图表。",
     "tags": [
       "季度测算",
@@ -379,7 +379,7 @@
     "en": "Order from Fragmentation",
     "cat": "Enterprise",
     "kind": "Enterprise",
-    "desc": "让分散填报，成为有序的数据流程。",
+    "desc": "覆盖 7 个区域、31 省、150 城，按地区逐级填报，校验后汇总当月数据。",
     "intro": "面向医药业务终端收集场景，连接逐级筛选、字段校验、在线填报与数据汇总，支持月度复用。",
     "tags": [
       "逐级筛选",
@@ -420,7 +420,7 @@
     "en": "Forest Evolution",
     "cat": "Interactive Game / Web Game",
     "kind": "Game",
-    "desc": "合并森林动物，从瓢虫出发，解锁图鉴并遇见森林之王。",
+    "desc": "从一只瓢虫开始，用 2048 的合并规则逐步解锁 11 种动物，收进自己的进化图鉴。",
     "intro": "一款以经典 2048 合并机制为基础的森林动物进化游戏。合并同级动物，从一只瓢虫出发，逐步解锁 11 种动物，最终遇见森林之王。",
     "tags": [
       "动物进化",
