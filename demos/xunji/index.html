@@ -30,7 +30,7 @@
     <div class="workspace">
       <section class="panel questions" aria-labelledby="ask-heading">
         <div class="panel-heading"><h2 id="ask-heading">健康问答</h2><span class="pill" id="model-state" role="status">正在连接 DeepSeek</span></div>
-        <p class="connection-note" id="connection-note" hidden>实时问答未连接。可以重试，或查看下方的预置示例。</p>
+        <p class="connection-note" id="connection-note" hidden>暂未连接实时问答。发送时会重新尝试连接，并可按关键词查找知识库资料。</p>
         <div id="conversation" class="conversation" aria-live="polite">
           <p id="intro">可以问疾病概念、指南涵盖的主题或就诊准备。有依据时列出引文，知识库未覆盖时标明 DeepSeek 补充。</p>
         </div>
@@ -42,7 +42,7 @@
         <form id="ask">
           <label for="question">你的问题</label>
           <textarea id="question" rows="3" maxlength="1200" required placeholder="例如：收缩压和舒张压有什么区别？" aria-describedby="privacy"></textarea>
-          <p id="privacy">请勿填写身份信息、病历或联系方式。发送即同意将本条问题提交给 DeepSeek。</p>
+          <p id="privacy">请勿填写身份信息、病历或联系方式。发送时会将当前问题及最近最多三轮问答摘要提交给 DeepSeek。清空问答可重新开始。</p>
           <div class="actions"><button class="reset" type="button" id="clear">清空问答</button><button id="send" type="submit">发送问题 <span aria-hidden="true">↑</span></button></div>
         </form>
         <details class="library" id="library">

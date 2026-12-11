@@ -10,11 +10,17 @@ const send = $('send');
 const api = new URL(document.documentElement.dataset.apiBase || location.origin);
 let activeRequest;
 let screenActive = false;
-let modelReady = false;
+const turns = [];
+function contextualQuestion(text) {
+  const history = turns.map(turn => '问：' + turn.question + (turn.answer ? '\n答：' + turn.answer : '')).join('\n');
+  const prefix = '近期问答（仅作背景）：\n';
+  const current = '\n请回答当前问题：' + text;
+  const space = 1200 - prefix.length - current.length;
+  return history && space >= 40 ? prefix + history.slice(-space) + current : text;
+}
 let statusProbe;
 
 function setConnection(ready) {
-  modelReady = ready;
   modelState.textContent = ready ? 'DeepSeek 可用' : '实时问答未连接';
   connectionNote.hidden = ready;
   return ready;
@@ -73,6 +79,31 @@ function appendSource(parent, source, answered = '') {
 }
 
 let library = [];
+let libraryRequest;
+function loadLibrary() {
+  if (!libraryRequest) libraryRequest = fetch('./knowledge.json').then(response => {
+    if (!response.ok) throw new Error('unavailable');
+    return response.json();
+  }).catch(error => { libraryRequest = undefined; throw error; });
+  return libraryRequest;
+}
+
+async function showRelated(pending, text, reason, controller) {
+  pending.textContent = reason;
+  try {
+    const records = await loadLibrary();
+    if (controller.signal.aborted) return;
+    const query = text.toLowerCase();
+    const score = record => Math.max(0, ...record.terms.map(term =>
+      term.length >= 2 && query.includes(term.toLowerCase()) ? term.length : 0));
+    const hits = records.map(record => ({record, weight: score(record)}))
+      .filter(hit => hit.weight).sort((a, b) => b.weight - a.weight).slice(0, 2);
+    if (hits.length) {
+      appendText(pending, 'h3', '知识库相关资料');
+      for (const {record} of hits) appendSource(pending, record);
+    } else appendText(pending, 'p', '知识库未找到直接匹配的资料，可稍后重试。');
+  } catch { appendText(pending, 'p', '知识库暂时无法加载。'); }
+}
 let visibleCount = 12;
 function renderLibrary() {
   const query = $('library-query').value.trim().toLowerCase();
@@ -96,9 +127,7 @@ $('library').addEventListener('toggle', async () => {
   const catalog = $('catalog');
   catalog.textContent = '正在读取来源…';
   try {
-    const response = await fetch('./knowledge.json');
-    if (!response.ok) throw new Error('unavailable');
-    library = await response.json();
+    library = await loadLibrary();
     renderLibrary();
     catalog.dataset.loaded = 'true';
   } catch {
@@ -143,6 +172,7 @@ $('clear').addEventListener('click', () => {
   activeRequest?.abort();
   activeRequest = undefined;
   send.disabled = false;
+  turns.length = 0;
   conversation.replaceChildren();
   question.value = '';
   screenActive = false;
@@ -170,21 +200,14 @@ form.addEventListener('submit', async (event) => {
   message(text, 'user');
   const pending = message('正在处理…', 'assistant');
   try {
-    if (!modelReady && !await checkConnection()) {
-      if (controller.signal.aborted) pending.remove();
-      else {
-        pending.classList.add('error');
-        pending.textContent = '当前网络未能连接实时问答。问题仍在输入框，可重试或查看下方的预置示例。';
-      }
-      return;
-    }
     const response = await fetch(new URL('/api/ask', api), {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ question: text }),
+      body: JSON.stringify({ question: contextualQuestion(text) }),
       signal: AbortSignal.any([controller.signal, AbortSignal.timeout(52000)]),
     });
     const result = await response.json();
+    if (controller.signal.aborted) return;
     if (result.kind === 'emergency') {
       pending.remove();
       screenResult('keywords');
@@ -208,17 +231,22 @@ form.addEventListener('submit', async (event) => {
       } else {
         pending.textContent = result.answer;
       }
-      question.value = '';
+      setConnection(true);
+      const summary = [result.answer, result.supplement].filter(Boolean).join(' ').slice(0, 350);
+      turns.push({question: text.slice(0, 220), answer: urgentText.test(summary) ? '' : summary});
+      if (turns.length > 3) turns.shift();
+      if (question.value.trim() === text) question.value = '';
+      pending.scrollIntoView({block: 'nearest'});
     } else {
       pending.classList.add('error');
-      pending.textContent = result.message || '暂时无法获取回答，请稍后再试。';
+      await showRelated(pending, text, result.message || '实时回答暂不可用。', controller);
     }
   } catch (error) {
     if (error.name === 'AbortError') pending.remove();
     else {
       setConnection(false);
       pending.classList.add('error');
-      pending.textContent = '连接中断，问题仍保留在输入框，可稍后重试。';
+      await showRelated(pending, text, '实时回答连接中断，可重新发送。', controller);
     }
   } finally {
     if (activeRequest === controller) {
