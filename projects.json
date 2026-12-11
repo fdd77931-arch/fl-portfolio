@@ -5,8 +5,8 @@
     "en": "Medical RAG Evaluation Lab",
     "cat": "Healthcare AI",
     "kind": "AI",
-    "image": "assets/medical-rag.webp",
-    "cover": "medical-rag.webp",
+    "image": "assets/medical-rag-live-e79a2ac9.webp",
+    "cover": "medical-rag-live-e79a2ac9.webp",
     "url": "medical-rag/index.html",
     "desc": "同一道医疗问题，换一种检索方法会怎样？并排核对 18 道题的证据、回答和评分。",
     "color": "mint",
@@ -23,8 +23,8 @@
     "en": "Cross-study antibody evaluation",
     "cat": "Research AI",
     "kind": "Research",
-    "image": "assets/antibody-hic-preview.webp",
-    "cover": "antibody-hic-preview.webp",
+    "image": "assets/antibody-hic-live-0b5f2030.webp",
+    "cover": "antibody-hic-live-0b5f2030.webp",
     "url": "antibody-hic/",
     "desc": "换一批抗体，模型还能排准吗？核对两个数据版本，再用 105 支独立抗体比较两种方法的排序。",
     "color": "mint",
@@ -41,8 +41,8 @@
     "en": "Public Health Research Workspace",
     "cat": "Research AI",
     "kind": "Research",
-    "image": "assets/public-health-chat.webp",
-    "cover": "public-health-chat.webp",
+    "image": "assets/research-lab-case-live-89e1b96d.webp",
+    "cover": "research-lab-case-live-89e1b96d.webp",
     "url": "https://fdd77931-arch.github.io/fl-portfolio/research-lab/index.html",
     "desc": "撰写研究方案 · 检索文献 · 进行统计分析 · 绘制可视化图",
     "intro": "辅助公共卫生科研，支持撰写研究方案、检索文献、进行统计分析和绘制可视化图。",
@@ -74,8 +74,8 @@
     "en": "Product-Focus LLM Evaluator",
     "cat": "Agent Evaluation",
     "kind": "AI",
-    "cover": "evaluator-preview.webp",
-    "image": "assets/evaluator-preview.webp",
+    "cover": "evaluator-case-live-1a0f91f5.webp",
+    "image": "assets/evaluator-case-live-1a0f91f5.webp",
     "url": "evaluator/",
     "intro": "从逐条复盘到版本回归，检验 Agent 的产品边界。",
     "desc": "回答看似正确，Agent 真的调用了工具吗？对照调用记录找出漏调，再用同一用例复测。",
@@ -103,7 +103,7 @@
   {
     "id": "healthinvest",
     "name": "HealthInvest AI",
-    "cover": "healthinvest-terminal.webp",
+    "cover": "healthinvest-live-630e3e5e.webp",
     "en": "Healthcare Investment Research",
     "cat": "Research AI",
     "kind": "Research",
@@ -132,12 +132,12 @@
     ],
     "challenge": "同一研究问题常需跨临床登记与财报核对，且两家公司报告币种不同。",
     "result": "以同币种增速、净利率和来源链接支持比较，模型回答可附来源加入研究草稿。",
-    "image": "assets/healthinvest-terminal.webp"
+    "image": "assets/healthinvest-live-630e3e5e.webp"
   },
   {
     "id": "drug-safety",
     "name": "药物安全助手",
-    "cover": "drug-safety-rag-home.webp",
+    "cover": "drug-safety-live-8c421abc.webp",
     "en": "Drug Safety Intelligence",
     "cat": "Healthcare AI",
     "kind": "AI",
@@ -180,7 +180,7 @@
     ],
     "challenge": "药物安全信息分散在研究文献中，需要把回答与可核查的证据连接起来。",
     "result": "公开版支持文献页码与官方说明书溯源，可收藏片段并导出研究报告草稿。",
-    "image": "assets/drug-safety-rag-home.webp"
+    "image": "assets/drug-safety-live-8c421abc.webp"
   },
   {
     "id": "hbv-insights",
@@ -213,12 +213,13 @@
     ],
     "challenge": "医学文献的积累，需要进一步转化为面向业务问题的信息结构和分析视角。",
     "result": "公开页面包含策略图表、市场行动建议、功能性治愈新药管线与文献证据入口。",
-    "image": "assets/hbv-insights-screen.webp"
+    "image": "assets/hbv-insights-live-62dd4794.webp",
+    "cover": "hbv-insights-live-62dd4794.webp"
   },
   {
     "id": "manor",
     "name": "自律庄园",
-    "cover": "manor-current.webp",
+    "cover": "manor-live-27035d86.webp",
     "en": "A Habit to Build On",
     "cat": "Web Product",
     "kind": "Web",
@@ -245,7 +246,7 @@
     ],
     "challenge": "用持续可见的小反馈，增强重复行为的参与感。",
     "result": "交付可访问的游戏化交互 Demo。",
-    "image": "assets/manor-current.webp"
+    "image": "assets/manor-live-27035d86.webp"
   },
   {
     "id": "healthcare",
@@ -268,7 +269,7 @@
     "url": "demos/xunji/",
     "cta": "打开健康问答",
     "color": "blue",
-    "cover": "healthcare-current.webp",
+    "cover": "healthcare-live-196b48e1.webp",
     "metrics": [],
     "scope": "科普问答与危险信号提示各自运行。症状有疑问时，请联系专业人员。",
     "flow": [
@@ -278,7 +279,7 @@
     ],
     "challenge": "让访客可以快速提出一般健康问题，并能在需要时直接找到急救入口。",
     "result": "已实现输入、反馈与移动端布局。清单与关键词触发覆盖有限，无法排除急症。",
-    "image": "assets/healthcare-current.webp"
+    "image": "assets/healthcare-live-196b48e1.webp"
   },
   {
     "id": "pharmagenome",
@@ -310,7 +311,8 @@
     ],
     "challenge": "医药企业资料分散，事实、来源和分析结果需要保持清晰关联。",
     "result": "以百济神州为案例完成研究到可视化的闭环。展示图片来自真实本地项目。",
-    "image": "assets/pharmagenome.png"
+    "image": "assets/pharmagenome-live-938ed910.webp",
+    "cover": "pharmagenome-live-938ed910.webp"
   },
   {
     "id": "splendor",
@@ -341,7 +343,8 @@
     ],
     "challenge": "将桌游规则拆成明确状态和可验证动作，同时保持交互易懂。",
     "result": "实现卡牌购买、预订、皇冠与双人对战等机制。",
-    "image": "assets/splendor-screen.webp"
+    "image": "assets/splendor-live-ce40a983.webp",
+    "cover": "splendor-live-ce40a983.webp"
   },
   {
     "id": "calculator",
@@ -371,7 +374,8 @@
     ],
     "challenge": "让重复测算从分散表格操作变成直观的输入与反馈。",
     "result": "已提供可访问的公开工具页面。",
-    "image": "assets/calculator-screen.webp"
+    "image": "assets/calculator-live-b15839f6.webp",
+    "cover": "calculator-live-b15839f6.webp"
   },
   {
     "id": "terminal",
@@ -412,7 +416,8 @@
     ],
     "challenge": "分散表格中的名称差异与混填，增加了回收和汇总成本。",
     "result": "围绕 7 个区域、31 省、150 城的终端数据开展治理，并实现静态网页与 Supabase 的数字化交付。",
-    "image": "assets/terminal-screen.webp"
+    "image": "assets/terminal-live-37143c1f.webp",
+    "cover": "terminal-live-37143c1f.webp"
   },
   {
     "id": "forest-evolution",
@@ -435,7 +440,7 @@
     "url": "demos/forest-evolution/",
     "cta": "在线游玩",
     "color": "mint",
-    "cover": "forest-evolution-live.webp",
+    "cover": "forest-evolution-live-549bd3ac.webp",
     "metrics": [
       [
         "11",
@@ -459,6 +464,6 @@
     ],
     "challenge": "在四向移动的固定规则内，给每一级动物清晰的视觉识别和即时反馈。",
     "result": "完整实现四向操作、解锁、撤销、存档、终局与继续探索。",
-    "image": "assets/forest-evolution-live.webp"
+    "image": "assets/forest-evolution-live-549bd3ac.webp"
   }
 ]
