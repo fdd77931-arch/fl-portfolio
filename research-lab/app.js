@@ -101,6 +101,10 @@ function render(reset=false){
   }
   }
   row.append(ans);
+  if(!pending&&!turn.failed&&turn.answer){
+   const copy=button('复制答案',()=>copyAnswer(turn.answer,copy));
+   copy.setAttribute('aria-live','polite');row.append(copy);
+  }
   if(articles.length){papers(list,articles);if(turn.query)refs.append(el('p','检索式：'+turn.query,'meta'));refs.append(list);row.append(refs)}
   if(turn.chart)row.append(chartEditor(turn));
   if(!pending){
@@ -113,6 +117,20 @@ function render(reset=false){
   if(host.children[i])host.children[i].replaceWith(row);else host.append(row);
  }
  if(follow)pane.scrollTop=pane.scrollHeight;
+}
+async function copyAnswer(text,control){
+ try{
+  if(!navigator.clipboard?.writeText)throw Error('clipboard');
+  await navigator.clipboard.writeText(text);
+ }catch{
+  const field=document.createElement('textarea');field.value=text;
+  field.style.position='fixed';field.style.opacity='0';document.body.append(field);field.select();
+  let copied=false;
+  try{copied=document.execCommand('copy')}catch{}finally{field.remove();control.focus()}
+  if(!copied){status('浏览器未允许复制，请选中回答正文复制。');return}
+ }
+ control.textContent='已复制';
+ setTimeout(()=>{control.textContent='复制答案'},1600);
 }
 function chartEditor(turn){
  const thread=active;
@@ -137,8 +155,8 @@ function sending(on){
 }
 async function submit(question,source=null){
  if(busy)return;
- const file=$('figure').files[0];question=question.trim()||(file?'请解读这张科研图片':'');if(!question)return $('question').focus();
- if(file&&(!['image/png','image/jpeg'].includes(file.type)||file.size>1500000)){status('请选择 1.5 MB 以内的 PNG 或 JPEG 图片。');return}
+ const file=$('figure').files[0];question=question.trim()||(file?'请概括这个文件的主要内容':'');if(!question)return $('question').focus();
+ if(file&&(!$('figure').accept.split(',').includes('.'+file.name.split('.').pop().toLowerCase())||!file.size||file.size>10000000)){status('请选择支持的非空文件，最大 10 MB。');return}
  if(!active){active={id:uniqueId(),title:question,turns:[]};threads.unshift(active);rememberThread(active)}
  const thread=active;
  const current=thread.turns.filter(t=>!t.failed&&t.answer);
@@ -149,8 +167,15 @@ async function submit(question,source=null){
  const timer=setTimeout(()=>{timedOut=true;ctrl.abort()},120000);
  function step(s){if(active===thread&&busy===ctrl){turn.steps.push(s);render()}}
  try{
- sending(true);$('question').value='';clearFile();show('research');status('');nav();$('transcript').scrollTop=$('transcript').scrollHeight;step('已收到问题');
-  if(file){
+ sending(true);$('question').value='';show('research');status('');nav();$('transcript').scrollTop=$('transcript').scrollHeight;step('已收到问题');
+  if(file && !(file.size<=1500000 && ['image/png','image/jpeg'].includes(file.type))){
+   step('正在解读文件 · '+file.name);
+   const fields=new FormData();
+   fields.append('file',file);fields.append('question',question);fields.append('context',JSON.stringify(prior));
+   const res=await fetch(base+'/file-chat',{method:'POST',body:fields,signal:ctrl.signal});
+   const data=await res.json();if(!res.ok||!data.answer)throw Error(data.error||'文件解读未完成。');
+   turn.answer=data.answer;turn.origin='上传文件 · '+file.name+' · 模型解读';
+  }else if(file){
    const forest=/森林|置信区间|重绘|forest plot/i.test(question);
    step('正在读取图片 · '+file.name);
    const path=forest?'/read-figure':'/image-chat?q='+encodeURIComponent(question);
@@ -187,6 +212,7 @@ async function submit(question,source=null){
    }catch(e){if(ctrl.signal.aborted||e.http===429||!/查.{0,5}文献|检索|找.{0,5}(文献|论文)/.test(question))throw e;step('切换到公开文献直连检索');data=await directSearch(question,ctrl.signal)}
    Object.assign(turn,data);turn.generated=!turn.origin;
   }
+  if(file&&active===thread&&$('figure').files[0]===file)clearFile();
   step('回答已整理');
  }catch(e){if(active===thread&&!$('question').value)$('question').value=question;turn.answer=ctrl.signal.aborted?(timedOut?'回答超时，请重试。':'本次处理已停止。'):(e instanceof TypeError?'未能连接科研服务，请检查网络后重试。':e.message||'这次处理未完成。');turn.failed=true}
  finally{clearTimeout(timer);saveTurn(thread,turn);if(busy===ctrl){busy=null;sending(false);refresh() }else if(!busy)refresh()}
@@ -223,7 +249,7 @@ $('stop').onclick=()=>busy?.abort();
 $('ask').onsubmit=e=>{e.preventDefault();submit($('question').value)};
 $('question').onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing&&e.keyCode!==229){e.preventDefault();$('ask').requestSubmit()}};
 $('attach').onclick=()=>$('figure').click();
-$('figure').onchange=()=>{const f=$('figure').files[0];if(!f)return;$('attached').hidden=false;$('attached').querySelector('span').textContent=f.name+' · 发送后识别，请使用去标识化图片';$('question').focus()};
+$('figure').onchange=()=>{const f=$('figure').files[0];if(!f)return;$('attached').hidden=false;$('attached').querySelector('span').textContent=f.name+' · 发送后解读 · 最大 10 MB，请使用去标识化文件';$('question').focus()};
 $('remove').onclick=clearFile;
 $('menu').onclick=()=>document.querySelector('.nav').classList.toggle('open');
 $('new').onclick=()=>select(null);
