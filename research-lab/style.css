@@ -46,4 +46,3 @@ main>header {flex:none}
 }
 
 .origin{display:table;margin:10px 0 4px;padding:2px 8px;border-radius:5px;background:#e6eee8;color:#30523f;font:600 12px/1.6 system-ui}
-.memory{display:flex;align-items:center;gap:8px;font-size:12px;color:#42594b}.memory select{max-width:65%;padding:3px;color:inherit}

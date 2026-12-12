@@ -49,14 +49,10 @@ function clearFile(){$('figure').value='';$('attached').hidden=true}
 function rememberThread(t){try{sessionStorage.setItem('phlab-active',t?.id||'')}catch{}}
 function select(t){
  rememberThread(t);
- busy?.abort();busy=null;sending(false);active=t;$('memory').value='';$('question').value='';clearFile();status('');
+ busy?.abort();busy=null;sending(false);active=t;$('question').value='';clearFile();status('');
  show('research');render(true);nav();
 }
 function nav(){
- const memory=$('memory'),chosen=memory.value;
- memory.replaceChildren(new Option('仅当前对话',''));
- for(const t of threads.filter(t=>t.id!==active?.id))memory.add(new Option(t.title,t.id));
- if([...memory.options].some(o=>o.value===chosen))memory.value=chosen;
  $('count').textContent=library.length;
  $('history').replaceChildren(...threads.map(t=>{const b=button(t.title,()=>select(t));b.classList.toggle('active',t===active);return b}));
 }
@@ -86,7 +82,6 @@ function render(reset=false){
    const ol=el('ol');steps.forEach(s=>ol.append(el('li',s)));log.append(ol);row.append(log)}
   const ans=el('div',null,'reply'),articles=turn.articles||[];
   const refs=disclosure('查看回答来源 · '+articles.length+' 条','evidence'),list=el('div');
-  if(turn.memoryTitle)row.append(el('small','本轮引用对话 · '+turn.memoryTitle,'origin'));
   for(const paragraph of String(turn.answer||'').split(/\n\s*\n/).filter(Boolean)){
    const cited=[...paragraph.matchAll(/\[(\d+)\]/g)].map(m=>articles[+m[1]-1]).filter(Boolean);
    const stepsText=steps.join(' ');
@@ -145,12 +140,11 @@ async function submit(question,source=null){
  const file=$('figure').files[0];question=question.trim()||(file?'请解读这张科研图片':'');if(!question)return $('question').focus();
  if(file&&(!['image/png','image/jpeg'].includes(file.type)||file.size>1500000)){status('请选择 1.5 MB 以内的 PNG 或 JPEG 图片。');return}
  if(!active){active={id:uniqueId(),title:question,turns:[]};threads.unshift(active);rememberThread(active)}
- const thread=active, memory=threads.find(t=>t.id===$('memory').value&&t.id!==thread.id);
+ const thread=active;
  const current=thread.turns.filter(t=>!t.failed&&t.answer);
- const recalled=memory?.turns.filter(t=>!t.failed&&t.answer).slice(-3)||[];
- const prior=[...recalled,...current.slice(-(8-recalled.length))].map(({question,answer})=>({question,answer}));
- const evidence=source||[...current].reverse().find(t=>t.articles?.length)||[...recalled].reverse().find(t=>t.articles?.length);
- const turn={id:uniqueId(),time:Date.now(),question,steps:[],answer:'',memoryTitle:undefined};thread.turns.push(turn);const ctrl=new AbortController();busy=ctrl;
+ const prior=current.slice(-8).map(({question,answer})=>({question,answer}));
+ const evidence=source||[...current].reverse().find(t=>t.articles?.length);
+ const turn={id:uniqueId(),time:Date.now(),question,steps:[],answer:''};thread.turns.push(turn);const ctrl=new AbortController();busy=ctrl;
  let timedOut=false;
  const timer=setTimeout(()=>{timedOut=true;ctrl.abort()},120000);
  function step(s){if(active===thread&&busy===ctrl){turn.steps.push(s);render()}}
@@ -179,9 +173,8 @@ async function submit(question,source=null){
    const rows=question.split(/[\n；;]/).map(s=>s.trim()).filter(s=>/^[^,，]+[,，]\s*[\d.]+\s*[,，]\s*[\d.]+\s*[,，]\s*[\d.]+$/.test(s));
    turn.chart={rows:rows.join('\n'),metric:question.match(/\b(OR|RR|HR)\b/i)?.[1].toUpperCase()||'HR'};turn.answer='可以。请按「组名, 点估计, 下限, 上限」逐行核对，或添加图片并输入“重绘森林图”。';
   }else{
-   if(recalled.length)turn.memoryTitle=memory.title;
    const sourceIds=(evidence?.articles||[]).map(a=>a.id).filter(id=>/^\d+$/.test(id));
-   const body=JSON.stringify({question,context:prior,sourceIds,pinned:!!source&&/这些文献|这些研究/.test(question),progress:true});
+   const body=JSON.stringify({question,context:prior,sourceIds,pinned:!!source&&/这些文献|这些研究/.test(question),progress:typeof TextDecoderStream==='function' && typeof ReadableStream!=='undefined' && typeof ReadableStream.prototype.pipeThrough==='function'});
    let data;
    try{
     const res=await fetch(base+'/research',{method:'POST',headers:{'Content-Type':'application/json'},body,signal:ctrl.signal});
