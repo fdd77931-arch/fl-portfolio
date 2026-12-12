@@ -68,6 +68,19 @@ function papers(node,items){
   d.append(el('p',a.abstractText||'这条记录没有提供摘要。'),url);row.append(info,toggle,d);node.append(row);
  });
 }
+function plainAnswer(value){
+ let item=0,inCode=false;
+ return String(value||'').split(/\r?\n/).map(line=>{
+  if(/^\s*```/.test(line)){inCode=!inCode;return ''}
+  if(inCode)return line;
+  const text=line.replace(/^\s{0,3}#{1,6}\s+/,'')
+   .replace(/(?<![A-Za-z0-9_])\*\*(?=\S)(.+?)\*\*(?!\*)/g,'$1')
+   .replace(/(?<![\w])__(?=\S)(.+?)__(?![\w])/g,'$1');
+  if(/^\s*[-*•]\s+(?!\d)/.test(text))return text.replace(/^\s*[-*•]\s+/,++item+'. ');
+  if(text.trim())item=0;
+  return text;
+ }).join('\n').trim();
+}
 function render(reset=false){
  const host=$('conversation'), pane=$('transcript'), turns=active?.turns||[];
  const follow=reset||pane.scrollHeight-pane.clientHeight-pane.scrollTop<48;
@@ -82,7 +95,8 @@ function render(reset=false){
    const ol=el('ol');steps.forEach(s=>ol.append(el('li',s)));log.append(ol);row.append(log)}
   const ans=el('div',null,'reply'),articles=turn.articles||[];
   const refs=disclosure('查看回答来源 · '+articles.length+' 条','evidence'),list=el('div');
-  for(const paragraph of String(turn.answer||'').split(/\n\s*\n/).filter(Boolean)){
+  const answer=plainAnswer(turn.answer);
+  for(const paragraph of answer.split(/\n\s*\n/).filter(Boolean)){
    const cited=[...paragraph.matchAll(/\[(\d+)\]/g)].map(m=>articles[+m[1]-1]).filter(Boolean);
    const stepsText=steps.join(' ');
    const crossref=stepsText.includes('向 Crossref');
@@ -102,7 +116,7 @@ function render(reset=false){
   }
   row.append(ans);
   if(!pending&&!turn.failed&&turn.answer){
-   const copy=button('复制答案',()=>copyAnswer(turn.answer,copy));
+   const copy=button('复制答案',()=>copyAnswer(answer,copy));
    copy.setAttribute('aria-live','polite');row.append(copy);
   }
   if(articles.length){papers(list,articles);if(turn.query)refs.append(el('p','检索式：'+turn.query,'meta'));refs.append(list);row.append(refs)}
