@@ -240,4 +240,6 @@ $('voice').onclick=()=>{
 };
 let restored;
 try{restored=threads.find(t=>t.id===sessionStorage.getItem('phlab-active'))}catch{}
+const initialDraft=$('question').value;
 select(restored||null);
+$('question').value=initialDraft;
