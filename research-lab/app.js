@@ -1,7 +1,7 @@
 'use strict';
 const $=id=>document.getElementById(id);
 const base='https://fl-public-health-research.fdd77931-drug-safety.workers.dev';
-function read(key){try{return JSON.parse(localStorage.getItem('phlab-'+key))||[]}catch{return []}}
+function read(key){try{const value=JSON.parse(localStorage.getItem('phlab-'+key));return Array.isArray(value)?value:[]}catch{return []}}
 function write(key,value){try{localStorage.setItem('phlab-'+key,JSON.stringify(value))}catch{}}
 function el(tag,text,cls){const n=document.createElement(tag);if(text!=null)n.textContent=text;if(cls)n.className=cls;return n}
 function button(text,action,cls){const n=el('button',text,cls);n.type='button';n.onclick=action;return n}
@@ -11,16 +11,18 @@ const prefix='phlab-turn-v3:';
 function loadThreads(){
  const grouped=new Map();
  let legacy=read('threads-v2');
- if(!legacy.length)legacy=read('history').map(t=>({title:t.question,turns:[t]}));
+ if(!legacy.length)legacy=read('history').filter(t=>typeof t?.question==='string').map(t=>({title:t.question,turns:[t]}));
  function add(threadId,title,turn){
+  if(typeof threadId!=='string'||typeof turn?.question!=='string'||typeof turn.id!=='string')return;
+  turn.steps=Array.isArray(turn.steps)?turn.steps:[];turn.articles=Array.isArray(turn.articles)?turn.articles.filter(a=>a&&typeof a.title==='string'):[];
   if(!grouped.has(threadId))grouped.set(threadId,{id:threadId,title,turns:[]});
   const turns=grouped.get(threadId).turns, i=turns.findIndex(t=>t.id===turn.id);
   if(i<0)turns.push(turn);else turns[i]=turn;
  }
- legacy.forEach((t,i)=>t.turns.forEach((turn,j)=>add('legacy-'+i,t.title,{...turn,id:'legacy-'+i+'-'+j,time:-100000*i+j})));
+ legacy.forEach((t,i)=>Array.isArray(t?.turns)&&t.turns.forEach((turn,j)=>add('legacy-'+i,t.title,{...turn,id:'legacy-'+i+'-'+j,time:-100000*i+j})));
  try{
   for(const key of Object.keys(localStorage).filter(k=>k.startsWith(prefix))){
-   const {threadId,title,turn}=JSON.parse(localStorage.getItem(key));add(threadId,title,turn);
+   try{const {threadId,title,turn}=JSON.parse(localStorage.getItem(key));add(threadId,title,turn)}catch{continue}
   }
  }catch{status('部分本地记忆未能读取。')}
  for(const t of grouped.values())t.turns.sort((a,b)=>a.time-b.time||a.id.localeCompare(b.id));
@@ -47,7 +49,7 @@ function clearFile(){$('figure').value='';$('attached').hidden=true}
 function rememberThread(t){try{sessionStorage.setItem('phlab-active',t?.id||'')}catch{}}
 function select(t){
  rememberThread(t);
- busy?.abort();busy=null;$('submit').disabled=false;active=t;$('memory').value='';$('question').value='';clearFile();status('');
+ busy?.abort();busy=null;sending(false);active=t;$('memory').value='';$('question').value='';clearFile();status('');
  show('research');render(true);nav();
 }
 function nav(){
@@ -131,21 +133,29 @@ function chartEditor(turn){
  field('export').onclick=()=>{const url=URL.createObjectURL(new Blob([field('plot').firstChild.outerHTML],{type:'image/svg+xml'}));const a=el('a');a.href=url;a.download='forest-plot.svg';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)};
  return box;
 }
+function uniqueId(){
+ if(typeof crypto.randomUUID==='function')return crypto.randomUUID();
+ return Array.from(crypto.getRandomValues(new Uint8Array(16)),byte=>byte.toString(16).padStart(2,'0')).join('');
+}
+function sending(on){
+ $('submit').disabled=on;$('submit').textContent=on?'正在处理…':'发送 ↑';$('stop').hidden=!on;
+}
 async function submit(question,source=null){
  if(busy)return;
  const file=$('figure').files[0];question=question.trim()||(file?'请解读这张科研图片':'');if(!question)return $('question').focus();
  if(file&&(!['image/png','image/jpeg'].includes(file.type)||file.size>1500000)){status('请选择 1.5 MB 以内的 PNG 或 JPEG 图片。');return}
- if(!active){active={id:crypto.randomUUID(),title:question,turns:[]};threads.unshift(active);rememberThread(active)}
+ if(!active){active={id:uniqueId(),title:question,turns:[]};threads.unshift(active);rememberThread(active)}
  const thread=active, memory=threads.find(t=>t.id===$('memory').value&&t.id!==thread.id);
  const current=thread.turns.filter(t=>!t.failed&&t.answer);
  const recalled=memory?.turns.filter(t=>!t.failed&&t.answer).slice(-3)||[];
  const prior=[...recalled,...current.slice(-(8-recalled.length))].map(({question,answer})=>({question,answer}));
  const evidence=source||[...current].reverse().find(t=>t.articles?.length)||[...recalled].reverse().find(t=>t.articles?.length);
- const turn={id:crypto.randomUUID(),time:Date.now(),question,steps:[],answer:'',memoryTitle:undefined};thread.turns.push(turn);const ctrl=new AbortController();busy=ctrl;
- const timer=setTimeout(()=>ctrl.abort(),120000);
+ const turn={id:uniqueId(),time:Date.now(),question,steps:[],answer:'',memoryTitle:undefined};thread.turns.push(turn);const ctrl=new AbortController();busy=ctrl;
+ let timedOut=false;
+ const timer=setTimeout(()=>{timedOut=true;ctrl.abort()},120000);
  function step(s){if(active===thread&&busy===ctrl){turn.steps.push(s);render()}}
- $('submit').disabled=true;$('question').value='';clearFile();show('research');status('');nav();$('transcript').scrollTop=$('transcript').scrollHeight;step('已收到问题');
  try{
+ sending(true);$('question').value='';clearFile();show('research');status('');nav();$('transcript').scrollTop=$('transcript').scrollHeight;step('已收到问题');
   if(file){
    const forest=/森林|置信区间|重绘|forest plot/i.test(question);
    step('正在读取图片 · '+file.name);
@@ -185,8 +195,8 @@ async function submit(question,source=null){
    Object.assign(turn,data);turn.generated=!turn.origin;
   }
   step('回答已整理');
- }catch(e){turn.answer=ctrl.signal.aborted?'本次处理已停止。':(e.message||'这次处理未完成。');turn.failed=true}
- finally{clearTimeout(timer);saveTurn(thread,turn);if(busy===ctrl){busy=null;$('submit').disabled=false;refresh() }else if(!busy)refresh()}
+ }catch(e){if(active===thread&&!$('question').value)$('question').value=question;turn.answer=ctrl.signal.aborted?(timedOut?'回答超时，请重试。':'本次处理已停止。'):(e instanceof TypeError?'未能连接科研服务，请检查网络后重试。':e.message||'这次处理未完成。');turn.failed=true}
+ finally{clearTimeout(timer);saveTurn(thread,turn);if(busy===ctrl){busy=null;sending(false);refresh() }else if(!busy)refresh()}
 }
 async function directSearch(question,signal){
  const pairs=[['睡眠','sleep'],['CKM','cardiovascular-kidney-metabolic'],['死亡','mortality'],['步行','walkability'],['高血压','hypertension'],['体力活动','physical activity'],['老龄化','healthy aging'],['糖尿病','diabetes'],['队列','cohort']];
@@ -216,6 +226,7 @@ function draw(box){
  parts.forEach(([name,est,lo,hi],i)=>{const y=61+i*48;label(16,y+5,name.slice(0,10));line(x(lo),y,x(hi),y,'#347451');line(x(lo),y-5,x(lo),y+5,'#347451');line(x(hi),y-5,x(hi),y+5,'#347451');svg.append(svgNode('circle',{cx:x(est),cy:y,r:6,fill:'#20583d'}));label(575,y+5,est+' ('+lo+'–'+hi+')')});
  $('plot').replaceChildren(svg);$('plotstatus').textContent='已绘制 '+parts.length+' 组 · 对数刻度 · 虚线为无效值 1';$('export').disabled=false
 }
+$('stop').onclick=()=>busy?.abort();
 $('ask').onsubmit=e=>{e.preventDefault();submit($('question').value)};
 $('question').onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing&&e.keyCode!==229){e.preventDefault();$('ask').requestSubmit()}};
 $('attach').onclick=()=>$('figure').click();
