@@ -61,7 +61,7 @@ function papers(node,items){
  if(!items.length){node.append(el('p','还没有收藏的文献。'));return}
  items.forEach((a,i)=>{
   const row=el('article',null,'paper'), info=el('div');
-  info.append(el('div',[a.pubYear,a.journalTitle,(/^\d+$/.test(a.id)?'PMID '+a.id:'')].filter(Boolean).join(' · '),'meta'),el('h3',(i+1)+'. '+a.title));
+  info.append(el('div',[a.pubYear,a.journalTitle,...(a.tags||[]),(/^\d+$/.test(a.id)?'PMID '+a.id:'')].filter(Boolean).join(' · '),'meta'),el('h3',(i+1)+'. '+a.title));
   const toggle=button('',()=>{const idx=library.findIndex(x=>x.id===a.id);if(idx>=0)library.splice(idx,1);else library.unshift(a);write('library',library);nav();if(node===$('saved'))papers(node,library);else sync()});
   function sync(){const on=library.some(x=>x.id===a.id);toggle.textContent=on?'已收藏 ✓':'＋ 收藏';toggle.setAttribute('aria-pressed',String(on))}
   sync();const d=disclosure('查看摘要与来源'),url=el('a','打开原始来源 ↗');url.href=a.url && /^https:\/\//i.test(a.url)?a.url:'https://pubmed.ncbi.nlm.nih.gov/'+encodeURIComponent(a.id)+'/';url.target='_blank';url.rel='noopener noreferrer';
@@ -236,10 +236,11 @@ async function directSearch(question,signal){
  const words=pairs.filter(([word])=>question.includes(word)).map(([,term])=>'"'+term+'"');
  const query=/[一-龥]/.test(question)&&words.length?words.join(' AND '):question;
  const url=new URL('https://www.ebi.ac.uk/europepmc/webservices/rest/search');
- url.search=new URLSearchParams({query:'('+query+') AND SRC:MED',format:'json',resultType:'core',pageSize:'8'});
+ url.search=new URLSearchParams({query:'('+query+') AND SRC:MED',format:'json',resultType:'core',pageSize:'30'});
  const res=await fetch(url,{signal});if(!res.ok)throw Error('文献服务暂时不可用。');
  const data=await res.json();
- const articles=data.resultList.result.map(a=>({id:a.id,title:a.title,pubYear:a.pubYear,journalTitle:a.journalInfo?.journal?.title||'',abstractText:(a.abstractText||'').replace(/<[^>]+>/g,' ')}));
+ const {selectPapers}=await import('./retrieval.mjs');
+ const articles=selectPapers(data.resultList.result.map(a=>({id:a.id,title:a.title,doi:a.doi,types:a.pubTypeList?.pubType||[],retracted:a.isRetracted==='Y',pubYear:a.pubYear,journalTitle:a.journalInfo?.journal?.title||'',abstractText:(a.abstractText||'').replace(/<[^>]+>/g,' ')})),question+' '+query);
  return {origin:'数据库直查 · Europe PMC',query,articles,answer:'已切换到公开文献直连检索。'+(articles.length?'请展开下方原始摘要核对研究人群、方法与结局。':'未找到记录，可尝试英文主题词。')};
 }
 function draw(box){
