@@ -129,7 +129,7 @@
     button.hidden=false;
     button.classList.toggle('is-paused',paused);
     button.setAttribute('aria-pressed',String(paused));
-    button.title=paused?'播放海面动画':'暂停海面动画';
+    button.title=paused?button.dataset.playLabel:button.dataset.pauseLabel;
     button.setAttribute('aria-label',button.title);
     last=0;wake();
   }

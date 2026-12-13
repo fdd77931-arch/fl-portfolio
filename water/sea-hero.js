@@ -52,7 +52,7 @@ function setPaused(value) {
   last = 0;
   pauseBtn.classList.toggle('is-paused', paused);
   pauseBtn.setAttribute('aria-pressed', String(paused));
-  const label = paused ? '播放海面动画' : '暂停海面动画';
+  const label = paused ? pauseBtn.dataset.playLabel : pauseBtn.dataset.pauseLabel;
   pauseBtn.setAttribute('aria-label', label);
   pauseBtn.title = label;
   if (paused) stillFrame();
