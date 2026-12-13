@@ -10,7 +10,7 @@ function tagsFor(text){return vocabulary.filter(([,pattern])=>pattern.test(text)
 const designs=Object.entries(rules.designs);
 const allDesigns=designs.map(([,pattern])=>'(?:'+pattern+')').join('|');
 const label=text=>designs.find(([,pattern])=>new RegExp(pattern,'i').test(text))?.[0];
-function restrictions(question){
+export function restrictions(question){
   const allowed=new Set();
   for(const marker of question.matchAll(new RegExp(rules.strict,'gi'))){
     let rest=question.slice(marker.index+marker[0].length);
