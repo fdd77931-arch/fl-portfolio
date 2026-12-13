@@ -239,8 +239,8 @@ async function directSearch(question,signal){
  url.search=new URLSearchParams({query:'('+query+') AND SRC:MED',format:'json',resultType:'core',pageSize:'30'});
  const res=await fetch(url,{signal});if(!res.ok)throw Error('文献服务暂时不可用。');
  const data=await res.json();
- const {selectPapers}=await import('./retrieval.mjs');
- const articles=selectPapers(data.resultList.result.map(a=>({id:a.id,title:a.title,doi:a.doi,types:a.pubTypeList?.pubType||[],retracted:a.isRetracted==='Y',pubYear:a.pubYear,journalTitle:a.journalInfo?.journal?.title||'',abstractText:(a.abstractText||'').replace(/<[^>]+>/g,' ')})),question+' '+query);
+ const {selectPapers}=await import('./retrieval.mjs?v=metadata2');
+ const articles=selectPapers(data.resultList.result.map(a=>({id:a.id,title:a.title,doi:a.doi,types:a.pubTypeList?.pubType||[],headings:(a.meshHeadingList?.meshHeading||[]).map(h=>h.descriptorName),retracted:a.isRetracted==='Y',pubYear:a.pubYear,journalTitle:a.journalInfo?.journal?.title||'',abstractText:(a.abstractText||'').replace(/<[^>]+>/g,' ')})),question+' '+query,8,question);
  return {origin:'数据库直查 · Europe PMC',query,articles,answer:'已切换到公开文献直连检索。'+(articles.length?'请展开下方原始摘要核对研究人群、方法与结局。':'未找到记录，可尝试英文主题词。')};
 }
 function draw(box){
