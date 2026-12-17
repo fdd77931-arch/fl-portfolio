@@ -66,19 +66,28 @@ function papers(node,items){
   function sync(){const on=library.some(x=>x.id===a.id);toggle.textContent=on?'已收藏 ✓':'＋ 收藏';toggle.setAttribute('aria-pressed',String(on))}
   sync();const d=disclosure('查看摘要与来源'),url=el('a','打开原始来源 ↗');url.href=a.url && /^https:\/\//i.test(a.url)?a.url:'https://pubmed.ncbi.nlm.nih.gov/'+encodeURIComponent(a.id)+'/';url.target='_blank';url.rel='noopener noreferrer';
   d.append(el('p',a.abstractText||'这条记录没有提供摘要。'),url);row.append(info,toggle,d);node.append(row);
- });
+  });
+}
+function readableMath(text){
+ let value=text.replace(/\$\$?/g,'').replace(/\\[()[\]]/g,'');
+ for(let i=0;i<3;i++)value=value.replace(/\\(?:d)?frac\s*\{([^{}]+)\}\s*\{([^{}]+)\}/g,'($1)/($2)');
+ return value.replace(/\\text\s*\{([^{}]+)\}/g,'$1')
+  .replace(/\\(?:times|cdot)\b/g,'×').replace(/\\approx\b/g,'≈').replace(/\\ll\b/g,'≪').replace(/\\gg\b/g,'≫')
+  .replace(/\\leq?\b/g,'≤').replace(/\\geq?\b/g,'≥').replace(/\\pm\b/g,'±').replace(/\\%/g,'%')
+  .replace(/\\(?:left|right)\b/g,'').replace(/\\[,;! ]/g,' ');
 }
 function plainAnswer(value){
  let item=0,inCode=false;
  return String(value||'').split(/\r?\n/).map(line=>{
   if(/^\s*```/.test(line)){inCode=!inCode;return ''}
   if(inCode)return line;
-  const text=line.replace(/^\s{0,3}#{1,6}\s+/,'')
+  let text=line.replace(/^\s{0,3}#{1,6}\s+/,'')
    .replace(/(?<![A-Za-z0-9_])\*\*(?=\S)(.+?)\*\*(?!\*)/g,'$1')
    .replace(/(?<![\w])__(?=\S)(.+?)__(?![\w])/g,'$1');
+  text=readableMath(text);
   if(text.includes('|')&&/^\s*\|?\s*:?-{2,}/.test(text))return '';
   if(/^\s*\|.*\|\s*$/.test(text)){
-   const cells=text.trim().replace(/^\|/,'').replace(/\|$/,'').split('|').map(cell=>cell.trim());
+   const cells=text.trim().replace(/^\|/,'').replace(/\|$/,'').split('|').map(cell=>cell.trim()).filter(Boolean);
    if(cells.length>1)return '· '+cells.join(' · ');
   }
   if(/^\s*[-*•]\s+(?!\d)/.test(text))return text.replace(/^\s*[-*•]\s+/,++item+'. ');
