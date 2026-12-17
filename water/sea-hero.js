@@ -15,6 +15,20 @@ let paused = false;
 let visible = true;
 let raf = 0;
 let last = 0;
+let pointer = null;
+let handlePointer = () => {};
+
+// Never render faster than 60 Hz on ProMotion displays. Keep elapsed time,
+// rather than tying the speed of the fish/camera to the number of frames.
+const FRAME_MS = 1000 / 60;
+const running = () => coast && !paused && visible && !document.hidden && !reducedMotion.matches;
+function stop() {
+  if (raf) cancelAnimationFrame(raf);
+  raf = 0;
+  last = 0;
+  pointer = null;
+  coast?.endPointer();
+}
 
 const OPEN_FROM = 0.12;    // 开场从稍远的取景推近
 const OPEN_TO = 0.5;       // 参考场景的标准取景
@@ -31,11 +45,14 @@ function paint(dt, animate) {
 }
 
 function loop() {
-  if (raf) return;
+  if (raf || !running()) return;
   raf = requestAnimationFrame((now) => {
     raf = 0;
+    if (!running()) return;
+    if (last && now - last < FRAME_MS - 1) { loop(); return; }
     const dt = last ? Math.min(0.05, Math.max(0, (now - last) / 1000)) : 1 / 60;
     last = now;
+    if (pointer) { handlePointer(pointer); pointer = null; }
     ambient += dt;
     if (openT < 1) openT = Math.min(1, openT + dt / OPEN_SECONDS);
     paint(dt, true);
@@ -49,7 +66,7 @@ function stillFrame() {
 
 function setPaused(value) {
   paused = value;
-  last = 0;
+  stop();
   pauseBtn.classList.toggle('is-paused', paused);
   pauseBtn.setAttribute('aria-pressed', String(paused));
   const label = paused ? pauseBtn.dataset.playLabel : pauseBtn.dataset.pauseLabel;
@@ -62,6 +79,7 @@ function setPaused(value) {
 function syncMotion() {
   if (!coast) return;
   if (reducedMotion.matches) {
+    stop();
     pauseBtn.hidden = true;
     openT = 1;
     stillFrame();
@@ -80,8 +98,7 @@ async function start() {
     // 14:30 的午后光，潮位让浅沙与岸线都在画面里。
     world = worldAtHours(2.5, OPEN_TO);
     if (reducedMotion.matches) openT = 1;
-    coast = await createScene(canvas);
-    coast.resize();
+    coast = await createScene(canvas, { prepareWorld: world });
     paint(0, false);
     hero.classList.add('is-live');
     syncMotion();
@@ -89,8 +106,8 @@ async function start() {
     // 指针划过：把经过的水面连成细涟漪
     let prev = null;
     let down = null;
-    const interactive = () => coast && !paused && !reducedMotion.matches;
-    document.addEventListener('pointermove', (e) => {
+    const interactive = running;
+    handlePointer = (e) => {
       if (!e.isPrimary || !interactive()) return;
       if (e.target.closest?.('a,button,summary,input,textarea,select')) { prev = null; coast.endPointer(); return; }
       const hit = coast.hit(e.clientX, e.clientY, world);
@@ -100,11 +117,17 @@ async function start() {
         coast.move({ from: prev.uv, to: hit.uv, duration: (now - prev.time) / 1000, radius: hit.brushRadius, gain: 1 });
       }
       prev = { uv: hit.uv, time: now };
+    };
+    document.addEventListener('pointermove', (e) => {
+      // Raycast only the latest position once per rendered frame, not every
+      // high-frequency mouse event (which may arrive at 125–1000 Hz).
+      if (e.isPrimary && interactive()) pointer = e;
     }, { passive: true });
     document.addEventListener('pointerdown', (e) => {
       if (e.target.closest?.('a,button,summary,input,textarea,select')) return;
       if (e.button !== undefined && e.button !== 0) return;
       if (!interactive()) { down = null; return; }
+      pointer = null;
       const hit = coast.hit(e.clientX, e.clientY, world);
       down = { x: e.clientX, y: e.clientY, time: performance.now(), type: e.pointerType, moved: false };
       prev = hit ? { uv: hit.uv, time: performance.now() } : null;
@@ -121,27 +144,31 @@ async function start() {
           if (hit) coast.inject({ from: hit.uv, to: hit.uv, strength: 0.0036, radius: hit.brushRadius * 1.35 });
         }
       }
-      down = null; prev = null; coast?.endPointer();
+      down = null; pointer = null; prev = null; coast?.endPointer();
     }, { passive: true });
-    document.addEventListener('pointercancel', () => { down = null; prev = null; coast?.endPointer(); }, { passive: true });
-    document.addEventListener('pointerleave', () => { prev = null; coast?.endPointer(); }, { passive: true });
+    document.addEventListener('pointercancel', () => { down = null; pointer = null; prev = null; coast?.endPointer(); }, { passive: true });
+    document.addEventListener('pointerleave', () => { pointer = null; prev = null; coast?.endPointer(); }, { passive: true });
 
     pauseBtn.addEventListener('click', () => setPaused(!paused));
 
-    new ResizeObserver(() => {
+    let size = `${hero.clientWidth}:${hero.clientHeight}:${devicePixelRatio}`;
+    new ResizeObserver(([entry]) => {
       if (!coast) return;
+      const next = `${entry.contentRect.width}:${entry.contentRect.height}:${devicePixelRatio}`;
+      if (next === size) return;
+      size = next;
       coast.resize();
       if (paused || reducedMotion.matches) stillFrame();
     }).observe(hero);
 
     new IntersectionObserver(([entry]) => {
       visible = entry.isIntersecting;
-      last = 0;
+      stop();
       if (visible) { if (!paused && !reducedMotion.matches) loop(); }
     }, { threshold: 0.02 }).observe(hero);
 
     document.addEventListener('visibilitychange', () => {
-      last = 0;
+      stop();
       if (!document.hidden && visible && !paused && !reducedMotion.matches) loop();
     });
 
@@ -155,6 +182,20 @@ async function start() {
   }
 }
 
-if (matchMedia('(pointer: coarse), (hover: none) and (max-width: 900px)').matches) {
-  import('./mobile-tide.js');
-} else if (canvas && hero && pauseBtn) start();
+// Let the poster, heading and navigation paint before the optional GPU scene
+// creates textures and compiles shaders. Do not compete with first paint.
+if (canvas && hero && pauseBtn) {
+  requestAnimationFrame(() => requestAnimationFrame(() => {
+    const boot = () => {
+      if (document.hidden) {
+        document.addEventListener('visibilitychange', boot, { once: true });
+        return;
+      }
+      if (matchMedia('(pointer: coarse), (hover: none) and (max-width: 900px)').matches) {
+        import('./mobile-tide.js');
+      } else start();
+    };
+    if ('requestIdleCallback' in window) requestIdleCallback(boot, { timeout: 1200 });
+    else setTimeout(boot, 100);
+  }));
+}
