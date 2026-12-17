@@ -46,3 +46,6 @@ main>header {flex:none}
 }
 
 .origin{display:table;margin:10px 0 4px;padding:2px 8px;border-radius:5px;background:#e6eee8;color:#30523f;font:600 12px/1.6 system-ui}
+.evidence-state{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin:14px 0 10px;padding:9px 12px;border-left:3px solid #789981;background:#eef3eb;font-size:12px;line-height:1.6;white-space:normal}
+.evidence-state small{float:none;color:var(--muted)}
+.model-tag{margin-left:auto;color:#476157;border:1px solid #cbd8c9;border-radius:99px;padding:1px 8px;font-size:11px}

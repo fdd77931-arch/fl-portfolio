@@ -81,6 +81,20 @@ function plainAnswer(value){
   return text;
  }).join('\n').trim();
 }
+function modelLabel(info){
+ if(!info?.model)return '';
+ const provider={deepseek:'DeepSeek',bailian:'阿里百炼','workers-ai':'Cloudflare Workers AI'}[info.provider]||info.provider;
+ return provider+' · '+info.model;
+}
+function evidenceSummary(status){
+ if(!status)return '';
+ if(status.retrieval==='matched')return '本轮检索到 '+(status.literatureCount||0)+' 篇相关文献 · 仅核对题录与摘要';
+ if(status.retrieval==='no_results')return '本轮未找到符合条件的研究文献 · 以下为通用方法建议，不是已被文献证实的结论';
+ if(status.retrieval==='unavailable')return '文献服务暂不可用 · 以下为通用方法建议，不是已被文献证实的结论';
+ if(status.retrieval==='not_requested')return '未检索文献 · 以下主要依据模型的方法学推理';
+ if(status.retrieval==='metadata_verified')return '已核对 Crossref 题录 · 未核验全文或研究结论';
+ return '';
+}
 function render(reset=false){
  const host=$('conversation'), pane=$('transcript'), turns=active?.turns||[];
  const follow=reset||pane.scrollHeight-pane.clientHeight-pane.scrollTop<48;
@@ -94,6 +108,13 @@ function render(reset=false){
   if(steps.length){const log=disclosure(pending?steps.at(-1):'处理记录 · '+steps.length+' 步','process'+(pending?' pending':''));log.open=!!pending;
    const ol=el('ol');steps.forEach(s=>ol.append(el('li',s)));log.append(ol);row.append(log)}
   const ans=el('div',null,'reply'),articles=turn.articles||[];
+  const summary=evidenceSummary(turn.evidenceStatus);
+  if(summary){
+   const meta=el('div',null,'evidence-state');meta.append(el('strong',summary));
+   const model=modelLabel(turn.model);if(model)meta.append(el('span',model,'model-tag'));
+   if(turn.evidenceStatus.fullTextVerified===false&&turn.evidenceStatus.retrieval==='matched')meta.append(el('small','未核验全文 · 引文仅限本轮资料'));
+   ans.append(meta);
+  }
   const refs=disclosure('查看回答来源 · '+articles.length+' 条','evidence'),list=el('div');
   const answer=plainAnswer(turn.answer);
   for(const paragraph of answer.split(/\n\s*\n/).filter(Boolean)){
@@ -101,6 +122,10 @@ function render(reset=false){
    const stepsText=steps.join(' ');
    const crossref=stepsText.includes('向 Crossref');
    let label=turn.failed?'处理状态':turn.origin;
+   if(!label&&turn.evidenceStatus){
+    const categories=[...new Set(cited.map(a=>a.journalTitle==='方法学参考资料'?'方法学索引':a.journalTitle==='公式计算'?'公式计算':/^\d+$/.test(a.id)?'文献摘要':'参考资料'))];
+    label=cited.length?'本轮资料支持 · '+categories.join('、')+' · 模型整理':'模型方法推理 · 本段无直接引文';
+   }
    if(!label&&crossref)label='数据库核查 · Crossref';
    if(!label&&articles.some(a=>a.journalTitle==='公式计算')&&paragraph.includes('计算'))label='公式计算';
    if(!label&&cited.length)label='RAG · '+[...new Set(cited.map(a=>a.journalTitle==='方法学参考资料'?'方法学资料库':/^\d+$/.test(a.id)?'医学文献':'参考资料'))].join('、')+' · 模型整理';
