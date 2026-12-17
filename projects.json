@@ -465,5 +465,52 @@
     "challenge": "在四向移动的固定规则内，给每一级动物清晰的视觉识别和即时反馈。",
     "result": "完整实现四向操作、解锁、撤销、存档、终局与继续探索。",
     "image": "assets/forest-evolution-live-549bd3ac.webp"
+  },
+  {
+    "id": "adc-mindmap",
+    "name": "ADC 抗体偶联药物研究",
+    "en": "ADC Antibody–Drug Conjugate Research Atlas",
+    "cat": "Research AI",
+    "kind": "Research",
+    "image": "media/adc-mindmap-preview.webp",
+    "cover": "adc-mindmap-preview.webp",
+    "url": "https://fdd77931-arch.github.io/fl-portfolio/adc-mindmap/",
+    "desc": "把 ADC 从靶点到临床的研发链路，做成一张可展开、可搜索、可导出的交互式知识地图。",
+    "intro": "一张可交互探索的 ADC 研发全景知识地图，覆盖基础概念、早期发现、临床前评价、CMC、临床研发、申报上市与前沿技术。",
+    "tags": [
+      "思维导图",
+      "知识检索",
+      "Canvas 交互"
+    ],
+    "tech": [
+      "Canvas 2D",
+      "JavaScript",
+      "Offline HTML"
+    ],
+    "cta": "打开思维导图",
+    "color": "violet",
+    "metrics": [
+      [
+        "8",
+        "大章节"
+      ],
+      [
+        "29",
+        "个主题"
+      ],
+      [
+        "189",
+        "条知识节点"
+      ]
+    ],
+    "scope": "单文件离线可用，支持搜索、折叠与导出。",
+    "flow": [
+      "章节展开",
+      "主题聚焦",
+      "搜索定位",
+      "导出长图"
+    ],
+    "challenge": "将 ADC 全链路知识压缩为可逐层探索、可检索的视觉结构。",
+    "result": "8 大章节、29 个主题、102 条要点与 87 项你的作用，支持离线交互与导出。"
   }
 ]

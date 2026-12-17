@@ -3,3 +3,5 @@
 [打开在线作品集](https://fdd77931-arch.github.io/fl-portfolio/) · [按分类浏览项目](https://fdd77931-arch.github.io/fl-portfolio/#works)
 
 项目分为评测、问答、研究分析、业务工具和游戏休闲。点击项目标题、封面或「打开项目」即可直接进入对应的作品网页。
+
+最新项目：[ADC 抗体偶联药物研究 · 交互式思维导图](https://fdd77931-arch.github.io/fl-portfolio/adc-mindmap/)

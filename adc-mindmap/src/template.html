@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f4f0e7">
+  <meta name="description" content="ADC 抗体偶联药物研究交互式思维导图：8 大章节、29 个主题、102 条要点与 87 项你的作用。支持缩放、折叠、搜索与导出。">
+  <title>ADC 抗体偶联药物研究 · 交互式思维导图</title>
+  <style>
+/*__STYLES__*/
+  </style>
+</head>
+<body>
+  <div id="app">
+    <canvas
+      id="mapCanvas"
+      class="map-canvas"
+      tabindex="0"
+      aria-label="ADC 抗体偶联药物研究交互式思维导图。可以拖动、缩放、点击章节节点展开；可用顶部搜索框按主题查找。"
+    >ADC 抗体偶联药物研究思维导图。请使用顶部搜索框查找主题，或使用顶部“视图”按钮切换章节、主题和全部节点。</canvas>
+
+    <div class="top-shade" aria-hidden="true"></div>
+    <div class="bottom-shade" aria-hidden="true"></div>
+
+    <header class="topbar" aria-label="思维导图工具栏">
+      <button class="brand" id="brandHome" type="button" title="回到全图总览" aria-label="ADC 研究全景图，回到全图总览">
+        <svg class="brand-mark" viewBox="0 0 40 40" aria-hidden="true">
+          <rect width="40" height="40" rx="12" fill="#152c24"/>
+          <path d="M20 29.5V19.3M20 19.3L11.2 10.8M20 19.3l8.2-6.8" fill="none" stroke="#8ce8d1" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="11.1" cy="10.8" r="3" fill="#8ce8d1"/>
+          <circle cx="28.4" cy="11.3" r="2.9" fill="#f3b45f"/>
+          <path d="M28.4 14.2v2" fill="none" stroke="#f3b45f" stroke-width="1.6" stroke-linecap="round"/>
+          <circle cx="28.4" cy="18.3" r="1.8" fill="#f1816d"/>
+        </svg>
+        <span class="brand-copy">
+          <span class="brand-name">ADC 研究全景图</span>
+          <span class="brand-sub">Antibody–Drug Conjugate · Research Atlas</span>
+        </span>
+      </button>
+
+      <div class="search-wrap" id="searchWrap">
+        <div class="search-box">
+          <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+            <circle cx="10.8" cy="10.8" r="6.4"/>
+            <path d="m15.6 15.6 4.1 4.1"/>
+          </svg>
+          <input
+            id="searchInput"
+            type="text"
+            role="combobox"
+            aria-label="搜索 ADC 思维导图"
+            aria-autocomplete="list"
+            aria-controls="searchPanel"
+            aria-expanded="false"
+            placeholder="搜索 靶点、DAR、样本量…"
+            autocomplete="off"
+            autocapitalize="off"
+            spellcheck="false"
+          >
+          <button class="search-clear" id="searchClear" type="button" aria-label="清除搜索">×</button>
+          <kbd class="search-kbd" aria-hidden="true">/</kbd>
+        </div>
+        <div class="search-panel" id="searchPanel" hidden></div>
+      </div>
+
+      <div class="actions">
+        <div class="level-switch" role="group" aria-label="展开层级">
+          <span class="level-label">视图</span>
+          <button class="level-btn is-active" type="button" data-level="chapters" aria-pressed="true" title="只显示 8 个章节">章节</button>
+          <button class="level-btn" type="button" data-level="topics" aria-pressed="false" title="展开 8 个章节的 29 个主题">主题</button>
+          <button class="level-btn" type="button" data-level="all" aria-pressed="false" title="展开全部主题的要点与你的作用">全部</button>
+        </div>
+
+        <div class="menu-wrap" id="exportWrap">
+          <button class="btn btn-export" id="exportBtn" type="button" aria-haspopup="menu" aria-expanded="false" title="导出当前展开的内容">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 4v11m0 0 4-4m-4 4-4-4M5 19h14"/>
+            </svg>
+            <span class="btn-label">导出</span>
+            <svg class="btn-caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="m6 9 6 6 6-6"/>
+            </svg>
+          </button>
+          <div class="export-menu" id="exportMenu" role="menu" aria-label="导出" hidden>
+            <button class="export-item" type="button" role="menuitem" data-export="png">
+              <span class="export-ico">PNG</span>
+              <span><b>高清全景长图</b><small>导出当前展开的全部内容，适合分享</small></span>
+            </button>
+            <button class="export-item" type="button" role="menuitem" data-export="md">
+              <span class="export-ico">MD</span>
+              <span><b>Markdown 大纲</b><small>可放入笔记、飞书或继续编辑</small></span>
+            </button>
+            <button class="export-item" type="button" role="menuitem" data-export="json">
+              <span class="export-ico">JSON</span>
+              <span><b>结构化数据</b><small>章节 → 主题 → 要点 / 你的作用</small></span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <div class="canvas-hint" aria-hidden="true">
+      <span class="hint-pair"><kbd>拖拽</kbd>平移</span>
+      <span class="hint-pair"><kbd>滚轮</kbd>缩放</span>
+      <span class="hint-pair"><kbd>点击</kbd>展开</span>
+      <span class="hint-pair"><kbd>/</kbd>搜索</span>
+    </div>
+
+    <div class="zoom-dock" role="group" aria-label="画布缩放">
+      <button class="zoom-btn" id="zoomOutBtn" type="button" aria-label="缩小" title="缩小（−）">−</button>
+      <button class="zoom-percent" id="zoomPercentBtn" type="button" aria-label="当前缩放比例，点击重置为 100%" title="重置为 100%（0）">100%</button>
+      <button class="zoom-btn" id="zoomInBtn" type="button" aria-label="放大" title="放大（+）">+</button>
+      <span class="zoom-divider" aria-hidden="true"></span>
+      <button class="zoom-btn zoom-fit" id="fitBtn" type="button" title="适应画布（F）" aria-label="适应画布">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M8 4H4v4M16 4h4v4M20 16v4h-4M8 20H4v-4"/>
+        </svg>
+        <span>适应</span>
+      </button>
+    </div>
+
+    <div class="minimap" id="minimap" aria-hidden="true">
+      <div class="minimap-head"><span>MAP</span><span>点击跳转</span></div>
+      <canvas id="minimapCanvas" width="348" height="204"></canvas>
+    </div>
+
+    <aside class="detail" id="detail" aria-label="节点详情" aria-hidden="true">
+      <div class="detail-scroll" id="detailScroll"></div>
+      <button class="detail-close" id="detailClose" type="button" aria-label="关闭详情" title="关闭（Esc）">×</button>
+    </aside>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+    <noscript>
+      <div class="noscript">这张交互式思维导图需要启用 JavaScript。<br>请用 Chrome、Edge 或 Safari 打开本文件。</div>
+    </noscript>
+  </div>
+
+  <script id="adc-data" type="application/json">__ADC_DATA_JSON__</script>
+  <script>
+/*__SCRIPT__*/
+  </script>
+</body>
+</html>
