@@ -1,4 +1,5 @@
-import { signals, emergencyCopy, urgentText } from './signals.js';
+import { signals, urgentText } from './signals.js';
+import { assessRisk } from './screening.js';
 
 const $ = (id) => document.getElementById(id);
 const form = $('ask');
@@ -9,7 +10,6 @@ const connectionNote = $('connection-note');
 const send = $('send');
 const api = new URL(document.documentElement.dataset.apiBase || location.origin);
 let activeRequest;
-let screenActive = false;
 const turns = [];
 function contextualQuestion(text) {
   const history = turns.map(turn => '问：' + turn.question + (turn.answer ? '\n答：' + turn.answer : '')).join('\n');
@@ -136,14 +136,13 @@ $('library').addEventListener('toggle', async () => {
 });
 
 function screenResult(mode) {
-  screenActive = true;
   const result = $('screen-result');
   result.replaceChildren();
   const text = document.createElement('div');
   text.textContent = mode === 'emergency'
     ? '出现任一危险信号时，请立即联系急救。'
-    : mode === 'keywords'
-      ? emergencyCopy
+    : mode === 'caution'
+      ? '你提到了需要留意的健康信号。如果本人或身边人正在出现这些情况，请立即联系当地急救；如果只是在了解健康知识，可以继续查看回答。'
       : '请尽快联系医疗专业人员判断。若症状严重、突然出现或迅速加重，请立即拨打当地急救号码。';
   const link = document.createElement('a');
   link.href = 'tel:120';
@@ -175,7 +174,6 @@ $('clear').addEventListener('click', () => {
   turns.length = 0;
   conversation.replaceChildren();
   question.value = '';
-  screenActive = false;
   $('screen-result').hidden = true;
   question.focus();
 });
@@ -183,16 +181,15 @@ $('clear').addEventListener('click', () => {
 form.addEventListener('submit', async (event) => {
   event.preventDefault();
   if (activeRequest) return;
-  if (screenActive) {
-    message('危险信号提示已显示。要开始一条新的科普问题，请先清空问答。', 'error');
-    return;
-  }
   const text = question.value.trim();
   if (!text) return;
-  if (urgentText.test(text)) {
-    screenResult('keywords');
+  const risk = assessRisk(text);
+  $('screen-result').hidden = true;
+  if (risk.level === 'emergency') {
+    screenResult('emergency');
     return;
   }
+  if (risk.level === 'caution') screenResult('caution');
 
   const controller = new AbortController();
   activeRequest = controller;
@@ -210,7 +207,7 @@ form.addEventListener('submit', async (event) => {
     if (controller.signal.aborted) return;
     if (result.kind === 'emergency') {
       pending.remove();
-      screenResult('keywords');
+      screenResult('emergency');
     } else if (result.kind === 'answer') {
       if (result.sources?.length) {
         pending.replaceChildren();
