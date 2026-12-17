@@ -44,7 +44,7 @@ export const coastalExposure=fishSceneExposure;
 
 // The DOM experience owns observation time, animation time and input policy.
 // This adapter owns only the accepted sample's rendering and GPU resources.
-export async function createScene(canvas,{prepareWorld=null}={}){
+export async function createScene(canvas){
  const cleanup=[],released=new Set();let disposed=false,renderer,waves,water,lighting;
  const release=resource=>{if(resource&&!released.has(resource)){released.add(resource);resource.dispose();if(resource.isTexture)resource.image?.close?.();}};
  const own=resource=>{cleanup.push(()=>release(resource));return resource;};
@@ -166,21 +166,17 @@ export async function createScene(canvas,{prepareWorld=null}={}){
    renderer.setRenderTarget(causticTarget);renderer.setClearColor(0,0);renderer.clear();renderer.render(causticScene,quadCamera);renderer.setRenderTarget(null);
    water.render(materialDiagnostic==='live');frameCount++;lastDraw=performance.now();renderMs=lastDraw-started;
   }
-  let lastWidth=0,lastHeight=0,lastRatio=0;
   function resize(){
-    if(disposed)return;
-    const rect=canvas.getBoundingClientRect(),width=Math.max(1,rect.width),height=Math.max(1,rect.height);
-    const ratio=Math.min(globalThis.devicePixelRatio||1,1.5,Math.sqrt(1600000/(width*height)));
-    if(width===lastWidth&&height===lastHeight&&ratio===lastRatio)return;
-    lastWidth=width;lastHeight=height;lastRatio=ratio;
-    renderer.setPixelRatio(ratio);
-    renderer.setSize(width,height,false);camera.aspect=width/height;
-    framing=coastalCameraFraming(camera.aspect);lastShot=-1;compose(state.progress);
-    // Recompose the submerged wordmark for narrow screens.
-    // Keep the camera inside the simulated water field, rather than zooming out
-    // to expose a strip of water that cannot respond to touch.
-    wordmark.bounds.fromArray(coastalWordmarkBounds(camera.aspect));lettering.recompose(camera.aspect);
-    water.resize(canvas.width,canvas.height);
+   if(disposed)return;
+   const rect=canvas.getBoundingClientRect(),width=Math.max(1,rect.width),height=Math.max(1,rect.height);
+   renderer.setPixelRatio(Math.min(globalThis.devicePixelRatio||1,1.5,Math.sqrt(1600000/(width*height))));
+   renderer.setSize(width,height,false);camera.aspect=width/height;
+   framing=coastalCameraFraming(camera.aspect);lastShot=-1;compose(state.progress);
+   // Recompose the submerged wordmark for narrow screens.
+   // Keep the camera inside the simulated water field, rather than zooming out
+   // to expose a strip of water that cannot respond to touch.
+   wordmark.bounds.fromArray(coastalWordmarkBounds(camera.aspect));lettering.recompose(camera.aspect);
+   water.resize(canvas.width,canvas.height);
   }
   function hit(clientX,clientY,world){
    if(disposed||gl.isContextLost())return null;
@@ -214,17 +210,6 @@ export async function createScene(canvas,{prepareWorld=null}={}){
    });
   }
   resize();
-  if(prepareWorld){
-    // The portfolio is fixed at one tide/light. Compile the actual lit shader
-    // variants asynchronously before exposing the canvas. KHR_parallel_shader_compile
-    // avoids blocking input on their first visible render (where supported).
-    state=coastalStateAt(prepareWorld.elapsedHours);shared.level.value=state.tideOffset;
-    lighting.update(state.solar);
-    renderer.toneMappingExposure=coastalExposure(state.solar.ambientDaylight,state.solar.direction[1]);
-    await renderer.compileAsync(surfaceScene,quadCamera);
-    await renderer.compileAsync(causticScene,quadCamera);
-    await renderer.compileAsync(scene,camera);
-  }
   return {draw,resize,hit,move,inject,setComparisonLight,endPointer,leave,clearWaves,setReflectionDiagnostic,setMaterialDiagnostic,exportState,restoreState,probeSurface,dispose,renderer,waves,
    get diagnostics(){camera.updateMatrixWorld();return {coastMode:'tidal-ocean-v1.1',fish:fish.diagnostics(),wordmark:wordmark.bounds.toArray(),lighting:lighting.diagnostics,waves:waves.diagnostics,elapsedHours:state.elapsedHours,tideOffset:state.tideOffset,level:state.tideOffset,acceptedInputs,frameCount,renderMs,lastDraw,disposed,webgl2:renderer.capabilities.isWebGL2,size:[canvas.width,canvas.height],camera:{projectionMatrix:camera.projectionMatrix.toArray(),matrixWorldInverse:camera.matrixWorldInverse.toArray(),position:camera.position.toArray(),aspect:camera.aspect},resources:{geometries:renderer.info.memory.geometries,textures:renderer.info.memory.textures,programs:renderer.info.programs?.length??0},contextLost:gl.isContextLost()};}
   };

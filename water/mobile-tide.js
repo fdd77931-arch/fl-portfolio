@@ -13,7 +13,6 @@
   let width, height, cols, rows, wave, old;
   let previous = null, disturbedUntil = 0, frame = 0;
   let paused = motion.matches, visible = true, request = 0, last = 0, frameClock = 0;
-  let paintedFrame = -1, hadWaves = false, scratch = null;
 
   function sheet(number) {
     if (!sheets.has(number)) {
@@ -29,10 +28,6 @@
     ctx.drawImage(image, x+(w-sw)/2, y+(h-sh)/2, sw, sh, 0, 0, width, height);
   }
   function paint(now) {
-    const disturbed = now < disturbedUntil;
-    // The source is 16 fps: drawing the same tile at 30 fps wastes bandwidth.
-    // Redraw once after a ripple settles to remove the final deformation.
-    if (frame === paintedFrame && !disturbed && !hadWaves) return;
     const number = Math.floor(frame / 16);
     const image = sheet(number);
     const next = (number + 1) % 6;
@@ -46,9 +41,7 @@
       paintImage(poster, 0, 0, poster.naturalWidth, poster.naturalHeight);
     } else return;
     hero.classList.add('phone-water-ready');
-    paintedFrame = frame;
-    hadWaves = disturbed;
-    if (!disturbed) return;
+    if (now >= disturbedUntil) return;
     // Four-neighbour wave propagation. The surface slope refracts the image.
     for (let y=1; y<rows-1; y++) for (let x=1; x<cols-1; x++) {
       const k=y*cols+x;
@@ -57,9 +50,7 @@
     [old,wave]=[wave,old];
     const pixels=ctx.getImageData(0,0,width,height);
     const data=new Uint32Array(pixels.data.buffer);
-    if (!scratch || scratch.length !== data.length) scratch = new Uint32Array(data.length);
-    scratch.set(data);
-    const source=scratch;
+    const source=data.slice();
     for (let y=1; y<rows-1; y++) for (let x=1; x<cols-1; x++) {
       const k=y*cols+x;
       const dx=Math.round((wave[k-1]-wave[k+1])*1.3);
@@ -90,20 +81,14 @@
   function wake() { if (!request) request=requestAnimationFrame(tick); }
   function resize() {
     const scale=Math.min(1.25,500/hero.clientWidth,940/hero.clientHeight);
-    const nextWidth=Math.max(1,Math.round(hero.clientWidth*scale));
-    const nextHeight=Math.max(1,Math.round(hero.clientHeight*scale));
-    if (width===nextWidth && height===nextHeight) return;
-    width=canvas.width=nextWidth;
-    height=canvas.height=nextHeight;
-    paintedFrame=-1; scratch=null;
+    width=canvas.width=Math.max(1,Math.round(hero.clientWidth*scale));
+    height=canvas.height=Math.max(1,Math.round(hero.clientHeight*scale));
     cols=Math.ceil(width/cell); rows=Math.ceil(height/cell);
     wave=new Float32Array(cols*rows); old=new Float32Array(cols*rows);
     last=0; wake();
   }
   function disturb(point) {
-    if (!visible || document.hidden) return;
     const rect=canvas.getBoundingClientRect();
-    if (point.clientX<rect.left || point.clientX>rect.right || point.clientY<rect.top || point.clientY>rect.bottom) { previous=null; return; }
     const x=(point.clientX-rect.left)*width/rect.width/cell;
     const y=(point.clientY-rect.top)*height/rect.height/cell;
     const from=previous || {x,y};
@@ -141,7 +126,6 @@
     document.addEventListener(type, () => { previous=null; }, {passive:true});
   }
   function controls(){
-    if (paused) disturbedUntil=0;
     button.hidden=false;
     button.classList.toggle('is-paused',paused);
     button.setAttribute('aria-pressed',String(paused));
