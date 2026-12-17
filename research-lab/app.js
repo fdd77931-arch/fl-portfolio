@@ -76,6 +76,11 @@ function plainAnswer(value){
   const text=line.replace(/^\s{0,3}#{1,6}\s+/,'')
    .replace(/(?<![A-Za-z0-9_])\*\*(?=\S)(.+?)\*\*(?!\*)/g,'$1')
    .replace(/(?<![\w])__(?=\S)(.+?)__(?![\w])/g,'$1');
+  if(text.includes('|')&&/^\s*\|?\s*:?-{2,}/.test(text))return '';
+  if(/^\s*\|.*\|\s*$/.test(text)){
+   const cells=text.trim().replace(/^\|/,'').replace(/\|$/,'').split('|').map(cell=>cell.trim());
+   if(cells.length>1)return '· '+cells.join(' · ');
+  }
   if(/^\s*[-*•]\s+(?!\d)/.test(text))return text.replace(/^\s*[-*•]\s+/,++item+'. ');
   if(text.trim())item=0;
   return text;
@@ -124,14 +129,16 @@ function render(reset=false){
    let label=turn.failed?'处理状态':turn.origin;
    if(!label&&turn.evidenceStatus){
     const categories=[...new Set(cited.map(a=>a.journalTitle==='方法学参考资料'?'方法学索引':a.journalTitle==='公式计算'?'公式计算':/^\d+$/.test(a.id)?'文献摘要':'参考资料'))];
-    label=cited.length?'本轮资料支持 · '+categories.join('、')+' · 模型整理':'模型方法推理 · 本段无直接引文';
+    if(cited.length)label='本轮资料支持 · '+categories.join('、')+' · 模型整理';
    }
-   if(!label&&crossref)label='数据库核查 · Crossref';
-   if(!label&&articles.some(a=>a.journalTitle==='公式计算')&&paragraph.includes('计算'))label='公式计算';
-   if(!label&&cited.length)label='RAG · '+[...new Set(cited.map(a=>a.journalTitle==='方法学参考资料'?'方法学资料库':/^\d+$/.test(a.id)?'医学文献':'参考资料'))].join('、')+' · 模型整理';
-   if(!label&&turn.query&&!articles.length&&turn.answer.startsWith('本轮未取到'))label='文献检索状态';
-   if(!label)label=stepsText.includes('整理回答')||stepsText.includes('起草研究')||turn.generated?'模型生成 · 本段无直接引文':'历史回答 · 来源未记录';
-   ans.append(el('small',label,'origin'));
+   if(!turn.evidenceStatus){
+    if(!label&&crossref)label='数据库核查 · Crossref';
+    if(!label&&articles.some(a=>a.journalTitle==='公式计算')&&paragraph.includes('计算'))label='公式计算';
+    if(!label&&cited.length)label='RAG · '+[...new Set(cited.map(a=>a.journalTitle==='方法学参考资料'?'方法学资料库':/^\d+$/.test(a.id)?'医学文献':'参考资料'))].join('、')+' · 模型整理';
+    if(!label&&turn.query&&!articles.length&&turn.answer.startsWith('本轮未取到'))label='文献检索状态';
+    if(!label)label=stepsText.includes('整理回答')||stepsText.includes('起草研究')||turn.generated?'模型生成 · 本段无直接引文':'历史回答 · 来源未记录';
+   }
+   if(label)ans.append(el('small',label,'origin'));
    const block=el('div');ans.append(block);
   for(const part of paragraph.split(/(\[\d+\])/g)){
    const num=/^\[(\d+)\]$/.exec(part);
