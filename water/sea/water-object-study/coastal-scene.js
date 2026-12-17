@@ -169,7 +169,10 @@ export async function createScene(canvas){
   function resize(){
    if(disposed)return;
    const rect=canvas.getBoundingClientRect(),width=Math.max(1,rect.width),height=Math.max(1,rect.height);
-   renderer.setPixelRatio(Math.min(globalThis.devicePixelRatio||1,1.5,Math.sqrt(1600000/(width*height))));
+   // The old 1.6M-pixel ceiling rendered below CSS resolution on larger
+   // displays, upscaling the wordmark into visible blocks. Keep one canvas
+   // pixel per screen pixel (and up to 2x for Retina) with a 4.5M-pixel cap.
+   renderer.setPixelRatio(Math.min(globalThis.devicePixelRatio||1,2,Math.sqrt(4500000/(width*height))));
    renderer.setSize(width,height,false);camera.aspect=width/height;
    framing=coastalCameraFraming(camera.aspect);lastShot=-1;compose(state.progress);
    // Recompose the submerged wordmark for narrow screens.
