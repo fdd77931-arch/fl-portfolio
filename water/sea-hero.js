@@ -74,7 +74,7 @@ function syncMotion() {
 async function start() {
   try {
     const [{ createScene }, { worldAtHours }] = await Promise.all([
-      import('./sea/water-object-study/coastal-scene.js?v=20261217-hires'),
+      import('./sea/water-object-study/coastal-scene.js'),
       import('./sea/tide.js'),
     ]);
     // 14:30 的午后光，潮位让浅沙与岸线都在画面里。
