@@ -7,6 +7,7 @@
     archiveQuery: '',
     archiveTheme: 'all',
     libraryCategory: '全部',
+    digestMode: 'summary',
     checked: new Set(),
     toastTimer: null,
     lastPath: null
@@ -15,9 +16,10 @@
   const PRIORITY = { P0: '优先改', P1: '下一场前', P2: '有空再练' };
   const NAV = [
     { id: 'overview', no: '01', label: '总览', en: 'Overview', href: '#/overview' },
-    { id: 'archive', no: '02', label: '面试档案', en: 'Archive', href: '#/archive' },
-    { id: 'library', no: '03', label: '表达改写', en: 'Phrase Book', href: '#/library' },
-    { id: 'practice', no: '04', label: '练习清单', en: 'Practice', href: '#/practice' }
+    { id: 'summary', no: '02', label: '文字总结', en: 'Digest', href: '#/summary' },
+    { id: 'archive', no: '03', label: '面试档案', en: 'Archive', href: '#/archive' },
+    { id: 'library', no: '04', label: '表达改写', en: 'Phrase Book', href: '#/library' },
+    { id: 'practice', no: '05', label: '练习清单', en: 'Practice', href: '#/practice' }
   ];
 
   const $ = (selector, root = document) => root.querySelector(selector);
@@ -256,7 +258,7 @@
   function handleRoute() {
     if (!state.data) return;
     const route = parseRoute();
-    const validPaths = ['overview', 'archive', 'interview', 'library', 'practice'];
+    const validPaths = ['overview', 'summary', 'archive', 'interview', 'library', 'practice'];
     if (!validPaths.includes(route.path)) {
       location.hash = '#/overview';
       return;
@@ -287,6 +289,10 @@
     if (route.path === 'overview') {
       view.innerHTML = renderOverview();
       title = '总览 · 面谈之间';
+    } else if (route.path === 'summary') {
+      view.innerHTML = renderDigestView();
+      title = '文字总结 · 面谈之间';
+      topbar = '文字总结';
     } else if (route.path === 'archive') {
       view.innerHTML = renderArchiveView();
       updateArchiveResults();
@@ -372,6 +378,7 @@
             <p class="hero-lead">${esc(meta.intro)}</p>
             <div class="hero-actions">
               <a class="btn btn-primary" href="#/interview/${esc(latest.id)}"><span>从最近一场看起</span><span class="arrow" aria-hidden="true">→</span></a>
+              <a class="btn btn-quiet" href="#/summary">读文字总结</a>
               <a class="btn btn-quiet" href="#/practice">打开练习清单</a>
             </div>
           </div>
@@ -441,7 +448,7 @@
     return `
       <div class="archive-page">
         <header class="page-head">
-          <p class="eyebrow"><span></span>02 / INTERVIEW ARCHIVE</p>
+          <p class="eyebrow"><span></span>03 / INTERVIEW ARCHIVE</p>
           <h1>七场面试，<br><em>七次校准。</em></h1>
           <p class="page-lead">按时间回看每一场：哪些表达留住了，哪些地方被追问，下一次可以怎样说。公司名、问题和改写都可以搜。</p>
         </header>
@@ -602,7 +609,7 @@
         <a class="back-link" href="#/archive">← 返回全部档案</a>
         <header class="detail-hero">
           <div>
-            <p class="eyebrow"><span></span>03 / FIELD NOTE · ${esc(interview.dateLabel)} · ${esc(interview.time)}</p>
+            <p class="eyebrow"><span></span>03.1 / FIELD NOTE · ${esc(interview.dateLabel)} · ${esc(interview.time)}</p>
             <h1>${esc(interview.company)}</h1>
             <p class="detail-role">${esc(interview.role)}</p>
             <p class="detail-track">${esc(interview.track)} <span>·</span> ${esc(interview.stage)} <span>·</span> 录音 ${esc(interview.duration)}</p>
@@ -815,12 +822,242 @@
     showToast('练习进度已重置');
   }
 
+  /* ── text digest ────────────────────────────────────────── */
+  function inlineMarkdown(text) {
+    return esc(text)
+      .replace(/`([^`]+)`/g, '<code>$1</code>')
+      .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+  }
+
+  function renderMarkdown(markdown) {
+    const lines = markdown.replace(/\r\n/g, '\n').split('\n');
+    const html = [];
+    let paragraph = [];
+    let quote = [];
+    let list = null;
+
+    const closeList = () => {
+      if (list) { html.push(`</${list}>`); list = null; }
+    };
+    const flushParagraph = () => {
+      if (paragraph.length) {
+        html.push(`<p>${paragraph.map(inlineMarkdown).join('<br>')}</p>`);
+        paragraph = [];
+      }
+    };
+    const flushQuote = () => {
+      if (quote.length) {
+        html.push(`<blockquote>${quote.map(line => `<p>${inlineMarkdown(line)}</p>`).join('')}</blockquote>`);
+        quote = [];
+      }
+    };
+
+    for (const raw of lines) {
+      const line = raw.trimEnd();
+      if (!line.trim()) {
+        flushParagraph(); flushQuote(); closeList();
+        continue;
+      }
+      const heading = /^(#{1,4})\s+(.*)$/.exec(line);
+      if (heading) {
+        flushParagraph(); flushQuote(); closeList();
+        const level = heading[1].length;
+        html.push(`<h${level}>${inlineMarkdown(heading[2])}</h${level}>`);
+        continue;
+      }
+      if (/^---+\s*$/.test(line)) {
+        flushParagraph(); flushQuote(); closeList();
+        html.push('<hr>');
+        continue;
+      }
+      if (line.startsWith('>')) {
+        flushParagraph(); closeList();
+        quote.push(line.replace(/^> ?/, ''));
+        continue;
+      }
+      flushQuote();
+
+      if (line.startsWith('- ')) {
+        flushParagraph();
+        if (list !== 'ul') { closeList(); html.push('<ul>'); list = 'ul'; }
+        let content = line.slice(2);
+        let task = '';
+        if (content.startsWith('[ ] ')) { task = 'open'; content = content.slice(4); }
+        else if (content.toLowerCase().startsWith('[x] ')) { task = 'done'; content = content.slice(4); }
+        const box = task ? `<span class="digest-check" aria-hidden="true">${task === 'done' ? '✓' : '□'}</span>` : '';
+        html.push(`<li${task ? ' class="digest-task"' : ''}>${box}${inlineMarkdown(content)}</li>`);
+        continue;
+      }
+      if (/^\d+\.\s+/.test(line)) {
+        flushParagraph();
+        if (list !== 'ol') { closeList(); html.push('<ol>'); list = 'ol'; }
+        html.push(`<li>${inlineMarkdown(line.replace(/^\d+\.\s+/, ''))}</li>`);
+        continue;
+      }
+      closeList();
+      paragraph.push(line);
+    }
+    flushParagraph(); flushQuote(); closeList();
+    return html.join('\n');
+  }
+
+  function buildDigestMarkdown(mode = state.digestMode) {
+    const { meta } = state.data;
+    const interviews = sortDesc(state.data.interviews);
+    const improvements = allImprovements();
+    const isFull = mode === 'full';
+    const out = [];
+    const blank = () => out.push('');
+    const quoteLines = text => String(text).split('\n').forEach(line => out.push(`> ${line}`));
+
+    out.push('# 面谈之间 · 面试复盘文字总结'); blank();
+    out.push(`${meta.owner}｜${meta.season}｜更新于 ${meta.updated.replaceAll('-', '.')}`); blank();
+    out.push(`> 从 ${meta.sourceCount} 份原始逐字稿中整理出 ${meta.includedCount} 场面试，录音 ${meta.durationLabel.replace(' ', '')}；共 ${improvements.length} 处可练的表达、${state.data.practice.length} 件练习。另有 ${meta.excludedCount} 份聊天 / 课程记录未计入。`);
+    out.push('>');
+    out.push(`> 当前版本：${isFull ? '完整逐条版（含每处分析、建议说法与追问地图）' : '精简总结（每场结论、重点改写与行动清单）'}`); blank();
+    out.push('## 写在前面'); blank();
+    out.push('这份总结把七场面试放在一起看。真正需要改的，不只是“答案不够漂亮”，而是更前面的三件事：事实是否准确、贡献是否说清、结论是否越界。'); blank();
+    out.push('### 四句话，先记这里'); blank();
+    out.push('- 先保证事实准确，再谈表达漂亮。论文作者顺序、项目数字、个人贡献，只讲核实过的一版。');
+    out.push('- 每个项目准备一个能追到第二层的真实细节：一条坏数据、一次返工、一次用户反馈。');
+    out.push('- 被问动机，不只说“我适合”，要说这份工作解决什么问题、我愿意承担哪些基础工作。');
+    out.push('- 不会的部分，先划边界，再给相邻证据和学习验证；不要用“我只是小 demo”把自己说小。'); blank();
+    out.push('## 一、五个贯穿主题'); blank();
+    state.data.themes.forEach(theme => {
+      out.push(`### ${theme.index} ${theme.name}（${theme.sources.length} 场）`); blank();
+      out.push(`**${theme.short}**`); blank();
+      out.push(theme.summary); blank();
+      out.push(`- 出现信号：${theme.signals.join('；')}`);
+      out.push(`- 怎么练：${theme.practice}`); blank();
+    });
+
+    out.push('## 二、逐场复盘'); blank();
+    interviews.forEach((interview, index) => {
+      out.push(`### ${index + 1}. ${interview.dateLabel}｜${interview.company}｜${interview.role}`); blank();
+      out.push(`- **结果**：${interview.outcome}`);
+      out.push(`- **场次**：${interview.stage}｜${interview.track}｜录音 ${interview.duration}`);
+      out.push(`- **关键词**：${interview.tags.map(tagName).join('、')}`); blank();
+      out.push('**本场结论**'); blank();
+      out.push(interview.summary); blank();
+
+      if (isFull) {
+        out.push('**做得好的，继续保留**'); blank();
+        interview.strengths.forEach(item => out.push(`- ${item}`)); blank();
+        out.push('**每一处可以怎么改**'); blank();
+        interview.improvements.forEach((imp, i) => {
+          out.push(`#### ${String(i + 1).padStart(2, '0')}｜${imp.title}（${imp.category} / ${PRIORITY[imp.priority]}）`); blank();
+          out.push(`- 场景：${imp.moment}`);
+          out.push(`- 面试官在问：${imp.ask}`);
+          out.push(`- 逐字稿摘录：${imp.excerpt}`); blank();
+          out.push(`分析：${imp.analysis}`); blank();
+          out.push('建议说法：'); blank();
+          quoteLines(imp.rewrite); blank();
+          out.push(`为什么：${imp.why}`); blank();
+        });
+        if (interview.qmap.length) {
+          out.push('**追问地图**'); blank();
+          interview.qmap.forEach(item => out.push(`- ${item.t}｜${item.q} → ${item.a}（${item.note}）`)); blank();
+        }
+      } else {
+        out.push('**做得好的（留两点）**'); blank();
+        interview.strengths.slice(0, 2).forEach(item => out.push(`- ${item}`)); blank();
+        out.push(`**值得重练的 ${interview.improvements.length} 件事**`); blank();
+        interview.improvements.forEach(imp => out.push(`- [${PRIORITY[imp.priority]} · ${imp.category}] ${imp.title}`)); blank();
+        const top = interview.improvements.find(imp => imp.priority === 'P0') || interview.improvements[0];
+        out.push(`**最值得先练的一版**（${top.title}）`); blank();
+        quoteLines(top.rewrite); blank();
+        out.push(`为什么：${top.why}`); blank();
+      }
+
+      if (interview.factChecks?.length) {
+        out.push('**用之前先核对**'); blank();
+        interview.factChecks.forEach(item => out.push(`- **${item.label}**：${item.detail}`)); blank();
+      }
+      out.push('**接下来**'); blank();
+      interview.next.forEach(item => out.push(`- ${item}`)); blank();
+    });
+
+    out.push('## 三、十件练习'); blank();
+    const groups = Array.from(new Set(state.data.practice.map(item => item.group)));
+    groups.forEach(group => {
+      out.push(`### ${group}`); blank();
+      state.data.practice.filter(item => item.group === group).forEach(item => {
+        out.push(`- [ ] **${item.title}**（${item.time}）：${item.detail} 今天就做：${item.action}`);
+      });
+      blank();
+    });
+
+    out.push('---'); blank();
+    out.push('主入口：https://fl-interview-journal.pages.dev/'); blank();
+    out.push('备用入口：https://fdd77931-arch.github.io/fl-portfolio/interview-journal/'); blank();
+    out.push(`> ${meta.disclaimer}`); blank();
+    return out.join('\n').replace(/\n{3,}/g, '\n\n').trim() + '\n';
+  }
+
+  function renderDigestView() {
+    const markdown = buildDigestMarkdown(state.digestMode);
+    const body = markdown.replace(/^# .*\n+/, '');
+    const chars = markdown.replace(/\s+/g, '').length;
+    const isFull = state.digestMode === 'full';
+    return `
+      <div class="digest-page">
+        <header class="page-head digest-head">
+          <p class="eyebrow"><span></span>02 / TEXT DIGEST</p>
+          <h1>把七场面试，<br><em>读成一份文字总结。</em></h1>
+          <p class="page-lead">适合从头读到尾，也适合复制给未来的自己。默认是精简总结；需要逐条查原话、建议说法与追问地图时，切到完整逐条版。</p>
+          <div class="digest-actions">
+            <button type="button" class="btn btn-primary" data-action="copy-digest"><span>复制当前文字总结</span><span class="arrow" aria-hidden="true">⧉</span></button>
+            <button type="button" class="btn btn-quiet" data-action="download-digest">下载 Markdown</button>
+            <div class="digest-modes" role="group" aria-label="文字总结版本">
+              <button type="button" class="digest-mode" data-digest-mode="summary" aria-pressed="${!isFull}">精简总结</button>
+              <button type="button" class="digest-mode" data-digest-mode="full" aria-pressed="${isFull}">完整逐条版</button>
+            </div>
+          </div>
+          <p class="digest-note" id="digest-note">当前：${isFull ? '完整逐条版' : '精简总结'} · 约 ${chars.toLocaleString('en-US')} 字 · 内容从已解密的档案实时生成，下载后请自己保管好。</p>
+        </header>
+        <article class="digest-article" id="digest-article">${renderMarkdown(body)}</article>
+        <textarea id="digest-markdown" hidden readonly>${esc(markdown)}</textarea>
+      </div>`;
+  }
+
+  function downloadDigest() {
+    const markdown = buildDigestMarkdown(state.digestMode);
+    const blob = new Blob([markdown], { type: 'text/markdown;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `面谈之间_面试复盘_${state.digestMode === 'full' ? '完整逐条版' : '精简总结'}.md`;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+    showToast('已开始下载文字总结');
+  }
+
   /* ── event wiring ───────────────────────────────────────── */
   function bindEvents() {
     document.addEventListener('click', event => {
       const lockButton = event.target.closest('[data-action="lock"]');
       if (lockButton) {
         lockArchive();
+        return;
+      }
+
+      const digestModeButton = event.target.closest('[data-digest-mode]');
+      if (digestModeButton) {
+        state.digestMode = digestModeButton.dataset.digestMode === 'full' ? 'full' : 'summary';
+        const view = $('#view');
+        if (view) view.innerHTML = renderDigestView();
+        return;
+      }
+
+      if (event.target.closest('[data-action="copy-digest"]')) {
+        copyText(buildDigestMarkdown(), `已复制${state.digestMode === 'full' ? '完整逐条版' : '精简总结'}`);
+        return;
+      }
+
+      if (event.target.closest('[data-action="download-digest"]')) {
+        downloadDigest();
         return;
       }
 
@@ -893,7 +1130,7 @@
     });
   }
 
-  async function copyText(text) {
+  async function copyText(text, successMessage = '已复制建议说法') {
     let copied = false;
     try {
       if (navigator.clipboard && window.isSecureContext) {
@@ -920,7 +1157,7 @@
       }
     }
     if (copied) {
-      showToast('已复制建议说法');
+      showToast(successMessage);
     } else {
       showToast('复制失败，请手动选中文字');
     }
