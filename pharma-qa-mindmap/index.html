@@ -43,12 +43,17 @@ main{flex:1;display:flex;min-height:0}
 .children>.node:last-child::after{bottom:50%}
 .children>.node:only-child::after{display:none}
 .collapsed>.children{display:none}
-.label{display:flex;align-items:center;gap:6px;padding:6px 11px;border-radius:9px;border:1.5px solid var(--c);
-  background:#fff;font-size:13.5px;line-height:1.35;white-space:nowrap;cursor:pointer;position:relative;
+.label{display:flex;align-items:flex-start;gap:6px;padding:6px 11px;border-radius:9px;border:1.5px solid var(--c);
+  background:#fff;font-size:13.5px;line-height:1.45;white-space:normal;cursor:pointer;position:relative;max-width:640px;
   transition:box-shadow .15s,transform .15s}
+.label .body{display:inline}
+.label .desc{display:inline;margin-left:8px;font-size:.88em;font-weight:400;color:#5d6f7c;white-space:pre-line}
+.lvl0>.label .desc,.lvl1>.label .desc{color:#243746;opacity:.78}
+.lvl0>.label{max-width:780px}
+.lvl1>.label{max-width:760px}
 .label:hover{box-shadow:0 2px 10px rgba(0,0,0,.10)}
 .label.sel{box-shadow:0 0 0 3px rgba(93,130,150,.25);border-color:var(--accent)}
-.hasnote .txt::after{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--c);margin-left:6px;vertical-align:middle;opacity:.75}
+.hasnote .txt::after{content:none}
 .lvl0>.label{font-size:18px;font-weight:700;padding:12px 18px;color:#fff;background:linear-gradient(135deg,#6a90a4 0%,#46697c 55%,#3d5d6e 100%);border-color:#46697c;box-shadow:0 2px 8px rgba(70,105,124,.25)}
 .lvl1>.label{font-size:14.5px;font-weight:700;color:#25303a;padding:8px 14px;
   background:linear-gradient(135deg,color-mix(in srgb,var(--c) 72%,#fff) 0%,var(--c) 55%,color-mix(in srgb,var(--c) 84%,#fff) 100%);
@@ -90,6 +95,7 @@ aside h2{margin:0 0 4px;font-size:16px}
   #viewport{height:72vh;flex:none}
   aside{width:auto;border-left:0;border-top:1px solid var(--line);max-height:none}
 }
+body.hidennote .desc{display:none}
 @media print{
   header .toolbar,aside,.hint{display:none}
   #viewport{overflow:visible;background:#fff;height:auto}
@@ -123,6 +129,7 @@ body.cover .cover-tree>#tree{position:absolute;left:0;top:0;transform-origin:lef
     <button class="btn" id="collapse">全部收起</button>
     <button class="btn" id="fit">适应窗口</button>
     <button class="btn" id="reset">100%</button>
+    <button class="btn" id="toggledesc">隐藏说明</button>
     <button class="btn" onclick="window.print()">打印 / 存 PDF</button>
     <span class="hint">滚轮缩放 · 拖拽平移 · 点分支展开 · 点击节点看右侧详解</span>
   </div>
@@ -132,7 +139,7 @@ body.cover .cover-tree>#tree{position:absolute;left:0;top:0;transform-origin:lef
   <aside>
     <h2 id="d-title">选择一个节点</h2>
     <div class="crumb" id="d-crumb"></div>
-    <div class="note" id="d-note">这张图分三块：① 新药研发全周期与每个阶段做什么；② 岗位地图，谁负责什么；③ 质量体系家族（G×P）与益诺思 QA 岗位详解、面试准备。<br><br>带 ★ 的分支是面试重点，带小圆点的节点右侧有补充说明。</div>
+    <div class="note" id="d-note">这张图分三块：① 新药研发全周期与每个阶段做什么；② 岗位地图，谁负责什么；③ 质量体系家族（G×P）与益诺思 QA 岗位详解、面试准备。<br><br>带 ★ 的分支是面试重点；每个节点标题后面直接跟着它的说明文字（顶部按钮可以隐藏/显示）。</div>
     <div id="d-ref"></div>
     <ul class="kids" id="d-kids"></ul>
     <div class="legend" id="legend"></div>
@@ -405,74 +412,18 @@ const DATA = {t:"医药行业全景<br>岗位地图 · QA 面试", pt:"医药行
 ]},
 
 {t:"⑩ 30 秒电梯陈述", col:C.pink, n:"面试开场用。示例：\n\n「我了解到益诺思是国药集团旗下、国内最早同时通过 NMPA、OECD GLP 并通过 FDA GLP 检查的非临床 CRO，为药企提供符合国内外申报标准的一站式研发服务。\n\n我投的是生物分析方向的 QA 岗。我理解它要遵守 GLP 和 GCP，核心是独立监督：审核验证方案、分析方法、原始记录和验证报告、生物分析报告、毒代动力学报告，对每个试验制定检查计划并实施检查，把发现的问题书面报告给相关负责人并跟踪整改，确保数据真实、完整、可追溯。\n\n我的背景让我对数据和文档的规范性比较敏感，习惯用工具做批量核对和留痕，执行力也比较强。希望能从一个项目一个项目做起，把 GLP/GCP 体系学扎实。」", c:[]},
-{t:"⑪ 面试当天速记 · 11 条", col:"#A9B7C4", n:"整张图的「考前最后一页」：11 条速记，每条下面直接展开它的详细解释，全部长在导图里，不用再翻右侧。想回到原文出处，可以用右侧的「查看详解」按钮。", c:[
-  {t:"1 · 公司是什么", ref:"公司定位", c:[
-    {t:"国药集团旗下：医工总院控股，科创板 688710（2024-09 上市）"},
-    {t:"非临床 CRO：一站式新药研发服务 —— 成药性评价、药效、药代、安评、生物样本分析"},
-    {t:"资质：NMPA / FDA / OECD GLP、AAALAC、CAP"},
-    {t:"布局：上海、南通、黄山；国内最早同时具备 NMPA+OECD GLP 并通过 FDA 检查的机构之一"}
-  ]},
-  {t:"2 · 岗位是什么", ref:"岗位职责（你手上的这份 JD）", c:[
-    {t:"生物分析 QA（GLP + GCP）：服务生物分析实验室，不是药厂 GMP QA"},
-    {t:"审四类文件：验证方案 → 分析方法 → 原始记录 → 验证报告 / 生物分析报告 / TK 报告"},
-    {t:"对每个试验制定检查计划、实施检查；记录内容、问题、措施并签名"},
-    {t:"向相关负责人书面报告发现的问题与建议，并跟踪整改"}
-  ]},
-  {t:"3 · QA 关键词", ref:"定位与独立性", c:[
-    {t:"独立：不参与研究实施（GLP 第三十五条）"},
-    {t:"书面报告：向机构负责人 / 专题负责人"},
-    {t:"跟踪整改：核实检查发现的问题是否整改到位"},
-    {t:"数据完整性：真实、准确、完整、可追溯"}
-  ]},
-  {t:"4 · 三种检查（第三十八条）", ref:"三种检查类型（第三十八条）", c:[
-    {t:"基于研究：跟研究进度和关键阶段（给药、采样、解剖、报告）"},
-    {t:"基于设施：动物房、实验室、仪器、计算机系统、环境监测、培训"},
-    {t:"基于过程：重复性的程序或过程（如动物接收检疫、样本处理）"}
-  ]},
-  {t:"5 · 八项职责（第八条）", ref:"法规明确的八项职责（第八条）", c:[
-    {t:"① 保存方案及变更副本、现行 SOP，及时获得主计划表"},
-    {t:"② 审查试验方案是否符合 GLP，记录归档"},
-    {t:"③ 制定检查计划，对每项研究实施检查"},
-    {t:"④ 定期检查机构运行管理"},
-    {t:"⑤ 跟踪检查发现的问题并核实整改结果"},
-    {t:"⑥ 书面及时报告机构负责人 / 专题负责人"},
-    {t:"⑦ 审查总结报告、签署质量保证声明"},
-    {t:"⑧ 审核所有现行 SOP，参与制定和修改"}
-  ]},
-  {t:"6 · 记录要求", ref:"⑥ 记录与数据审核", c:[
-    {t:"及时、直接、准确、清楚、不易消除"},
-    {t:"注明记录日期并签名"},
-    {t:"修改时保持原记录可辨，注明理由、修改日期、修改者签名"},
-    {t:"电子数据同样适用：稽查轨迹、电子签名"}
-  ]},
-  {t:"7 · 偏离处理", ref:"⑨ 偏离与整改跟踪", c:[
-    {t:"定义：非故意或不可预见因素导致的不符合方案或 SOP"},
-    {t:"记录 → 报告 SD → 评估对数据可靠性的影响"},
-    {t:"必要时采取纠正措施；QA 跟踪核实整改"}
-  ]},
-  {t:"8 · QA vs QC", ref:"一句话区分 QA 与 QC", c:[
-    {t:"QC：做检验、出数据 —— 把实验做对"},
-    {t:"QA：建体系、做监督 —— 保证做事方式是对的"},
-    {t:"QA 不产生研究数据，所以能独立判断"}
-  ]},
-  {t:"9 · 你的优势", ref:"你的差异化（把背景变成优势）", c:[
-    {t:"数据与脚本能力：批量核对记录、自动生成检查清单"},
-    {t:"数据完整性意识：可重复、可追溯、留痕"},
-    {t:"结构化文档与跨部门沟通"},
-    {t:"快速学习陌生领域的能力"}
-  ]},
-  {t:"10 · 反问", ref:"反问面试官（挑 2–3 个问）", c:[
-    {t:"团队规模与带教、GLP/GCP 培训计划"},
-    {t:"审核文件 vs 现场检查的比例；GLP 与 GCP 项目比例"},
-    {t:"常用系统（DMS、Provantis）、英语使用频率"},
-    {t:"考核指标、轮岗与晋升路径"}
-  ]},
-  {t:"11 · 生物分析审什么", ref:"② 审核生物分析相关资料", c:[
-    {t:"审什么：验证方案、分析方法、原始记录、验证报告、生物分析报告、毒代动力学报告"},
-    {t:"逻辑：方法验证过吗 → 原始数据可追溯吗 → 报告与原始数据一致吗"},
-    {t:"验证项：选择性、线性与范围、准确度、精密度、回收率、基质效应、稳定性、稀释完整性、残留"},
-    {t:"分析批：标准曲线与质控（QC）是否可接受；样本管理：接收、储存温度、冻融次数"}
-  ]}
+{t:"⑪ 面试当天速记 · 11 条", col:"#A9B7C4", n:"整张图的「考前最后一页」：11 条速记，每条都能在导图里找到详解。", c:[
+  {t:"1 · 公司是什么", n:"国药集团→医工总院控股的科创板上市 CRO（688710），做非临床研究服务，通过 NMPA/FDA/OECD GLP 及 AAALAC、CAP 认证。", ref:"公司定位"},
+  {t:"2 · 岗位是什么", n:"生物分析方向的 QA：遵守 GLP/GCP，审验证方案、分析方法、原始记录、验证报告、生物分析报告、毒代动力学报告；对每个试验制定检查计划并实施检查；书面报告问题与建议。", ref:"岗位职责（你手上的这份 JD）"},
+  {t:"3 · QA 关键词", n:"独立 · 不参与研究实施 · 书面报告 · 跟踪整改 · 数据完整性。", ref:"定位与独立性"},
+  {t:"4 · 三种检查", n:"基于研究 / 基于设施 / 基于过程（GLP 第三十八条）。", ref:"三种检查类型（第三十八条）"},
+  {t:"5 · 八项职责", n:"文件与主计划表、方案审查、检查计划、机构运行检查、跟踪整改、书面报告、报告审查与 QA 声明、审核 SOP。", ref:"法规明确的八项职责（第八条）"},
+  {t:"6 · 记录要求", n:"及时、直接、准确、清楚、不易消除；修改要留原记录、注明理由、日期与签名。", ref:"⑥ 记录与数据审核"},
+  {t:"7 · 偏离处理", n:"记录 → 报告 SD → 评估对数据可靠性的影响 → 必要时纠正 → QA 跟踪核实。", ref:"⑨ 偏离与整改跟踪"},
+  {t:"8 · QA vs QC", n:"QC 出数据，QA 管体系与监督；QA 不产生研究数据。", ref:"一句话区分 QA 与 QC"},
+  {t:"9 · 你的优势", n:"数据与脚本能力、数据完整性意识、结构化文档与沟通。", ref:"你的差异化（把背景变成优势）"},
+  {t:"10 · 反问", n:"团队规模与带教、检查类型占比、常用系统与英语频率、考核与晋升。", ref:"反问面试官（挑 2–3 个问）"},
+  {t:"11 · 生物分析审什么", n:"验证方案 → 分析方法 → 原始记录 → 验证报告 / 生物分析报告 / 毒代动力学报告。审核逻辑：方法验证过吗 → 原始数据可追溯吗 → 报告与原始数据一致吗。", ref:"② 审核生物分析相关资料"}
 ]}
 ]};
 
@@ -487,7 +438,10 @@ function render(node, lvl, parentCol){
   el.dataset.id = uid++;
   const label = document.createElement('div');
   label.className = 'label' + (node.n ? ' hasnote' : '');
-  label.innerHTML = '<span class="txt">'+(node.t||'')+'</span>';
+  const body = document.createElement('span'); body.className = 'body';
+  body.innerHTML = '<span class="txt">'+(node.t||'')+'</span>';
+  if(node.n){ const ds=document.createElement('span'); ds.className='desc'; ds.textContent=node.n; body.appendChild(ds); }
+  label.appendChild(body);
   el.appendChild(label);
   if(node.c && node.c.length){
     const tog = document.createElement('button');
@@ -593,6 +547,7 @@ document.getElementById('expand').onclick = ()=>{ document.querySelectorAll('.co
 document.getElementById('collapse').onclick = ()=>{ document.querySelectorAll('.node').forEach(n=>{ if(!n.classList.contains('lvl0')) n.classList.add('collapsed'); }); fit(); };
 document.getElementById('fit').onclick = ()=>fit();
 document.getElementById('reset').onclick = ()=>{ s=1; tx=40; ty=40; apply(); };
+document.getElementById('toggledesc').onclick = e=>{ document.body.classList.toggle('hidennote'); e.target.textContent = document.body.classList.contains('hidennote') ? '显示说明' : '隐藏说明'; };
 
 /* 搜索 */
 document.getElementById('q').addEventListener('input', e=>{
