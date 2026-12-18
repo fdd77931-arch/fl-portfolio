@@ -183,6 +183,53 @@
     "image": "assets/drug-safety-live-8c421abc.webp"
   },
   {
+    "id": "pharma-qa-mindmap",
+    "name": "医药行业与 QA 岗位思维导图",
+    "cover": "pharma-qa-mindmap-cover.webp",
+    "en": "Pharma Industry & QA Role Mind Map",
+    "cat": "Pharma Career",
+    "kind": "Research",
+    "desc": "一张可逐层展开的图：新药研发全周期、每个阶段的岗位分工，以及 GLP/GCP 质量保证岗位的职责与面试准备。",
+    "intro": "把新药从早期发现到上市后的六个阶段、每个阶段的交付物与法规，以及质量体系家族和 QA 岗位的职责细节画成一张交互式思维导图。为医药企业生物分析方向 QA 岗位面试准备而整理。",
+    "tags": [
+      "新药研发全周期",
+      "岗位地图",
+      "GLP / GCP",
+      "面试准备"
+    ],
+    "tech": [
+      "HTML",
+      "CSS",
+      "Vanilla JS"
+    ],
+    "url": "pharma-qa-mindmap.html",
+    "cta": "查看导图",
+    "color": "mint",
+    "metrics": [
+      [
+        "6",
+        "个研发阶段"
+      ],
+      [
+        "10",
+        "个主题分支"
+      ],
+      [
+        "200+",
+        "个可展开节点"
+      ]
+    ],
+    "scope": "法规条款为概述转述，以现行有效法规原文与公司制度为准；招聘信息以面试沟通为准。",
+    "flow": [
+      "看周期与岗位地图",
+      "啃 QA 三支重点",
+      "过面试问答与速记卡"
+    ],
+    "challenge": "行业链条长、岗位多、缩写密，缺少一张能把「阶段—岗位—法规」串起来的总览。",
+    "result": "单文件交互式导图：支持逐层展开、关键词搜索、节点详解、缩放平移与打印导出。",
+    "image": "assets/pharma-qa-mindmap-cover.webp"
+  },
+  {
     "id": "hbv-insights",
     "name": "HBV 文献洞察",
     "en": "Literature to Insight",

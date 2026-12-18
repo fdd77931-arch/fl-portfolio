@@ -1,0 +1,613 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>医药行业全景 · 岗位地图 · QA 面试思维导图</title>
+<meta name="description" content="一张图看懂新药研发全周期、每个阶段的岗位分工，以及 GLP 机构质量保证（QAU）岗位的详细职责与面试准备。">
+<style>
+:root{
+  --bg:#f4f5f6; --panel:#ffffff; --ink:#1f2933; --muted:#6b7684; --line:#dfe3e8;
+  --accent:#5d8a85;
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC",sans-serif;
+  background:var(--bg);color:var(--ink);height:100vh;overflow:hidden;display:flex;flex-direction:column;
+}
+/* ---------- 顶栏 ---------- */
+header{padding:10px 16px 8px;background:var(--panel);border-bottom:1px solid var(--line);flex:none}
+h1{margin:0;font-size:17px;letter-spacing:.02em}
+.sub{margin:3px 0 0;color:var(--muted);font-size:12.5px;line-height:1.55}
+.toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}
+.toolbar input{flex:1 1 200px;max-width:300px;padding:6px 11px;border:1px solid var(--line);border-radius:8px;font-size:13px;background:#fff}
+button.btn{padding:6px 11px;border:1px solid var(--line);border-radius:8px;background:#fff;font-size:12.5px;cursor:pointer;color:var(--ink)}
+button.btn:hover{border-color:var(--accent);color:var(--accent)}
+.hint{font-size:12px;color:var(--muted)}
+/* 速记导航条 */
+.chips{display:flex;gap:6px;align-items:center;margin-top:8px;overflow-x:auto;padding-bottom:2px;scrollbar-width:thin}
+.chips .chips-label{font-size:12px;color:var(--muted);flex:none;margin-right:2px}
+.chip{flex:none;padding:4px 10px;border:1px solid var(--line);border-radius:20px;background:#fafbfb;font-size:12px;
+  color:#3d4855;cursor:pointer;white-space:nowrap;transition:background .15s,border-color .15s,color .15s}
+.chip:hover{background:#eef2f1;border-color:#b9c7c5;color:var(--ink)}
+.chip.active{background:var(--accent);border-color:var(--accent);color:#fff}
+/* ---------- 主体 ---------- */
+main{flex:1;display:flex;min-height:0}
+#viewport{flex:1;overflow:hidden;position:relative;cursor:grab;background:
+  radial-gradient(circle at 1px 1px,#e3e6ea 1px,transparent 0) 0 0/22px 22px}
+#viewport.dragging{cursor:grabbing}
+#canvas{position:absolute;transform-origin:0 0;padding:40px}
+#tree{display:inline-block}
+/* ---------- 树 ---------- */
+.node{display:flex;align-items:center}
+.children{display:flex;flex-direction:column;padding-left:34px}
+.children>.node{position:relative;padding:4px 0}
+.children>.node::before{content:"";position:absolute;left:-34px;top:calc(50% - 1px);width:34px;height:2px;background:var(--c)}
+.children>.node::after{content:"";position:absolute;left:-34px;top:0;bottom:0;width:2px;background:var(--c)}
+.children>.node:first-child::after{top:50%}
+.children>.node:last-child::after{bottom:50%}
+.children>.node:only-child::after{display:none}
+.collapsed>.children{display:none}
+.label{display:flex;align-items:center;gap:6px;padding:6px 11px;border-radius:9px;border:1.5px solid var(--c);
+  background:#fff;font-size:13.5px;line-height:1.35;white-space:nowrap;cursor:pointer;position:relative;
+  transition:box-shadow .15s,transform .15s}
+.label:hover{box-shadow:0 2px 10px rgba(0,0,0,.10)}
+.label.sel{box-shadow:0 0 0 3px rgba(74,127,122,.22);border-color:var(--accent)}
+.hasnote .txt::after{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--c);margin-left:6px;vertical-align:middle;opacity:.75}
+.lvl0>.label{font-size:18px;font-weight:700;padding:12px 18px;color:#fff;background:#4f6064;border-color:#4f6064}
+.lvl1>.label{font-size:14.5px;font-weight:700;color:#25303a;background:var(--c);border-color:var(--c);padding:8px 14px}
+.lvl1.hasnote>.label .txt::after{background:#25303a}
+.lvl2>.label{font-weight:600;background:#fff}
+.lvl3>.label,.lvl4>.label,.lvl5>.label{border-width:1px;border-color:color-mix(in srgb,var(--c) 60%,#fff);color:#2a3642}
+.lvl3>.label{background:color-mix(in srgb,var(--c) 14%,#fff)}
+.tog{width:16px;height:16px;border-radius:50%;border:1.5px solid var(--c);background:#fff;color:var(--c);
+  font-size:11px;line-height:1;display:flex;align-items:center;justify-content:center;flex:none;padding:0;cursor:pointer}
+.lvl0>.label .tog{border-color:#fff;color:#fff;background:transparent}
+.lvl1>.label .tog{border-color:#25303a;color:#25303a;background:transparent}
+.tog:hover{background:var(--c);color:#fff}
+.lvl0>.label .tog:hover{background:#fff;color:#4f6064}
+.lvl1>.label .tog:hover{background:#25303a;color:#fff}
+.collapsed>.label .tog::after{content:"+"}
+.tog::after{content:"−"}
+.hit>.label{background:#f6efd6 !important;border-color:#b99a3e !important;color:#3a3120 !important}
+.star{color:#ffd666}
+/* ---------- 右侧详情 ---------- */
+aside{width:330px;flex:none;border-left:1px solid var(--line);background:var(--panel);overflow:auto;padding:16px 16px 24px}
+aside h2{margin:0 0 4px;font-size:16px}
+.crumb{font-size:12px;color:var(--muted);margin-bottom:12px;line-height:1.6}
+.note{font-size:13.5px;line-height:1.75;background:#f3f6f5;border-left:3px solid var(--accent);padding:10px 12px;border-radius:0 8px 8px 0;white-space:pre-wrap}
+.kids{margin:14px 0 0;padding-left:18px;font-size:13px;line-height:1.8;color:#2a3642}
+.kids li::marker{color:var(--accent)}
+.legend{display:flex;flex-wrap:wrap;gap:6px;margin-top:16px}
+.legend span{font-size:11.5px;padding:3px 8px;border-radius:20px;color:#25303a}
+.tips{margin-top:18px;font-size:12.5px;color:var(--muted);line-height:1.8}
+.tips b{color:var(--ink)}
+.sources{margin-top:18px;padding-top:14px;border-top:1px solid var(--line);font-size:11.5px;color:var(--muted);line-height:1.7}
+.sources a{color:var(--accent)}
+@media (max-width:900px){
+  body{height:auto;overflow:auto}
+  main{flex-direction:column}
+  #viewport{height:72vh;flex:none}
+  aside{width:auto;border-left:0;border-top:1px solid var(--line);max-height:none}
+}
+@media print{
+  header .toolbar,header .chips,aside,.hint{display:none}
+  #viewport{overflow:visible;background:#fff;height:auto}
+  #canvas{transform:none !important;position:static;padding:0}
+  .collapsed>.children{display:flex !important}
+  .tog{display:none}
+  body{display:block;height:auto;overflow:visible}
+}
+/* 封面模式：只保留导图本体，用于生成作品集缩略图 */
+body.cover header,body.cover aside{display:none}
+body.cover{height:auto;overflow:visible;display:block}
+body.cover main{display:block;height:auto}
+body.cover #viewport{overflow:visible;height:auto;background:#f6f7f9;cursor:default}
+body.cover #canvas{position:static;transform:none !important;display:flex;align-items:center;gap:64px;
+  padding:56px;width:1500px;height:1000px;background:#f6f7f9}
+body.cover .cover-title{width:430px;flex:none;margin:0}
+body.cover .cover-title h1{margin:0;font-size:34px;line-height:1.25;letter-spacing:.02em}
+body.cover .cover-title p{margin:16px 0 0;font-size:15px;line-height:1.7;color:var(--muted)}
+body.cover .cover-title ul{margin:24px 0 0;padding-left:20px;font-size:15px;line-height:2;color:#2a3642}
+body.cover .cover-tree{position:relative;flex:none}
+body.cover .cover-tree>#tree{position:absolute;left:0;top:0;transform-origin:left top}
+</style>
+</head>
+<body>
+<header>
+  <h1>医药行业全景 · 岗位地图 · QA（质量保证）面试思维导图</h1>
+  <p class="sub">面向「国药集团旗下 上海益诺思生物（688710）· 非临床 CRO · 生物分析 QA（GLP / GCP）」岗位面试准备。这是一家<strong>研发服务型 CRO</strong>，这个岗审的是验证方案、分析方法、原始记录和报告 —— 不是药厂的 GMP QA。</p>
+  <div class="toolbar">
+    <input id="q" type="search" placeholder="搜索关键词：GLP / SOP / 偏离 / CAPA / 数据完整性…">
+    <button class="btn" id="expand">全部展开</button>
+    <button class="btn" id="collapse">全部收起</button>
+    <button class="btn" id="fit">适应窗口</button>
+    <button class="btn" id="reset">100%</button>
+    <button class="btn" onclick="window.print()">打印 / 存 PDF</button>
+    <span class="hint">滚轮缩放 · 拖拽平移 · 点分支展开 · 点击节点看右侧详解</span>
+  </div>
+  <nav class="chips" id="chips" aria-label="面试当天速记导航"><span class="chips-label">速记跳转</span></nav>
+</header>
+<main>
+  <div id="viewport"><div id="canvas"><div id="tree"></div></div></div>
+  <aside>
+    <h2 id="d-title">选择一个节点</h2>
+    <div class="crumb" id="d-crumb"></div>
+    <div class="note" id="d-note">这张图分三块：① 新药研发全周期与每个阶段做什么；② 岗位地图，谁负责什么；③ 质量体系家族（G×P）与益诺思 QA 岗位详解、面试准备。<br><br>带 ★ 的分支是面试重点，带小圆点的节点右侧有补充说明。</div>
+    <ul class="kids" id="d-kids"></ul>
+    <div class="legend" id="legend"></div>
+    <div class="tips">
+      <b>怎么用</b><br>
+      1. 先看「新药研发全周期」，知道公司处在产业链哪一段（益诺思主要做阶段 1）。<br>
+      2. 再看「岗位地图」，能说清 QA 和 QC、SD、注册的区别。<br>
+      3. 重点背「益诺思 QA 岗位画像」和「GLP QAU 职责详解」，这两块直接对应面试问题。<br>
+      4. 面试前一晚点一遍顶部的「速记跳转」，每条会跳到对应节点并展开详解。
+    </div>
+    <div class="sources">
+      内容依据：《药物非临床研究质量管理规范》（2017 年第 34 号令，2017-09-01 施行）第八条、第二十二、二十九、三十、三十二、三十五至四十条等；益诺思公开披露的 ESG/年度报告与招聘公告。<br>
+      参考：<a href="https://www.gov.cn/gongbao/content/2017/content_5241929.htm" target="_blank" rel="noopener">GLP 规范全文</a> ·
+      <a href="https://www.nmpa.gov.cn/directory/web/nmpa/yaopin/ypfgwj/ypfgbmgzh/20170802160401550.html" target="_blank" rel="noopener">NMPA 34 号令</a> ·
+      <a href="https://www.innostarbio.com/cn/about" target="_blank" rel="noopener">益诺思官网</a>。<br>
+      本图为个人学习与面试准备用途整理，法规条款为概述转述，具体以现行有效法规原文与公司制度为准。
+    </div>
+  </aside>
+</main>
+
+<script>
+/* 莫兰迪配色：低彩度、偏灰的柔和色，一级分支用深色字压在浅色块上 */
+const C = {teal:"#7fa8a2",indigo:"#8a8fb0",amber:"#c2a878",rose:"#c08a92",emerald:"#8db09a",sky:"#7f9fb8",violet:"#9d92b8",orange:"#c49a7c",slate:"#8d959e",pink:"#b98fa6"};
+
+const DATA = {t:"医药行业全景<br>岗位地图 · QA 面试", pt:"医药行业全景 · 岗位地图 · QA 面试", c:[
+{t:"① 新药研发全周期", col:C.teal, n:"新药从靶点到上市通常要 10 年以上、投入数十亿元。理解这条时间轴，你就能回答「你们公司做的是哪一段」「我的岗位在流程里处于什么位置」。益诺思主要覆盖阶段 1（非临床），并向临床生物样本分析与转化研究延伸。", c:[
+  {t:"阶段 0 · 早期发现与成药性评价", n:"从疾病机制出发找靶点，再找到能成药的分子。多数项目死在这一步。", c:[
+    {t:"靶点发现与验证", n:"疾病机制研究、组学与生物信息学分析、体外/体内靶点验证。岗位：分子生物学家、生物信息分析师。"},
+    {t:"先导化合物发现与优化", n:"药物化学合成、构效关系（SAR）优化、活性与选择性提升。岗位：药物化学家。"},
+    {t:"体外筛选与早期 ADME", n:"活性筛选、溶解度、代谢稳定性、细胞毒性、初步药代。判断分子是否值得继续投入。"},
+    {t:"候选药物（PCC）确定", n:"Preclinical Candidate：选定进入非临床开发的分子。交付物：成药性评价报告、PCC 报告。"}
+  ]},
+  {t:"阶段 1 · 非临床研究（益诺思主战场）", n:"在实验室和动物身上回答三个问题：有效吗？吸收代谢如何？安全吗？这一阶段的数据要用于 IND 申报，所以安全性评价必须按 GLP 开展。", c:[
+    {t:"药效学 PD", n:"体外药效 + 体内疾病模型，验证药物是否真的起作用。"},
+    {t:"药代动力学 DMPK / ADME", n:"吸收、分布、代谢、排泄；血药浓度-时间曲线、暴露量、组织分布、代谢产物鉴定。"},
+    {t:"安全性评价 / 毒理学（GLP 核心）", n:"GLP 第四条列举的研究类型：安全药理学、单次给药毒性、重复给药毒性、生殖毒性、遗传毒性、致癌性、局部毒性、免疫原性、依赖性、毒代动力学等。"},
+    {t:"生物分析与生物标志物", n:"LC-MS/MS 等方法测定药物浓度、PK 样本分析、生物标志物与转化研究。"},
+    {t:"临床生物样本分析", n:"I 期临床与生物等效性（BE）试验的样本检测，遵循临床试验生物样本分析实验室管理指南（GCLP 思路）。"},
+    {t:"法规与认证", n:"GLP（2017 年 34 号令）；实验动物福利遵循 3R 原则并需伦理委员会批准；国际资质常见 AAALAC（动物福利）、CAP（病理）、OECD GLP。"},
+    {t:"典型岗位", n:"专题负责人（SD）、试验员/实验员、毒理学家、病理学家、兽医、生物分析员、设施与仪器管理员，以及 —— 质量保证人员（QAU）。"}
+  ]},
+  {t:"阶段 2 · IND 申报（申请临床试验）", n:"把非临床和药学数据打包，向药监部门申请开展人体试验。IND = Investigational New Drug。", c:[
+    {t:"药学 CMC", n:"处方与工艺、质量标准、稳定性、杂质研究。CMC = Chemistry, Manufacturing and Controls。"},
+    {t:"申报资料撰写（CTD）", n:"按 CTD 格式整理，模块 4 即非临床研究报告 —— GLP 报告与 QA 声明就在这里。"},
+    {t:"监管沟通与伦理", n:"pre-IND 会议、临床试验申请、伦理委员会审查。"},
+    {t:"典型岗位", n:"注册专员（RA）、CMC 研发、分析开发、药理毒理报告撰写。"}
+  ]},
+  {t:"阶段 3 · 临床试验 I / II / III 期", n:"在人体上验证安全性和有效性，遵循 GCP。", c:[
+    {t:"I 期：安全性与耐受性", n:"首次人体给药，重点看安全性、耐受性、PK/PD，通常几十人。"},
+    {t:"II 期：初步有效性", n:"探索适应症、剂量、给药方案，几十到几百人。"},
+    {t:"III 期：大样本确证", n:"确证有效性与安全性，数百到数千人，为上市申请提供关键证据。"},
+    {t:"法规", n:"GCP（药物临床试验质量管理规范）；生物样本分析实验室另有管理指南。"},
+    {t:"典型岗位", n:"CRA 监查员、CRC 临床协调员、医学经理、生物统计师、数据管理、药物警戒（PV）、临床 QA。"}
+  ]},
+  {t:"阶段 4 · NDA / BLA 上市申请", n:"NDA = 新药上市申请，BLA = 生物制品上市许可申请。通过后才能上市销售。", c:[
+    {t:"申报与发补", n:"提交完整申报资料，应对审评发补问题。"},
+    {t:"药品注册核查", n:"监管机构对研制现场、生产现场进行核查，核对申报数据与原始记录是否一致 —— 平时 QA 做得好不好，这里见真章。"},
+    {t:"GMP 符合性检查", n:"生产环节要通过 GMP 检查；上市许可持有人（MAH）制度下，持有人对全生命周期负责。"},
+    {t:"典型岗位", n:"注册事务、QA（迎检）、生产、质量、药学。"}
+  ]},
+  {t:"阶段 5 · 商业化生产与上市后", n:"上市不是终点：生产要持续合规，还要监测真实世界安全性。", c:[
+    {t:"GMP 生产", n:"原料药与制剂生产、工艺验证、批生产记录、清洁验证。"},
+    {t:"QC 检验放行", n:"原辅料与成品检验、稳定性考察、动物房与实验室环境监测。"},
+    {t:"QA 质量体系", n:"偏差、变更、CAPA、供应商审计、验证管理、监管迎检。"},
+    {t:"上市后监测", n:"IV 期临床、不良反应监测、药物警戒、说明书更新、召回管理。"}
+  ]}
+]},
+
+{t:"② 岗位地图：谁在做什么", col:C.indigo, n:"面试常问「你知道我们公司有哪些部门吗」。记住一条主线：科学岗做研究、质量岗守底线、项目与商务岗对外交付、职能岗做支撑。", c:[
+  {t:"研发与科学岗", n:"产出研究数据的人。", c:[
+    {t:"药物化学 / 合成", n:"合成与优化化合物。"},
+    {t:"药理药效", n:"体内外药效模型与机制研究。"},
+    {t:"毒理与安全性评价", n:"专题负责人（SD）对一项试验从头到尾负责：批准方案、掌握进度、确保数据真实完整、批准总结报告。"},
+    {t:"DMPK / 生物分析", n:"药代与生物样本分析。"},
+    {t:"病理学", n:"解剖病理与临床病理，GLP 研究的重要环节，常涉及同行评议。"},
+    {t:"兽医与动物福利", n:"动物健康、检疫、伦理与 3R 原则落实。"}
+  ]},
+  {t:"临床与注册岗", n:"把研究变成可申报的证据。", c:[
+    {t:"CRA 监查员 / CRC 协调员", n:"CRA 代表申办方监查试验质量；CRC 在研究中心协助研究者。"},
+    {t:"医学事务 / 医学经理", n:"试验设计与医学判断。"},
+    {t:"生物统计 / 数据管理", n:"统计分析计划、数据库建立与清理。"},
+    {t:"注册事务 RA", n:"申报资料、审评沟通、法规解读。"},
+    {t:"药物警戒 PV", n:"不良反应收集、评价、上报。"}
+  ]},
+  {t:"质量岗（你的目标方向）", n:"质量岗分三块：QA 管体系与监督，QC 做检验出数据，验证岗保证系统和仪器可信。", c:[
+    {t:"QA 质量保证 ★", n:"不产生研究数据，而是独立监督过程是否合规、数据是否可靠。GLP 机构里叫 QAU（质量保证部门），药厂叫 GMP QA，临床叫 GCP QA。"},
+    {t:"QC 质量控制", n:"做具体的检验和测定：试剂与样品检验、稳定性、环境监测，出具检验数据。"},
+    {t:"验证 / 确认", n:"计算机化系统验证、仪器设备确认与校准，证明其持续满足预期用途。"}
+  ]},
+  {t:"项目与商务岗", n:"CRO 靠项目吃饭，这一块直接对接客户。", c:[
+    {t:"项目管理 PM", n:"进度、预算、资源协调、客户沟通与变更。"},
+    {t:"商务 BD / 客户经理", n:"报价、合同、客户关系。"}
+  ]},
+  {t:"职能支持岗", n:"支撑机构合规运行。", c:[
+    {t:"HR / 财务 / 行政", n:"人员资质与培训档案、预算与成本。"},
+    {t:"IT（计算机化系统）", n:"系统验证、权限、备份、稽查轨迹 —— GLP 第十六条明确要求。"},
+    {t:"EHS / 设施工程", n:"环境、健康、安全；动物房与实验室设施维护。"},
+    {t:"档案管理", n:"研究档案与机构档案的归档、索引、借阅与保存期限管理。"}
+  ]},
+  {t:"一句话区分 QA 与 QC", n:"QC 是「把实验做对」，产出数据；QA 是「保证做事的方式是对的」，产出检查记录、报告和 QA 声明。QA 不参与研究实施，所以它能独立判断。"}
+]},
+
+{t:"③ 质量体系家族（G×P）", col:C.amber, n:"G×P 是一组「良好规范」的统称。不同环节适用不同规范，但底层逻辑一致：人、机、料、法、环、记录。", c:[
+  {t:"GLP · 非临床研究", n:"Good Laboratory Practice：药物非临床研究质量管理规范。中国现行版本为 2017 年 34 号令，适用于为申请药品注册而进行的非临床安全性评价研究。益诺思的核心。"},
+  {t:"GCP · 临床试验", n:"Good Clinical Practice：药物临床试验质量管理规范。"},
+  {t:"GMP · 药品生产", n:"Good Manufacturing Practice：药品生产质量管理规范。药厂的 QA 主要依据它。"},
+  {t:"GCLP / ISO 17025 / CAP / AAALAC", n:"GCLP：临床生物样本分析实验室；ISO/IEC 17025：实验室能力认可；CAP：病理实验室认证；AAALAC：实验动物管理与使用认可。招聘要求里提到「ISO17025、GMP 体系经历优先」，指的就是这一类。"},
+  {t:"共同底层逻辑", n:"人员资质与培训 · 设施与仪器设备 · 文件与 SOP 体系 · 记录与数据完整性 · 变更、偏离与 CAPA · 审计与监管检查 · 档案管理。"},
+  {t:"面试时怎么说", n:"「GLP QA 监督的是研究过程与数据，GCP QA 监督临床试验，GMP QA 监督生产。共同点是独立监督、文件化、留痕可追溯。」"}
+]},
+
+{t:"④ 益诺思 QA 岗位画像 ★", col:C.rose, n:"这一支建议背熟：面试官很可能问「你了解我们公司吗」「你知道这个岗位做什么吗」。", c:[
+  {t:"公司定位", n:"上海益诺思生物技术股份有限公司（科创板 688710），成立于 2010 年，是国药集团下属中国医药工业研究总院有限公司的控股子公司，实际控制人为国药集团。", c:[
+    {t:"非临床 CRO", n:"为药企提供从早期成药性评价到临床转化的一站式新药研发服务，客户是制药公司、研发机构和高校。"},
+    {t:"业务范围", n:"早期成药性评价、非临床药效学、药代动力学、安全性评价、临床生物样本分析、生物标志物与转化研究。"},
+    {t:"布局", n:"上海、南通、黄山等地。具体工作地点以面试沟通为准。"},
+    {t:"资质与认证", n:"NMPA GLP 认证、美国 FDA GLP 检查、OECD GLP 认证、AAALAC 认证、CAP 认证 —— 面试提「国际化质量标准」很加分。"},
+    {t:"行业地位", n:"国内最早同时具备 NMPA GLP、OECD GLP 并通过 FDA GLP 检查的机构之一；2024 年 9 月科创板上市。"}
+  ]},
+  {t:"岗位职责（你手上的这份 JD）", n:"四条职责读下来，关键词是：GLP + GCP、生物分析、SOP、验证方案、分析方法、原始记录、报告。说明这个 QA 岗主要服务生物分析实验室 —— 既做 GLP 下的毒代动力学/生物分析，也做 GCP 下的临床生物样本分析，所以两个体系都要懂。", c:[
+    {t:"① 熟悉并遵守 GLP/GCP 规定，掌握本岗位 SOPs", n:"GLP 管非临床研究、GCP 管临床试验，同一个实验室两类项目都做，所以 JD 同时写两个体系。GLP 第二十二条明确要求机构制定「质量保证程序」SOP —— QA 自己的 SOP 也要先学明白。面试可答：我会先把本岗位 SOP 逐条读熟，再对照 GLP/GCP 条文理解「为什么这样规定」。"},
+    {t:"② 审核生物分析相关资料", n:"审核范围包括但不限于：验证方案、分析方法、原始记录、验证报告、生物分析报告、毒代动力学（TK）报告。审核逻辑是四层：方法是否经过验证 → 原始数据是否完整可追溯 → 报告结论是否与原始数据一致 → 是否符合方案与 SOP。"},
+    {t:"③ 对每个试验实施检查并制定检查计划", n:"对应 GLP 第八条（三）：根据研究内容和持续时间制定检查计划，对每项研究实施检查，详细记录检查内容、发现的问题、采取的措施，在记录上签名并保存备查。"},
+    {t:"④ 向相关负责人书面报告", n:"对应第八条（六）：以书面形式及时向机构负责人或专题负责人报告检查发现的问题与建议，并跟踪整改（第八条（五））。"}
+  ]},
+  {t:"任职资格", n:"四条：学历专业、药学与生物分析知识、执行力与学习能力、办公软件。", c:[
+    {t:"本科及以上，医学 / 化学 / 药学 / 生物学等相关专业", n:"专业对口即可，JD 没有要求质量管理或 GLP 工作经验 —— 说明公司愿意培养新人。"},
+    {t:"了解药学及生物分析相关知识", n:"不要求你做过实验，但要知道生物分析在做什么：LC-MS/MS 定量、标准曲线与质控（QC）样本、批内/批间精密度与准确度、PK/TK 参数。面试前补一遍这些概念。"},
+    {t:"较强的执行力与自我学习能力", n:"QA 的活是「按计划把检查做完、把问题写清楚、跟到整改」，不靠灵感靠执行；法规和 SOP 更新快，需要持续学。"},
+    {t:"熟练使用办公软件", n:"Excel 尤其重要：检查记录、问题清单、整改跟踪、数据核对。Word 写报告，PPT 偶尔用于培训。"}
+  ]},
+  {t:"面试必知：GLP + GCP 双体系、生物分析方向", n:"很多人一听「医药 QA」就讲 GMP 的批记录放行、清洁验证 —— 那就跑偏了。益诺思是 CRO，这个岗监督的是研究（尤其是生物分析研究）：验证方案、分析方法、原始记录、验证报告、生物分析报告、毒代动力学报告。"},
+  {t:"公司内部 QA 体系线索", n:"据公司 ESG 报告披露，QAU 的工作还包括：通过 DMS 系统查阅现行 SOP、通过局域网查阅主计划表；审核计算机化系统及仪器设备验证文件和操作；对员工进行 GLP 规范培训；陪同监管机构和委托方检查；参与供应商与合同实验室资质检查。"}
+]},
+
+{t:"⑤ GLP QAU 职责详解 ★", col:C.emerald, n:"依据 2017 年 34 号令。面试时能说出「独立」和「三种检查类型」两个关键词，基本就过关了。", c:[
+  {t:"定位与独立性", n:"GLP 第三十五条：研究机构应当确保质量保证工作的独立性，质量保证人员不能参与具体研究的实施，或者承担可能影响其质量保证工作独立性的其他工作。", c:[
+    {t:"独立的质量保证部门（第八条）", n:"研究机构应当设立独立的质量保证部门检查本规范执行情况。"},
+    {t:"机构负责人保障独立性（第七条）", n:"机构负责人确保制定质量保证计划，由独立的质量保证人员执行，并确保其履行质量保证职责。"},
+    {t:"QA 不做研究", n:"QA 不产生研究数据、不替专题负责人做决定，只独立核查并报告。这是 QA 说话有分量的原因。"}
+  ]},
+  {t:"法规明确的八项职责（第八条）", n:"面试可以按这八条回答「QA 具体做什么」。", c:[
+    {t:"① 文件与主计划表", n:"保存正在实施中的研究的试验方案及试验方案修改的副本、现行 SOP 的副本，并及时获得主计划表的副本。"},
+    {t:"② 审查试验方案", n:"审查试验方案是否符合本规范的要求，审查工作应当记录归档。方案变更同样要经 QA 审查（第二十八条）。"},
+    {t:"③ 制定并实施检查计划", n:"根据研究的内容和持续时间制定检查计划，对每项研究实施检查，确认所有研究均按规范进行，并记录检查的内容、发现的问题、提出的建议。"},
+    {t:"④ 定期检查机构运行管理", n:"定期检查研究机构的运行管理状况，确认机构工作按规范进行。"},
+    {t:"⑤ 跟踪整改", n:"对检查中发现的任何问题、提出的建议应当跟踪检查并核实整改结果。"},
+    {t:"⑥ 书面报告", n:"以书面形式及时向机构负责人或者专题负责人报告检查结果；多场所研究还有专门报告路径。"},
+    {t:"⑦ 审查总结报告并签署 QA 声明", n:"确认报告准确完整地描述了研究的方法、程序、结果，真实全面地反映原始数据；声明中写明检查内容、检查时间、报告日期。"},
+    {t:"⑧ 审核 SOP", n:"审核研究机构内所有现行 SOP，参与 SOP 的制定和修改。"}
+  ]},
+  {t:"三种检查类型（第三十八条）", n:"这是 GLP QA 最常被问的知识点。", c:[
+    {t:"基于研究的检查", n:"基于特定研究项目的进度和关键阶段进行，例如给药、采样、解剖、报告阶段。"},
+    {t:"基于设施的检查", n:"基于机构内某个通用设施和活动：安装、支持服务、计算机系统、培训、环境监测、维护和校准等。"},
+    {t:"基于过程的检查", n:"不针对特定研究，而是针对某个具有重复性质的程序或过程，如动物接收检疫、标本处理。"},
+    {t:"检查要有过程记录和报告", n:"必要时提供给监管部门检查。"}
+  ]},
+  {t:"质量保证计划与 QA 自身的 SOP", n:"第三十六、三十七条：QA 部门应制定书面的质量保证计划并指定执行人员；对 QA 活动制定 SOP，包括 QA 部门运行、计划制定、实施、记录、报告、资料归档。"},
+  {t:"质量保证声明（第三十九、四十条）", n:"QA 对所有按 GLP 实施的研究审核并出具声明。声明包含完整研究识别信息、相关 QA 检查活动、报告的日期和阶段；报告被修改或补充时要重新审核并重新签发。签发前 QA 须确认：符合规范、按方案与 SOP 执行、报告真实可靠地反映原始数据。"},
+  {t:"与其他角色的关系", n:"说清关系比背职责更能体现理解。", c:[
+    {t:"机构负责人", n:"全面负责机构运行；批准 SOP；确保 QA 报告被及时处理并采取必要的纠正、预防措施。"},
+    {t:"专题负责人 SD", n:"批准试验方案与变更、掌握研究进展、确保原始数据及时准确完整、评估偏离影响、及时处理 QA 提出的问题、批准总结报告并确保归档。"},
+    {t:"QA 与 SD 的配合", n:"QA 提出问题 → SD 处理并说明 → QA 跟踪核实整改。QA 是监督者不是裁判，更不是替代者。"}
+  ]}
+]},
+
+{t:"⑥ 一项 GLP 研究中 QA 的介入点 ★", col:C.sky, n:"把 QA 的工作放进研究时间轴里，面试时就能讲出「我在什么时点做什么」。", c:[
+  {t:"① 立项：主计划表登记", n:"主计划表含研究名称/代号、受试物、实验系统、研究类型、开始时间、状态、专题负责人、委托方；多场所研究还要含分场所与主要研究者信息。QA 需及时获得副本。"},
+  {t:"② 方案审核", n:"方案须经 QA 审查、专题负责人批准后方可生效，批准日期即研究开始日期；委托研究还需委托方认可。方案要素共 15 项（第二十九条），审核时逐项对照。"},
+  {t:"③ 启动前确认", n:"人员资质与培训记录、仪器设备确认/验证状态、现行 SOP 是否可获得、动物伦理批准。"},
+  {t:"④ 过程检查", n:"关键操作现场观察：给药、采样、动物观察与福利、濒死/死亡动物处理、解剖与病理、标本采集。"},
+  {t:"⑤ 设施检查", n:"动物房环境与隔离、实验室、试剂与溶液标签（品名/浓度/贮存条件/配制日期/有效期）、受试物与对照品管理、仪器校准维护、档案室。"},
+  {t:"⑥ 记录与数据审核", n:"第三十条：记录要及时、直接、准确、清楚、不易消除，注明日期并签名；修改时保持原记录可辨，注明理由、修改日期与修改者签名。电子数据同样适用。"},
+  {t:"⑦ 报告审核", n:"总结报告须经 QA 审查、专题负责人签字批准，批准日期即研究完成日期。核对：与方案一致、方法与结果描述完整、结论与原始数据相符、偏离与影响已说明。"},
+  {t:"⑧ 签署 QA 声明并归档", n:"资料应在研究实施过程中或完成后及时归档，最长不超过 2 周。注册申报用研究档案，上市后至少保存 5 年。"},
+  {t:"⑨ 偏离与整改跟踪", n:"偏离 = 非故意或不可预见因素导致的不符合方案或 SOP 的情况。须及时记录并报告 SD，评估对数据可靠性的影响并必要时纠正；QA 跟踪整改。"},
+  {t:"⑩ 电子数据与稽查轨迹", n:"计算机化系统须验证，电子数据要有完整稽查轨迹与电子签名（第十六条）。稽查轨迹 = 按时间顺序连续记录，足以重建、回顾、检查系统活动过程。"},
+  {t:"⑪ 生物分析项目的额外检查点（这个岗的重点）", n:"如果你面的是生物分析方向的 QA，面试时把这一条讲出来会显得你真的做过功课。", c:[
+    {t:"方法验证阶段", n:"验证方案是否预先批准；验证项目是否齐全（选择性、线性与范围、准确度、精密度、回收率、基质效应、稳定性、稀释完整性、残留等）；验证报告结论是否与原始数据一致。"},
+    {t:"样本管理", n:"样本接收、编号、储存条件与温度记录、冻融次数、领用与返还、剩余样本处理是否可追溯。"},
+    {t:"分析批运行", n:"标准曲线与质控（QC）样本是否按要求设置、是否在可接受范围内；仪器运行序列、审计轨迹、原始峰面积数据是否保留。"},
+    {t:"数据处理与报告", n:"从原始数据到浓度结果再到 PK/TK 参数的计算链条是否可复现；报告中偏离、异常值、复测原因是否说明。"}
+  ]}
+]},
+
+{t:"⑦ QA 的硬技能与工具箱", col:C.violet, n:"面试官会问「你觉得做 QA 需要什么能力」。用「概念 + 方法 + 工具 + 法规 + 软技能」五层来答。", c:[
+  {t:"生物分析 QA 专属知识（这个岗的重点）", n:"JD 写明「了解药学及生物分析相关知识」。不用会做实验，但要听得懂这些词。", c:[
+    {t:"生物分析在做什么", n:"用 LC-MS/MS 等方法测定生物样本（血浆、组织等）中的药物浓度，为药代动力学（PK）和毒代动力学（TK）提供数据。"},
+    {t:"方法验证（Method Validation）", n:"证明分析方法可靠的过程：选择性、线性与范围、准确度、精密度、回收率、基质效应、稳定性、稀释完整性、残留等。完整验证用于新方法，部分验证用于小幅改动。"},
+    {t:"验证方案 / 分析方法 / 原始记录 / 验证报告", n:"这是 JD 里 QA 要审的四类文件。审核逻辑：方案是否预先批准 → 方法是否按方案执行 → 原始数据是否完整可追溯 → 报告是否如实反映原始数据。"},
+    {t:"生物分析报告 / 毒代动力学（TK）报告", n:"TK 报告把暴露量与毒性研究关联起来，是 GLP 安全性评价报告的一部分；生物分析报告则给出浓度测定结果与质控情况。"},
+    {t:"GLP 与 GCP 在这里的分工", n:"非临床（毒代、GLP 研究）适用 GLP；临床试验样本分析适用 GCP 及临床试验生物样本分析实验室管理指南。同一个实验室两套要求，QA 都要懂。"},
+    {t:"常见英文缩写", n:"LC-MS/MS、PK/TK、QC（质控）、LLOQ/ULOQ（定量下限/上限）、SOP、SD、QA/QAU、CAPA。"}
+  ]},
+  {t:"核心概念词（一定要能解释）", n:"这些词是 QA 的通用语言。", c:[
+    {t:"SOP / 试验方案 / 方案变更", n:"SOP：描述机构运行管理与试验操作的程序性文件；试验方案：详细描述研究目的与试验设计的文件；变更须 QA 审查、SD 批准。"},
+    {t:"偏离（Deviation）", n:"非故意或不可预见因素导致的不符合方案或 SOP 的情况。必须记录、报告、评估影响。"},
+    {t:"原始数据与数据完整性（ALCOA+）", n:"原始数据指第一时间获得的记录及经核实的副本。ALCOA+：可归属、清晰、同步、原始、准确，加完整、一致、持久、可获得。"},
+    {t:"稽查轨迹与电子签名", n:"GLP 明确要求电子数据保存完整稽查轨迹与电子签名。"},
+    {t:"确认 / 验证 / 校准", n:"验证：证明某流程能持续满足预期目的和质量属性的活动。仪器设备要定期清洁、保养、测试、校准、确认或验证。"},
+    {t:"变更控制 / CAPA / 风险评估", n:"CAPA = 纠正与预防措施。机构负责人须确保 QA 报告被及时处理并采取必要的纠正、预防措施。"}
+  ]},
+  {t:"核查方法", n:"会「查」比会「背」重要。", c:[
+    {t:"文件审核", n:"方案、记录、报告、SOP 之间的一致性。"},
+    {t:"现场观察", n:"看实际操作是否与 SOP 一致，人员是否可及时获得方案与 SOP。"},
+    {t:"访谈", n:"确认人员理解并执行要求。"},
+    {t:"记录抽查与追溯", n:"从报告结论倒查到原始数据，验证「报告如实反映原始数据」。"},
+    {t:"基于风险的检查计划", n:"按关键阶段、关键操作、关键数据排优先级，而不是平均用力。"}
+  ]},
+  {t:"工具与系统", n:"公司公开信息提到通过 DMS 系统查阅 SOP、局域网查阅主计划表。", c:[
+    {t:"DMS 文件管理 / QMS", n:"文件版本、审批、分发与作废管理。"},
+    {t:"试验数据系统（如 Provantis）", n:"试验数据采集与报告生成，QA 需核查其验证状态与审计轨迹。"},
+    {t:"Excel / 数据处理", n:"检查记录整理、问题清单跟踪、统计与透视。"},
+    {t:"英语", n:"读 OECD/FDA 指南与英文方案报告，写英文检查记录与邮件。"}
+  ]},
+  {t:"法规清单", n:"不用背条文，但要说出名字和适用场景。", c:[
+    {t:"中国 GLP（2017 年 34 号令）", n:"现行版本，2017-09-01 施行，2003 年版同时废止。"},
+    {t:"OECD GLP 原则 / FDA 21 CFR Part 58", n:"国际客户与 FDA 申报相关，面试提「国际化」时用得上。"},
+    {t:"ICH 与 NMPA 技术指导原则", n:"如 ICH M3（非临床安全性评价时间安排）、S6（生物制品）、S7（安全药理）、S9（抗肿瘤药）等。"},
+    {t:"动物福利与伦理", n:"3R 原则（减少、替代、优化）；试验方案实施前须获动物伦理委员会批准。"},
+    {t:"生物分析相关指导原则", n:"NMPA《药物非临床研究生物分析指导原则》、FDA Bioanalytical Method Validation Guidance、EMA 生物分析方法验证指南、临床试验生物样本分析实验室管理指南。"}
+  ]},
+  {t:"软技能", n:"QA 每天都在处理「人」的问题。", c:[
+    {t:"原则性与沟通的平衡", n:"对事不对人：指出的是流程和数据问题，不是评价个人。"},
+    {t:"跨部门协作与冲突处理", n:"研究者可能觉得 QA 找茬，需要解释法规依据与共同目标。"},
+    {t:"时间管理", n:"多个研究并行，检查计划要提前排，报告要及时写。"},
+    {t:"报告写作", n:"客观、具体、可追溯：查了什么、发现了什么、建议是什么、谁在何时签。"}
+  ]}
+]},
+
+{t:"⑧ 面试准备：高频问题与思路 ★", col:C.orange, n:"这一支建议逐条过一遍，用自己的话讲出来。回答公式：先给结论，再给法规/逻辑依据，最后落到一个具体做法。", c:[
+  {t:"自我定位类", n:"考察你到底懂不懂这个岗位。", c:[
+    {t:"「你理解的 QA 是什么？」", n:"答：QA 是独立的监督者，不参与研究实施；通过检查、审核与跟踪整改，保证研究过程符合 GLP、数据真实完整可追溯；输出是检查记录、检查报告和 QA 声明。"},
+    {t:"「为什么想做 QA？」", n:"答：喜欢规则与细节、文档与逻辑、跨部门协作；质量是 CRO 的生命线，数据不靠谱客户就无法申报；我做事有条理、有耐心、愿意抠细节。"},
+    {t:"「QA 和 QC 有什么区别？」", n:"答：QC 做检验出数据，QA 建体系做监督；QA 不产生研究数据，所以能独立判断。"},
+    {t:"「GLP 和 GMP 有什么区别？」", n:"答：GLP 管非临床研究过程与数据（研究机构/CRO），GMP 管药品生产（药厂）。益诺思是 CRO 机构，这也是我投递的原因。"},
+    {t:"「JD 写 GLP/GCP，你怎么理解？」", n:"答：GLP 管非临床研究，GCP 管临床试验。生物分析实验室两类项目都做 —— 毒代动力学分析走 GLP，临床生物样本分析走 GCP 及实验室管理指南，所以 QA 要同时熟悉两套要求。"},
+    {t:"「你了解生物分析吗？」", n:"答：用 LC-MS/MS 等方法测定生物样本中的药物浓度，为 PK/TK 提供数据；分析方法要先做方法验证（选择性、线性、准确度、精密度、稳定性等），QA 审的就是验证方案、分析方法、原始记录和报告这条链。"}
+  ]},
+  {t:"情景类（最容易被追问）", n:"回答要点：先报告、不私自处理、按程序记录、评估影响、跟踪整改。", c:[
+    {t:"发现记录漏签名 / 事后补写", n:"答：立即告知专题负责人并按偏离处理；评估对数据可靠性的影响；按 SOP 补正并留痕（不得涂改，原记录保持可辨）；必要时提出 CAPA 与培训。"},
+    {t:"发现研究者不配合检查", n:"答：先沟通，解释独立性要求与法规依据（第八条、第三十五条）；说明检查目的是保护数据与客户申报；仍不配合则升级到 SD 或机构负责人。"},
+    {t:"同时多个研究要检查，怎么排", n:"答：基于风险排序：关键阶段（给药、采样、解剖、报告）与关键数据优先；按检查计划执行并留出记录与报告时间；必要时与 QAU 负责人沟通资源。"},
+    {t:"发现严重问题可能影响数据", n:"答：及时书面报告 SD 与机构负责人；跟踪整改并核实；确认报告如实反映情况；重大问题进入 CAPA 流程。"},
+    {t:"「QA 是不是就是找茬的？」", n:"答：不是。QA 的目标是把问题在申报前暴露出来；发现的问题越多、解决得越早，客户申报越安全。事前预防优于事后补救。"},
+    {t:"对动物实验怎么看", n:"答：遵循 3R 原则与伦理审查，动物福利是 GLP 的明确要求；QA 检查中也关注动物饲养环境与福利记录。"},
+    {t:"审验证报告时发现结论与原始数据对不上", n:"答：先回到原始数据核对（标准曲线、QC 结果、审计轨迹）；确认是笔误还是计算/方法问题；报告专题负责人，按偏离处理并评估对数据可靠性的影响；报告如需修订要重新走审核流程，必要时重新签发 QA 声明。"},
+    {t:"分析批的质控（QC）超标了怎么办", n:"答：这属于分析批是否可接受的问题，应由实验室按 SOP 判定（是否整批拒绝、是否复测、复测依据是否充分）；QA 的角色是核查判定过程是否符合 SOP 与指导原则、原始数据与判定记录是否完整留痕，而不是替实验员做判定。"},
+    {t:"样本储存温度记录中断", n:"答：记录为偏离，及时报告并评估对样本稳定性的影响；核查是否有备用记录、是否有稳定性数据支持；提出纠正措施并跟踪整改。"}
+  ]},
+  {t:"你的差异化（把背景变成优势）", n:"结合你已有的数据/技术背景讲，重点是「可迁移能力」而不是硬凑。", c:[
+    {t:"数据与脚本能力", n:"能批量核对记录与数据一致性、自动化生成检查清单，减少人工遗漏；这对数据完整性核查很有用。"},
+    {t:"数据完整性意识", n:"做数据分析/生信时养成的可重复、可追溯、留痕习惯，正是 GLP 对原始数据与稽查轨迹的要求。"},
+    {t:"文档与表达", n:"能写清晰的结构化报告，和研究者、客户、监管方沟通时不掉链子。"},
+    {t:"学习能力", n:"法规与指导原则更新快，举例说明自己如何快速啃完陌生领域并落地。"}
+  ]},
+  {t:"反问面试官（挑 2–3 个问）", n:"问得好显得你真的在考虑这份工作。", c:[
+    {t:"团队与带教", n:"QA 团队多少人？新人有没有带教机制和 GLP/GCP 培训计划？（公司有「新星计划」应届生培养项目，可以提一句）"},
+    {t:"工作内容构成", n:"审核文件与现场检查各占多少？GLP 项目和 GCP 临床样本分析项目比例如何？会不会参与供应商审计和监管迎检？"},
+    {t:"系统与工具", n:"常用 DMS、试验系统有哪些？英语使用频率大概多少？"},
+    {t:"考核与成长", n:"这个岗位的考核指标是什么？轮岗与晋升路径是怎样的？"}
+  ]},
+  {t:"简历关键词", n:"投简历前把 JD 的词嵌进简历：GLP、GCP、SOP、验证方案、分析方法、原始记录、验证报告、生物分析报告、毒代动力学、检查计划、数据完整性、CAPA、偏离、办公软件、执行力、学习能力。"}
+]},
+
+{t:"⑨ 职业发展路径", col:C.slate, n:"面试官问「你未来三五年怎么规划」时的素材。", c:[
+  {t:"纵向：专业路线", n:"QA 检查员 → 高级 QA → QAU 负责人 / 质量经理 → 质量总监。前提是既懂法规又懂业务。"},
+  {t:"横向：可迁移方向", n:"GMP QA、GCP QA、注册事务 RA、审计与咨询、药物警戒 PV、项目管理。GLP 的体系思维在医药行业通用。"},
+  {t:"加分项", n:"英语、ISO 9001/17025 内审员、注册法规培训、PMP、了解 FDA/OECD 要求。"}
+]},
+
+{t:"⑩ 30 秒电梯陈述", col:C.pink, n:"面试开场用。示例：\n\n「我了解到益诺思是国药集团旗下、国内最早同时通过 NMPA、OECD GLP 并通过 FDA GLP 检查的非临床 CRO，为药企提供符合国内外申报标准的一站式研发服务。\n\n我投的是生物分析方向的 QA 岗。我理解它要遵守 GLP 和 GCP，核心是独立监督：审核验证方案、分析方法、原始记录和验证报告、生物分析报告、毒代动力学报告，对每个试验制定检查计划并实施检查，把发现的问题书面报告给相关负责人并跟踪整改，确保数据真实、完整、可追溯。\n\n我的背景让我对数据和文档的规范性比较敏感，习惯用工具做批量核对和留痕，执行力也比较强。希望能从一个项目一个项目做起，把 GLP/GCP 体系学扎实。」", c:[]}
+]};
+
+/* ---------------- 渲染 ---------------- */
+const tree = document.getElementById('tree');
+let uid = 0;
+function render(node, lvl, parentCol){
+  const el = document.createElement('div');
+  el.className = 'node lvl'+lvl;
+  const col = node.col || parentCol;
+  el.style.setProperty('--c', col);
+  el.dataset.id = uid++;
+  const label = document.createElement('div');
+  label.className = 'label' + (node.n ? ' hasnote' : '');
+  label.innerHTML = '<span class="txt">'+(node.t||'')+'</span>';
+  el.appendChild(label);
+  if(node.c && node.c.length){
+    const tog = document.createElement('button');
+    tog.className='tog'; tog.type='button'; tog.setAttribute('aria-label','展开/折叠');
+    label.appendChild(tog);
+    const kids = document.createElement('div');
+    kids.className='children';
+    node.c.forEach(ch => kids.appendChild(render(ch, lvl+1, col)));
+    el.appendChild(kids);
+    if(lvl >= 1) el.classList.add('collapsed');
+  }
+  el._data = node;
+  return el;
+}
+const rootEl = render(DATA, 0, '#4f6064');
+tree.appendChild(rootEl);
+
+function pathOf(el){
+  const out=[]; let cur=el;
+  while(cur && cur.classList && cur.classList.contains('node')){ out.unshift(cur._data.pt || cur._data.t); cur=cur.parentElement.closest('.node'); }
+  return out;
+}
+tree.addEventListener('click', e=>{
+  const tog = e.target.closest('.tog');
+  const label = e.target.closest('.label');
+  if(!label) return;
+  const node = label.parentElement;
+  if(tog){ node.classList.toggle('collapsed'); return; }
+  if(node.classList.contains('collapsed')) node.classList.remove('collapsed');
+  if(e.isTrusted) document.querySelectorAll('.chip.active').forEach(c=>c.classList.remove('active'));
+  document.querySelectorAll('.label.sel').forEach(x=>x.classList.remove('sel'));
+  label.classList.add('sel');
+  const d = node._data;
+  document.getElementById('d-title').innerHTML = d.t;
+  document.getElementById('d-crumb').textContent = pathOf(node).slice(0,-1).join(' › ') || '根节点';
+  document.getElementById('d-note').textContent = d.n || (d.c && d.c.length ? '这一支包含下列要点，点击可继续展开：' : '（暂无补充说明）');
+  const ul = document.getElementById('d-kids'); ul.innerHTML='';
+  (d.c||[]).forEach(ch=>{ const li=document.createElement('li'); li.textContent=ch.t; ul.appendChild(li); });
+});
+
+/* 图例 */
+const legend = document.getElementById('legend');
+DATA.c.forEach(b=>{ const s=document.createElement('span'); s.style.background=b.col; s.textContent=b.t.replace(' ★',''); legend.appendChild(s); });
+
+/* 速记导航条：每条对应导图里的一个节点，点击后展开路径、选中并把节点移到画面中央 */
+const CARDS = [
+ ["1 公司是什么","公司定位"],
+ ["2 岗位是什么","岗位职责（你手上的这份 JD）"],
+ ["3 QA 关键词","定位与独立性"],
+ ["4 三种检查","三种检查类型（第三十八条）"],
+ ["5 八项职责","法规明确的八项职责（第八条）"],
+ ["6 记录要求","⑥ 记录与数据审核"],
+ ["7 偏离处理","⑨ 偏离与整改跟踪"],
+ ["8 QA vs QC","一句话区分 QA 与 QC"],
+ ["9 你的优势","你的差异化（把背景变成优势）"],
+ ["10 反问","反问面试官（挑 2–3 个问）"],
+ ["11 生物分析审什么","② 审核生物分析相关资料"]
+];
+const chips = document.getElementById('chips');
+CARDS.forEach(([label,target])=>{
+  const b = document.createElement('button');
+  b.type = 'button'; b.className = 'chip'; b.textContent = label; b.title = '跳到：' + target;
+  b.addEventListener('click', ()=>{ jumpTo(target); b.classList.add('active'); });
+  chips.appendChild(b);
+});
+
+function focusNode(node){
+  const lab = node.querySelector(':scope > .label');
+  const r = lab.getBoundingClientRect(), vr = vp.getBoundingClientRect();
+  const ux = (r.left + r.width/2 - vr.left - tx) / s;
+  const uy = (r.top + r.height/2 - vr.top - ty) / s;
+  s = Math.max(s, 1);                       /* 至少放大到 100%，保证看得清 */
+  tx = vr.width/2 - ux*s; ty = vr.height/2 - uy*s;
+  apply();
+}
+function jumpTo(title){
+  const node = [...tree.querySelectorAll('.node')].find(n => n._data && n._data.t === title);
+  if(!node) return;
+  let p = node.parentElement;
+  while(p && p !== tree){ if(p.classList && p.classList.contains('node')) p.classList.remove('collapsed'); p = p.parentElement; }
+  node.querySelector(':scope > .label').click();
+  focusNode(node);
+}
+
+/* ---------------- 缩放与平移 ---------------- */
+const vp = document.getElementById('viewport'), cv = document.getElementById('canvas');
+let s = 0.85, tx = 40, ty = 40, drag = null;
+let staticMode = false;   /* ?expand=1 时整页静态展示，不拦截滚轮 */
+function apply(){ cv.style.transform = 'translate('+tx+'px,'+ty+'px) scale('+s+')'; }
+/* 用 offsetWidth/offsetHeight 量「未缩放」的布局尺寸，避免多次缩放累积误差 */
+function fit(minS = 0.3, maxS = 1.15, anchor = 'center'){
+  const w = tree.offsetWidth, h = tree.offsetHeight;
+  const vw = vp.clientWidth, vh = vp.clientHeight;
+  s = Math.min(vw / (w + 100), vh / (h + 100), maxS);
+  s = Math.max(minS, s);
+  if(anchor === 'center'){
+    tx = Math.max(24, (vw - w*s)/2); ty = Math.max(24, (vh - h*s)/2);
+  } else {
+    tx = 40; ty = 40;
+  }
+  apply();
+}
+vp.addEventListener('pointerdown', e=>{ if(e.target.closest('.label')) return; drag={x:e.clientX,y:e.clientY,tx,ty}; vp.classList.add('dragging'); vp.setPointerCapture(e.pointerId); });
+vp.addEventListener('pointermove', e=>{ if(!drag) return; tx=drag.tx+(e.clientX-drag.x); ty=drag.ty+(e.clientY-drag.y); apply(); });
+vp.addEventListener('pointerup', ()=>{ drag=null; vp.classList.remove('dragging'); });
+/* 滚轮直接缩放（以光标位置为中心），不需要按 Ctrl/⌘ */
+vp.addEventListener('wheel', e=>{
+  if(staticMode) return;
+  e.preventDefault();
+  const delta = e.deltaMode === 1 ? e.deltaY * 32 : (e.deltaMode === 2 ? e.deltaY * 400 : e.deltaY);
+  const f = Math.exp(-delta * 0.0018);
+  const ns = Math.min(3, Math.max(0.15, s * f));
+  const rect = vp.getBoundingClientRect(), mx = e.clientX - rect.left, my = e.clientY - rect.top;
+  tx = mx - (mx - tx) * (ns / s); ty = my - (my - ty) * (ns / s); s = ns; apply();
+},{passive:false});
+
+document.getElementById('expand').onclick = ()=>{ document.querySelectorAll('.collapsed').forEach(n=>n.classList.remove('collapsed')); fit(0.55, 1.0, 'start'); };
+document.getElementById('collapse').onclick = ()=>{ document.querySelectorAll('.node').forEach(n=>{ if(!n.classList.contains('lvl0')) n.classList.add('collapsed'); }); fit(); };
+document.getElementById('fit').onclick = ()=>fit();
+document.getElementById('reset').onclick = ()=>{ s=1; tx=40; ty=40; apply(); };
+
+/* 搜索 */
+document.getElementById('q').addEventListener('input', e=>{
+  const q = e.target.value.trim().toLowerCase();
+  document.querySelectorAll('.hit').forEach(n=>n.classList.remove('hit'));
+  if(!q) return;
+  const all = [...tree.querySelectorAll('.node')];
+  all.forEach(n=>{
+    const d = n._data, text = (d.t + ' ' + (d.n||'')).toLowerCase();
+    if(text.includes(q)){
+      n.classList.add('hit');
+      let p = n.parentElement;
+      while(p && p !== tree){ if(p.classList && p.classList.contains('node')) p.classList.remove('collapsed'); p = p.parentElement; }
+    }
+  });
+  const first = tree.querySelector('.hit .label');
+  if(first){ first.click(); focusNode(first.parentElement); }
+});
+
+/* 初始：只显示根节点 + 十大分支；URL 带 ?expand=1 时全部展开并改为整页静态展示（用于截图/嵌入作品集） */
+window.addEventListener('load', ()=>{
+  const qs = location.search;
+  if(/[?&]cover=1/.test(qs)){
+    /* 封面模式：展开指定分支（默认 ④⑤），生成干净的缩略图 */
+    document.body.classList.add('cover');
+    const want = (/[?&]open=([\d,]+)/.exec(qs) || [,'4,5'])[1].split(',').map(Number);
+    document.querySelectorAll('.node.lvl1').forEach((n,i)=>{ if(want.includes(i+1)) n.classList.remove('collapsed'); });
+    const canvas = document.getElementById('canvas');
+    const cap = document.createElement('div');
+    cap.className = 'cover-title';
+    cap.innerHTML = '<h1>医药行业全景 · 岗位地图 · QA 面试思维导图</h1>'
+      + '<p>为国药集团旗下益诺思（688710）生物分析 QA 岗整理的一份行业与岗位地图。</p>'
+      + '<ul><li>新药研发全周期与各阶段交付物</li><li>岗位地图：谁在做什么</li><li>GLP / GCP 质量体系家族</li><li>QA 职责详解、核查方法与面试问答</li></ul>';
+    const wrap = document.createElement('div');
+    wrap.className = 'cover-tree';
+    const tw = tree.offsetWidth, th = tree.offsetHeight;
+    canvas.insertBefore(cap, tree);
+    canvas.appendChild(wrap);
+    wrap.appendChild(tree);
+    const k = Math.min(1, (1000 - 112) / th, (1500 - 112 - 430 - 64) / tw);
+    wrap.style.width = Math.ceil(tw * k) + 'px';
+    wrap.style.height = Math.ceil(th * k) + 'px';
+    tree.style.transform = 'scale(' + k + ')';
+    window.__size = {w: 1500, h: 1000};
+    document.title = 'SIZE 1500x1000';
+    return;
+  }
+  if(/[?&]expand=1/.test(qs)){
+    staticMode = true;
+    document.querySelectorAll('.collapsed').forEach(n=>n.classList.remove('collapsed'));
+    const w = tree.offsetWidth, h = tree.offsetHeight;
+    s = 0.8; tx = 40; ty = 40; apply();
+    vp.style.overflow = 'visible';
+    vp.style.height = Math.ceil(h*0.8 + 120) + 'px';
+    vp.style.cursor = 'default';
+    document.querySelector('main').style.display = 'block';
+    document.querySelector('main').style.overflow = 'visible';
+    document.querySelector('main').style.height = 'auto';
+    const side = document.querySelector('aside');
+    side.style.width = 'auto'; side.style.borderLeft = '0'; side.style.borderTop = '1px solid var(--line)';
+    document.body.style.height = 'auto';
+    document.body.style.overflow = 'auto';
+    document.body.style.display = 'block';
+    document.documentElement.style.height = 'auto';
+    window.__size = {w: Math.ceil(w*0.8 + 120), h: Math.ceil(h*0.8 + 120)};
+  } else fit();
+});
+window.addEventListener('resize', ()=>{ if(!/[?&]expand=1/.test(location.search)) fit(); });
+</script>
+</body>
+</html>
