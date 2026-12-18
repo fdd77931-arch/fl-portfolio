@@ -25,13 +25,6 @@ h1{margin:0;font-size:17px;letter-spacing:.02em}
 button.btn{padding:6px 11px;border:1px solid var(--line);border-radius:8px;background:#fff;font-size:12.5px;cursor:pointer;color:var(--ink)}
 button.btn:hover{border-color:var(--accent);color:var(--accent)}
 .hint{font-size:12px;color:var(--muted)}
-/* 速记导航条 */
-.chips{display:flex;gap:6px;align-items:center;margin-top:8px;overflow-x:auto;padding-bottom:2px;scrollbar-width:thin}
-.chips .chips-label{font-size:12px;color:var(--muted);flex:none;margin-right:2px}
-.chip{flex:none;padding:4px 10px;border:1px solid var(--line);border-radius:20px;background:#f6f9fa;font-size:12px;
-  color:#3d4855;cursor:pointer;white-space:nowrap;transition:background .15s,border-color .15s,color .15s}
-.chip:hover{background:linear-gradient(180deg,#f0f7f9,#dfecf1);border-color:#a9c0cc;color:var(--ink)}
-.chip.active{background:linear-gradient(135deg,#6c94a7,#4d7387);border-color:#4d7387;color:#fff}
 /* ---------- 主体 ---------- */
 main{flex:1;display:flex;min-height:0}
 #viewport{flex:1;overflow:hidden;position:relative;cursor:grab;background:
@@ -80,6 +73,8 @@ aside{width:330px;flex:none;border-left:1px solid var(--line);background:var(--p
 aside h2{margin:0 0 4px;font-size:16px}
 .crumb{font-size:12px;color:var(--muted);margin-bottom:12px;line-height:1.6}
 .note{font-size:13.5px;line-height:1.75;background:linear-gradient(180deg,#f5f9fb 0%,#e7f0f4 100%);border-left:3px solid var(--accent);padding:10px 12px;border-radius:0 8px 8px 0;white-space:pre-wrap}
+.refbtn{margin:12px 0 0;padding:6px 11px;border:1px solid var(--accent);border-radius:8px;font-size:12.5px;cursor:pointer;color:#2a4a58;background:linear-gradient(180deg,#f4f9fb,#e4eef2)}
+.refbtn:hover{background:linear-gradient(180deg,#e9f3f7,#d7e7ee)}
 .kids{margin:14px 0 0;padding-left:18px;font-size:13px;line-height:1.8;color:#2a3642}
 .kids li::marker{color:var(--accent)}
 .legend{display:flex;flex-wrap:wrap;gap:6px;margin-top:16px}
@@ -96,7 +91,7 @@ aside h2{margin:0 0 4px;font-size:16px}
   aside{width:auto;border-left:0;border-top:1px solid var(--line);max-height:none}
 }
 @media print{
-  header .toolbar,header .chips,aside,.hint{display:none}
+  header .toolbar,aside,.hint{display:none}
   #viewport{overflow:visible;background:#fff;height:auto}
   #canvas{transform:none !important;position:static;padding:0}
   .collapsed>.children{display:flex !important}
@@ -131,7 +126,6 @@ body.cover .cover-tree>#tree{position:absolute;left:0;top:0;transform-origin:lef
     <button class="btn" onclick="window.print()">打印 / 存 PDF</button>
     <span class="hint">滚轮缩放 · 拖拽平移 · 点分支展开 · 点击节点看右侧详解</span>
   </div>
-  <nav class="chips" id="chips" aria-label="面试当天速记导航"><span class="chips-label">速记跳转</span></nav>
 </header>
 <main>
   <div id="viewport"><div id="canvas"><div id="tree"></div></div></div>
@@ -139,6 +133,7 @@ body.cover .cover-tree>#tree{position:absolute;left:0;top:0;transform-origin:lef
     <h2 id="d-title">选择一个节点</h2>
     <div class="crumb" id="d-crumb"></div>
     <div class="note" id="d-note">这张图分三块：① 新药研发全周期与每个阶段做什么；② 岗位地图，谁负责什么；③ 质量体系家族（G×P）与益诺思 QA 岗位详解、面试准备。<br><br>带 ★ 的分支是面试重点，带小圆点的节点右侧有补充说明。</div>
+    <div id="d-ref"></div>
     <ul class="kids" id="d-kids"></ul>
     <div class="legend" id="legend"></div>
     <div class="tips">
@@ -146,7 +141,7 @@ body.cover .cover-tree>#tree{position:absolute;left:0;top:0;transform-origin:lef
       1. 先看「新药研发全周期」，知道公司处在产业链哪一段（益诺思主要做阶段 1）。<br>
       2. 再看「岗位地图」，能说清 QA 和 QC、SD、注册的区别。<br>
       3. 重点背「益诺思 QA 岗位画像」和「GLP QAU 职责详解」，这两块直接对应面试问题。<br>
-      4. 面试前一晚点一遍顶部的「速记跳转」，每条会跳到对应节点并展开详解。
+      4. 面试前一晚展开 ⑪「面试当天速记」分支，11 条逐条过一遍，需要详解时点右侧的跳转按钮。
     </div>
     <div class="sources">
       内容依据：《药物非临床研究质量管理规范》（2017 年第 34 号令，2017-09-01 施行）第八条、第二十二、二十九、三十、三十二、三十五至四十条等；益诺思公开披露的 ESG/年度报告与招聘公告。<br>
@@ -409,7 +404,20 @@ const DATA = {t:"医药行业全景<br>岗位地图 · QA 面试", pt:"医药行
   {t:"加分项", n:"英语、ISO 9001/17025 内审员、注册法规培训、PMP、了解 FDA/OECD 要求。"}
 ]},
 
-{t:"⑩ 30 秒电梯陈述", col:C.pink, n:"面试开场用。示例：\n\n「我了解到益诺思是国药集团旗下、国内最早同时通过 NMPA、OECD GLP 并通过 FDA GLP 检查的非临床 CRO，为药企提供符合国内外申报标准的一站式研发服务。\n\n我投的是生物分析方向的 QA 岗。我理解它要遵守 GLP 和 GCP，核心是独立监督：审核验证方案、分析方法、原始记录和验证报告、生物分析报告、毒代动力学报告，对每个试验制定检查计划并实施检查，把发现的问题书面报告给相关负责人并跟踪整改，确保数据真实、完整、可追溯。\n\n我的背景让我对数据和文档的规范性比较敏感，习惯用工具做批量核对和留痕，执行力也比较强。希望能从一个项目一个项目做起，把 GLP/GCP 体系学扎实。」", c:[]}
+{t:"⑩ 30 秒电梯陈述", col:C.pink, n:"面试开场用。示例：\n\n「我了解到益诺思是国药集团旗下、国内最早同时通过 NMPA、OECD GLP 并通过 FDA GLP 检查的非临床 CRO，为药企提供符合国内外申报标准的一站式研发服务。\n\n我投的是生物分析方向的 QA 岗。我理解它要遵守 GLP 和 GCP，核心是独立监督：审核验证方案、分析方法、原始记录和验证报告、生物分析报告、毒代动力学报告，对每个试验制定检查计划并实施检查，把发现的问题书面报告给相关负责人并跟踪整改，确保数据真实、完整、可追溯。\n\n我的背景让我对数据和文档的规范性比较敏感，习惯用工具做批量核对和留痕，执行力也比较强。希望能从一个项目一个项目做起，把 GLP/GCP 体系学扎实。」", c:[]},
+{t:"⑪ 面试当天速记 · 11 条", col:"#A9B7C4", n:"整张图的「考前最后一页」：11 条速记，每条都能在导图里找到详解。点开某一条看要点，右侧会出现「查看详解」按钮，可跳到对应的详细节点。", c:[
+  {t:"1 · 公司是什么", n:"国药集团→医工总院控股的科创板上市 CRO（688710），做非临床研究服务，通过 NMPA/FDA/OECD GLP 及 AAALAC、CAP 认证。", ref:"公司定位"},
+  {t:"2 · 岗位是什么", n:"生物分析方向的 QA：遵守 GLP/GCP，审验证方案、分析方法、原始记录、验证报告、生物分析报告、毒代动力学报告；对每个试验制定检查计划并实施检查；书面报告问题与建议。", ref:"岗位职责（你手上的这份 JD）"},
+  {t:"3 · QA 关键词", n:"独立 · 不参与研究实施 · 书面报告 · 跟踪整改 · 数据完整性。", ref:"定位与独立性"},
+  {t:"4 · 三种检查", n:"基于研究 / 基于设施 / 基于过程（GLP 第三十八条）。", ref:"三种检查类型（第三十八条）"},
+  {t:"5 · 八项职责", n:"文件与主计划表、方案审查、检查计划、机构运行检查、跟踪整改、书面报告、报告审查与 QA 声明、审核 SOP。", ref:"法规明确的八项职责（第八条）"},
+  {t:"6 · 记录要求", n:"及时、直接、准确、清楚、不易消除；修改要留原记录、注明理由、日期与签名。", ref:"⑥ 记录与数据审核"},
+  {t:"7 · 偏离处理", n:"记录 → 报告 SD → 评估对数据可靠性的影响 → 必要时纠正 → QA 跟踪核实。", ref:"⑨ 偏离与整改跟踪"},
+  {t:"8 · QA vs QC", n:"QC 出数据，QA 管体系与监督；QA 不产生研究数据。", ref:"一句话区分 QA 与 QC"},
+  {t:"9 · 你的优势", n:"数据与脚本能力、数据完整性意识、结构化文档与沟通。", ref:"你的差异化（把背景变成优势）"},
+  {t:"10 · 反问", n:"团队规模与带教、检查类型占比、常用系统与英语频率、考核与晋升。", ref:"反问面试官（挑 2–3 个问）"},
+  {t:"11 · 生物分析审什么", n:"验证方案 → 分析方法 → 原始记录 → 验证报告 / 生物分析报告 / 毒代动力学报告。审核逻辑：方法验证过吗 → 原始数据可追溯吗 → 报告与原始数据一致吗。", ref:"② 审核生物分析相关资料"}
+]}
 ]};
 
 /* ---------------- 渲染 ---------------- */
@@ -462,33 +470,18 @@ tree.addEventListener('click', e=>{
   document.getElementById('d-note').textContent = d.n || (d.c && d.c.length ? '这一支包含下列要点，点击可继续展开：' : '（暂无补充说明）');
   const ul = document.getElementById('d-kids'); ul.innerHTML='';
   (d.c||[]).forEach(ch=>{ const li=document.createElement('li'); li.textContent=ch.t; ul.appendChild(li); });
+  const rb = document.getElementById('d-ref'); rb.innerHTML='';
+  if(d.ref){
+    const btn=document.createElement('button'); btn.type='button'; btn.className='refbtn';
+    btn.textContent='查看详解 → '+d.ref;
+    btn.addEventListener('click', ()=>jumpTo(d.ref));
+    rb.appendChild(btn);
+  }
 });
 
 /* 图例 */
 const legend = document.getElementById('legend');
 DATA.c.forEach(b=>{ const s=document.createElement('span'); s.style.setProperty('--c', b.col); s.textContent=b.t.replace(' ★',''); legend.appendChild(s); });
-
-/* 速记导航条：每条对应导图里的一个节点，点击后展开路径、选中并把节点移到画面中央 */
-const CARDS = [
- ["1 公司是什么","公司定位"],
- ["2 岗位是什么","岗位职责（你手上的这份 JD）"],
- ["3 QA 关键词","定位与独立性"],
- ["4 三种检查","三种检查类型（第三十八条）"],
- ["5 八项职责","法规明确的八项职责（第八条）"],
- ["6 记录要求","⑥ 记录与数据审核"],
- ["7 偏离处理","⑨ 偏离与整改跟踪"],
- ["8 QA vs QC","一句话区分 QA 与 QC"],
- ["9 你的优势","你的差异化（把背景变成优势）"],
- ["10 反问","反问面试官（挑 2–3 个问）"],
- ["11 生物分析审什么","② 审核生物分析相关资料"]
-];
-const chips = document.getElementById('chips');
-CARDS.forEach(([label,target])=>{
-  const b = document.createElement('button');
-  b.type = 'button'; b.className = 'chip'; b.textContent = label; b.title = '跳到：' + target;
-  b.addEventListener('click', ()=>{ jumpTo(target); b.classList.add('active'); });
-  chips.appendChild(b);
-});
 
 function focusNode(node){
   const lab = node.querySelector(':scope > .label');
