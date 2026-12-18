@@ -43,17 +43,12 @@ main{flex:1;display:flex;min-height:0}
 .children>.node:last-child::after{bottom:50%}
 .children>.node:only-child::after{display:none}
 .collapsed>.children{display:none}
-.label{display:flex;align-items:flex-start;gap:6px;padding:6px 11px;border-radius:9px;border:1.5px solid var(--c);
-  background:#fff;font-size:13.5px;line-height:1.45;white-space:normal;cursor:pointer;position:relative;max-width:640px;
+.label{display:flex;align-items:center;gap:6px;padding:6px 11px;border-radius:9px;border:1.5px solid var(--c);
+  background:#fff;font-size:13.5px;line-height:1.35;white-space:nowrap;cursor:pointer;position:relative;
   transition:box-shadow .15s,transform .15s}
-.label .body{display:inline}
-.label .desc{display:inline;margin-left:8px;font-size:.88em;font-weight:400;color:#5d6f7c;white-space:pre-line}
-.lvl0>.label .desc,.lvl1>.label .desc{color:#243746;opacity:.78}
-.lvl0>.label{max-width:780px}
-.lvl1>.label{max-width:760px}
 .label:hover{box-shadow:0 2px 10px rgba(0,0,0,.10)}
 .label.sel{box-shadow:0 0 0 3px rgba(93,130,150,.25);border-color:var(--accent)}
-.hasnote .txt::after{content:none}
+.hasnote .txt::after{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--c);margin-left:6px;vertical-align:middle;opacity:.75}
 .lvl0>.label{font-size:18px;font-weight:700;padding:12px 18px;color:#fff;background:linear-gradient(135deg,#6a90a4 0%,#46697c 55%,#3d5d6e 100%);border-color:#46697c;box-shadow:0 2px 8px rgba(70,105,124,.25)}
 .lvl1>.label{font-size:14.5px;font-weight:700;color:#25303a;padding:8px 14px;
   background:linear-gradient(135deg,color-mix(in srgb,var(--c) 72%,#fff) 0%,var(--c) 55%,color-mix(in srgb,var(--c) 84%,#fff) 100%);
@@ -73,6 +68,20 @@ main{flex:1;display:flex;min-height:0}
 .tog::after{content:"−"}
 .hit>.label{background:#f3eee0 !important;border-color:#a98f5c !important;color:#3a3120 !important}
 .star{color:#ffd666}
+/* ---------- 节点旁的悬浮说明小窗 ---------- */
+#pop{position:absolute;z-index:30;width:330px;max-width:calc(100% - 24px);padding:12px 14px 12px;
+  background:linear-gradient(180deg,#ffffff 0%,#f2f7fa 100%);border:1px solid #b9ccd7;border-radius:12px;
+  box-shadow:0 10px 28px rgba(45,72,88,.18),0 1px 3px rgba(45,72,88,.10);display:none;font-size:13px;line-height:1.7;color:#2a3642}
+#pop.show{display:block}
+#pop .pop-head{display:flex;align-items:flex-start;gap:10px;margin-bottom:6px}
+#pop .pop-title{flex:1;font-size:13.5px;font-weight:700;color:#2c4a5c;line-height:1.45}
+#pop .pop-close{flex:none;width:22px;height:22px;border-radius:50%;border:1px solid #b9ccd7;background:#fff;color:#5b7284;
+  font-size:14px;line-height:1;cursor:pointer;padding:0;display:flex;align-items:center;justify-content:center}
+#pop .pop-close:hover{background:#e8f1f5;color:#2c4a5c}
+#pop .pop-note{white-space:pre-wrap;color:#41525f}
+#pop::before{content:"";position:absolute;top:-6px;left:26px;width:10px;height:10px;transform:rotate(45deg);
+  background:#fff;border-left:1px solid #b9ccd7;border-top:1px solid #b9ccd7}
+#pop.above::before{top:auto;bottom:-6px;transform:rotate(225deg);background:#f2f7fa}
 /* ---------- 右侧详情 ---------- */
 aside{width:330px;flex:none;border-left:1px solid var(--line);background:var(--panel);overflow:auto;padding:16px 16px 24px}
 aside h2{margin:0 0 4px;font-size:16px}
@@ -95,7 +104,6 @@ aside h2{margin:0 0 4px;font-size:16px}
   #viewport{height:72vh;flex:none}
   aside{width:auto;border-left:0;border-top:1px solid var(--line);max-height:none}
 }
-body.hidennote .desc{display:none}
 @media print{
   header .toolbar,aside,.hint{display:none}
   #viewport{overflow:visible;background:#fff;height:auto}
@@ -129,17 +137,18 @@ body.cover .cover-tree>#tree{position:absolute;left:0;top:0;transform-origin:lef
     <button class="btn" id="collapse">全部收起</button>
     <button class="btn" id="fit">适应窗口</button>
     <button class="btn" id="reset">100%</button>
-    <button class="btn" id="toggledesc">隐藏说明</button>
     <button class="btn" onclick="window.print()">打印 / 存 PDF</button>
     <span class="hint">滚轮缩放 · 拖拽平移 · 点分支展开 · 点击节点看右侧详解</span>
   </div>
 </header>
 <main>
-  <div id="viewport"><div id="canvas"><div id="tree"></div></div></div>
+  <div id="viewport"><div id="canvas"><div id="tree"></div></div>
+    <div id="pop" role="dialog" aria-label="节点说明"><div class="pop-head"><div class="pop-title" id="pop-title"></div><button class="pop-close" id="pop-close" aria-label="关闭说明">×</button></div><div class="pop-note" id="pop-note"></div></div>
+  </div>
   <aside>
     <h2 id="d-title">选择一个节点</h2>
     <div class="crumb" id="d-crumb"></div>
-    <div class="note" id="d-note">这张图分三块：① 新药研发全周期与每个阶段做什么；② 岗位地图，谁负责什么；③ 质量体系家族（G×P）与益诺思 QA 岗位详解、面试准备。<br><br>带 ★ 的分支是面试重点；每个节点标题后面直接跟着它的说明文字（顶部按钮可以隐藏/显示）。</div>
+    <div class="note" id="d-note">这张图分三块：① 新药研发全周期与每个阶段做什么；② 岗位地图，谁负责什么；③ 质量体系家族（G×P）与益诺思 QA 岗位详解、面试准备。<br><br>带 ★ 的分支是面试重点；鼠标移到节点上，节点旁会弹出一个小浮窗显示它的解释，点 × 或按 Esc 可以关掉。</div>
     <div id="d-ref"></div>
     <ul class="kids" id="d-kids"></ul>
     <div class="legend" id="legend"></div>
@@ -438,10 +447,7 @@ function render(node, lvl, parentCol){
   el.dataset.id = uid++;
   const label = document.createElement('div');
   label.className = 'label' + (node.n ? ' hasnote' : '');
-  const body = document.createElement('span'); body.className = 'body';
-  body.innerHTML = '<span class="txt">'+(node.t||'')+'</span>';
-  if(node.n){ const ds=document.createElement('span'); ds.className='desc'; ds.textContent=node.n; body.appendChild(ds); }
-  label.appendChild(body);
+  label.innerHTML = '<span class="txt">'+(node.t||'')+'</span>';
   el.appendChild(label);
   if(node.c && node.c.length){
     const tog = document.createElement('button');
@@ -487,7 +493,66 @@ tree.addEventListener('click', e=>{
     btn.addEventListener('click', ()=>jumpTo(d.ref));
     rb.appendChild(btn);
   }
+  if(d.n){ popSuppressed = null; showPop(node); popPinned = true; }
 });
+
+/* ---------- 悬浮说明小窗：鼠标移上去就近显示，点 × 或 Esc 关闭 ---------- */
+const pop = document.getElementById('pop');
+const popTitle = document.getElementById('pop-title');
+const popNote = document.getElementById('pop-note');
+let popNode = null, popPinned = false, popTimer = null, popSuppressed = null;
+
+function placePop(node){
+  if(!node) return;
+  const lab = node.querySelector(':scope > .label');
+  const r = lab.getBoundingClientRect(), vr = vp.getBoundingClientRect();
+  const pw = pop.offsetWidth, ph = pop.offsetHeight;
+  let left = r.left - vr.left;
+  left = Math.max(8, Math.min(left, vr.width - pw - 8));
+  let top = r.bottom - vr.top + 10;
+  const above = top + ph > vr.height - 6;
+  if(above) top = Math.max(8, r.top - vr.top - ph - 10);
+  pop.classList.toggle('above', above);
+  pop.style.left = left + 'px';
+  pop.style.top = top + 'px';
+}
+function showPop(node){
+  const d = node._data;
+  if(!d || !d.n) return;
+  popTitle.textContent = d.t.replace(/<br\s*\/?>/g, ' ');
+  popNote.textContent = d.n;
+  popNode = node;
+  pop.classList.add('show');
+  placePop(node);
+}
+function hidePop(){
+  pop.classList.remove('show');
+  popNode = null; popPinned = false;
+}
+function scheduleHide(){
+  clearTimeout(popTimer);
+  popTimer = setTimeout(()=>{ if(!popPinned) hidePop(); }, 160);
+}
+
+tree.addEventListener('mouseover', e=>{
+  const lab = e.target.closest('.label'); if(!lab) return;
+  const node = lab.parentElement;
+  if(node === popSuppressed) return;
+  if(node._data && node._data.n){ clearTimeout(popTimer); showPop(node); }
+});
+tree.addEventListener('mouseout', e=>{
+  const lab = e.target.closest('.label'); if(!lab) return;
+  if(lab.parentElement === popSuppressed) popSuppressed = null;
+  if(popNode === lab.parentElement) scheduleHide();
+});
+pop.addEventListener('mouseenter', ()=>clearTimeout(popTimer));
+pop.addEventListener('mouseleave', scheduleHide);
+document.getElementById('pop-close').addEventListener('click', e=>{
+  e.stopPropagation();
+  popSuppressed = popNode;
+  hidePop();
+});
+document.addEventListener('keydown', e=>{ if(e.key === 'Escape' && pop.classList.contains('show')){ popSuppressed = popNode; hidePop(); } });
 
 /* 图例 */
 const legend = document.getElementById('legend');
@@ -515,7 +580,7 @@ function jumpTo(title){
 const vp = document.getElementById('viewport'), cv = document.getElementById('canvas');
 let s = 0.85, tx = 40, ty = 40, drag = null;
 let staticMode = false;   /* ?expand=1 时整页静态展示，不拦截滚轮 */
-function apply(){ cv.style.transform = 'translate('+tx+'px,'+ty+'px) scale('+s+')'; }
+function apply(){ cv.style.transform = 'translate('+tx+'px,'+ty+'px) scale('+s+')'; if(pop.classList.contains('show') && popNode) placePop(popNode); }
 /* 用 offsetWidth/offsetHeight 量「未缩放」的布局尺寸，避免多次缩放累积误差 */
 function fit(minS = 0.3, maxS = 1.15, anchor = 'center'){
   const w = tree.offsetWidth, h = tree.offsetHeight;
@@ -547,7 +612,6 @@ document.getElementById('expand').onclick = ()=>{ document.querySelectorAll('.co
 document.getElementById('collapse').onclick = ()=>{ document.querySelectorAll('.node').forEach(n=>{ if(!n.classList.contains('lvl0')) n.classList.add('collapsed'); }); fit(); };
 document.getElementById('fit').onclick = ()=>fit();
 document.getElementById('reset').onclick = ()=>{ s=1; tx=40; ty=40; apply(); };
-document.getElementById('toggledesc').onclick = e=>{ document.body.classList.toggle('hidennote'); e.target.textContent = document.body.classList.contains('hidennote') ? '显示说明' : '隐藏说明'; };
 
 /* 搜索 */
 document.getElementById('q').addEventListener('input', e=>{
