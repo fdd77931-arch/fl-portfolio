@@ -873,6 +873,7 @@ body.panel-open .minimap {
   font-weight: 750;
   letter-spacing: -0.015em;
   overflow-wrap: anywhere;
+  text-wrap: balance;
 }
 
 .d-lede {

@@ -2,16 +2,18 @@
 
 把原始提纲做成了一张**可离线打开、可交互探索的 Canvas 知识地图**：
 
-- **8 大章节**
-- **29 个主题**
-- **102 条要点**
-- **87 项「你的作用」**
+- **9 大章节**
+- **39 个主题**
+- **166 条要点**
+- **127 项「你的作用」**
 
 主入口是 [index.html](index.html)，单文件、零依赖，直接双击用浏览器打开即可。
 
 **在线版本：** <https://fdd77931-arch.github.io/fl-portfolio/adc-mindmap/>
 
-![初始界面预览](preview.png)
+**2026-12-18 更新：** 追加第 09 章「耐维思生物 & ADC 竞争格局」，含目标公司、创始团队、技术平台、融资管线、全球/中国 ADC 竞争坐标与面试打法；配套 [耐维思生物_面试速查.md](耐维思生物_面试速查.md)。
+
+![初始界面预览](preview.webp)
 
 ## 立即体验
 
@@ -52,11 +54,7 @@
 
 ### 搜索
 
-搜索覆盖章节、主题、每条「要点」和每条「你的作用」，支持多关键词，例如：
-
-- `DAR` → 4 条结果
-- `样本量` → 2 条结果
-- `临床风险`、`RAG`、`生物标志物`
+搜索覆盖章节、主题、每条「要点」和每条「你的作用」，支持多关键词。可以试试 `DAR`、`样本量`、`临床风险`、`RAG`、`耐维思`、`安领科`。
 
 选中结果会自动展开对应章节与主题，把画布定位到目标节点，并在右侧显示它的完整条目。
 
@@ -72,9 +70,11 @@
 | 文件 | 用途 |
 | --- | --- |
 | [index.html](index.html) | **可直接打开的完整交互版**，HTML + CSS + JS + 数据全部内嵌 |
-| [adc-mindmap-poster.png](adc-mindmap-poster.png) | 由应用导出的主题全景海报（2989 × 3301） |
-| [preview.png](preview.png) | 首屏截图（1600 × 1000 @2x） |
-| [preview-detail.png](preview-detail.png) | 展开「基础概念」后的界面截图 |
+| [adc-mindmap-poster.webp](adc-mindmap-poster.webp) | 由应用导出的主题全景海报（2989 × 5167） |
+| [preview.webp](preview.webp) | 首屏截图（1600 × 1000 @2x） |
+| [preview-detail.webp](preview-detail.webp) | 展开「基础概念」后的界面截图 |
+| [preview-navi.webp](preview-navi.webp) | 展开「耐维思生物 & ADC 竞争格局」后的界面截图 |
+| [耐维思生物_面试速查.md](耐维思生物_面试速查.md) | 目标公司 + ADC 竞争格局的面试速查与出处清单 |
 | [adc-mindmap.json](adc-mindmap.json) | 可编辑的结构化内容数据 |
 | [adc-mindmap.md](adc-mindmap.md) | 可直接复制的 Markdown 大纲 |
 | [build.py](build.py) | 从 JSON + 源码生成 `index.html` 和 Markdown |
@@ -97,7 +97,7 @@ python3 build.py
 ```json
 {
   "title": "ADC 抗体偶联药物研究",
-  "subtitle": "从三组件到临床价值 · 一张图串起 ADC 研发全链路",
+  "subtitle": "从三组件到临床价值 · 一张图串起 ADC 研发与竞争格局",
   "chapters": [
     {
       "id": "c1",

@@ -6,3 +6,5 @@
 
 最新项目：[ADC 抗体偶联药物研究 · 交互式思维导图](https://fdd77931-arch.github.io/fl-portfolio/adc-mindmap/)
 最新项目：[医药行业与 QA 岗位思维导图](https://fdd77931-arch.github.io/fl-portfolio/pharma-qa-mindmap/index.html)
+
+ADC 导图 2026-12-18 更新：新增「耐维思生物 & ADC 竞争格局」章节（第 09 章）。

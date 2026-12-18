@@ -9,7 +9,7 @@
   const TAU = Math.PI * 2;
   const FONT_STACK = '"PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", system-ui, sans-serif';
   const FONT_SERIF = 'Georgia, "Times New Roman", "Songti SC", serif';
-  const CN_NUMERALS = ['一', '二', '三', '四', '五', '六', '七', '八'];
+  const CN_NUMERALS = ['一', '二', '三', '四', '五', '六', '七', '八', '九'];
 
   const C = {
     rootW: 364,
@@ -152,11 +152,34 @@
   }
 
   const TOKEN_RE = /\n|[ \t]+|[A-Za-z0-9][A-Za-z0-9._+\-/]*|[\u4e00-\u9fff]|[^\s]/gu;
+  const SEGMENTER = typeof Intl !== 'undefined' && Intl.Segmenter
+    ? new Intl.Segmenter('zh-CN', { granularity: 'word' })
+    : null;
+  const CLOSING_MARK_RE = /^[、，。；：？！）】》」』”’%％®™｜]+$/u;
+
+  function tokensForWrap(text) {
+    let raw;
+    if (SEGMENTER) {
+      raw = [];
+      for (const part of SEGMENTER.segment(String(text))) raw.push(part.segment);
+    } else {
+      raw = String(text).match(TOKEN_RE) || [];
+    }
+    const merged = [];
+    for (const token of raw) {
+      if (merged.length && CLOSING_MARK_RE.test(token)) {
+        merged[merged.length - 1] += token;
+      } else {
+        merged.push(token);
+      }
+    }
+    return merged;
+  }
 
   function wrapLines(text, maxWidth, weight, size) {
     setFont(mctx, weight, size);
     const source = String(text ?? '').replace(/\r\n?/g, '\n');
-    const tokens = source.match(TOKEN_RE) || [];
+    const tokens = tokensForWrap(source);
     const lines = [];
     let current = '';
 
@@ -196,6 +219,62 @@
       if (piece) hardWrapped.push(piece);
     }
     return hardWrapped.length ? hardWrapped : [''];
+  }
+
+  function wrapLinesBalanced(text, maxWidth, weight, size) {
+    const source = String(text ?? '').replace(/\r\n?/g, '\n');
+    if (source.includes('\n')) {
+      return source.split('\n').flatMap(part =>
+        part.trim() ? wrapLinesBalanced(part, maxWidth, weight, size) : ['']
+      );
+    }
+    const greedy = wrapLines(source, maxWidth, weight, size);
+    if (greedy.length <= 1) return greedy;
+
+    setFont(mctx, weight, size);
+    const tokens = tokensForWrap(source);
+    const n = tokens.length;
+    if (!n || n > 240) return greedy;
+
+    const widthCache = new Map();
+    function lineWidth(start, end) {
+      const key = `${start}:${end}`;
+      if (widthCache.has(key)) return widthCache.get(key);
+      const w = mctx.measureText(tokens.slice(start, end).join('').trim()).width;
+      widthCache.set(key, w);
+      return w;
+    }
+
+    const lineCount = greedy.length;
+    const inf = Number.POSITIVE_INFINITY;
+    const dp = Array.from({ length: lineCount + 1 }, () => Array(n + 1).fill(inf));
+    const prev = Array.from({ length: lineCount + 1 }, () => Array(n + 1).fill(-1));
+    dp[0][0] = 0;
+    for (let k = 1; k <= lineCount; k += 1) {
+      for (let end = 1; end <= n; end += 1) {
+        for (let start = 0; start < end; start += 1) {
+          if (!Number.isFinite(dp[k - 1][start])) continue;
+          if (!tokens.slice(start, end).join('').trim()) continue;
+          const w = lineWidth(start, end);
+          if (w > maxWidth + 0.5) continue;
+          const cost = dp[k - 1][start] + (maxWidth - w) ** 2;
+          if (cost < dp[k][end] - 0.001) {
+            dp[k][end] = cost;
+            prev[k][end] = start;
+          }
+        }
+      }
+    }
+    if (!Number.isFinite(dp[lineCount][n])) return greedy;
+
+    const lines = [];
+    let cursor = n;
+    for (let k = lineCount; k >= 1; k -= 1) {
+      const start = prev[k][cursor];
+      lines.unshift(tokens.slice(start, cursor).join('').trim());
+      cursor = start;
+    }
+    return lines;
   }
 
   function normalizeText(value) {
@@ -248,9 +327,9 @@
   };
 
   function sizeChapter(node) {
-    node.titleLines = wrapLines(node.displayTitle, C.chapterW - C.chapterPadX * 2, 700, C.chapterTitleSize);
+    node.titleLines = wrapLinesBalanced(node.displayTitle, C.chapterW - C.chapterPadX * 2, 700, C.chapterTitleSize);
     node.noteLines = node.note
-      ? wrapLines(node.note, C.chapterW - C.chapterPadX * 2, 500, C.chapterNoteSize)
+      ? wrapLinesBalanced(node.note, C.chapterW - C.chapterPadX * 2, 500, C.chapterNoteSize)
       : [];
     const noteHeight = node.noteLines.length
       ? C.chapterNoteGap + node.noteLines.length * C.chapterNoteLine
@@ -261,7 +340,7 @@
   }
 
   function sizeTopic(node) {
-    node.titleLines = wrapLines(node.title, C.topicW - C.topicPadX * 2 - 2, 700, C.topicTitleSize);
+    node.titleLines = wrapLinesBalanced(node.title, C.topicW - C.topicPadX * 2 - 2, 700, C.topicTitleSize);
     node.h = C.topicPadTop + C.topicEyebrowH + C.topicEyebrowGap
       + node.titleLines.length * C.topicTitleLine
       + C.topicMetaGap + C.topicMetaH + C.topicPadBottom;
@@ -1524,7 +1603,7 @@
           : `<strong>${pointCount}</strong> 项${esc(node.pointsLabel)}`);
       }
       if (roleCount) bits.push(`<strong>${roleCount}</strong> 项你的作用`);
-      lead += `，包含 ${bits.join(' 与 ')}。`;
+      lead += `，包含 ${bits.join('与')}。`;
     } else {
       lead += '。';
     }

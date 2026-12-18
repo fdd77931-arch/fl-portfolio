@@ -22,7 +22,7 @@ SCRIPT_PATH = ROOT / "src" / "app.js"
 HTML_PATH = ROOT / "index.html"
 MARKDOWN_PATH = ROOT / "adc-mindmap.md"
 
-CN_NUMERALS = ["一", "二", "三", "四", "五", "六", "七", "八"]
+CN_NUMERALS = ["一", "二", "三", "四", "五", "六", "七", "八", "九"]
 
 
 def count_data(data: dict) -> dict:
