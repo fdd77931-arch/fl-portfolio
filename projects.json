@@ -1,5 +1,53 @@
 [
   {
+    "id": "interview-journal",
+    "name": "面谈之间",
+    "en": "After the Interview",
+    "cat": "Career Reflection / Private",
+    "kind": "Personal",
+    "image": "media/interview-journal-preview.webp",
+    "cover": "interview-journal-preview.webp",
+    "url": "interview-journal/",
+    "desc": "把七场真实面试整理成可回看的复盘：逐场亮点、可改进的表达、建议说法与下一步练习。私密档案，凭口令进入。",
+    "intro": "一份加密的私人面试复盘档案：七场真实面试、五个反复出现的模式，以及可以带走的表达改写和练习清单。",
+    "tags": [
+      "面试复盘",
+      "表达改写",
+      "私密加密"
+    ],
+    "tech": [
+      "Vanilla JS",
+      "Web Crypto",
+      "AES-256-GCM",
+      "PBKDF2"
+    ],
+    "cta": "解锁档案",
+    "color": "ink",
+    "metrics": [
+      [
+        "7",
+        "场面试"
+      ],
+      [
+        "31",
+        "条表达改写"
+      ],
+      [
+        "10",
+        "件练习"
+      ]
+    ],
+    "scope": "需口令解密；明文只存在于已解锁的当前标签页，刷新后重新上锁。",
+    "flow": [
+      "口令解锁",
+      "回看档案",
+      "改写表达",
+      "勾选练习"
+    ],
+    "challenge": "把逐字稿变成可执行的复盘，同时避免面试中的公司、个人与薪资信息公开暴露。",
+    "result": "按场整理 7 场面试、31 条建议说法与 10 件练习，公开仓库只含加密密文与页面壳。"
+  },
+  {
     "id": "medical-rag",
     "name": "医疗 RAG 评测实验室",
     "en": "Medical RAG Evaluation Lab",

@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#112d2a">
+  <meta name="robots" content="noindex, nofollow, noarchive">
+  <meta name="referrer" content="no-referrer">
+  <meta name="description" content="一份加密的私人面试复盘档案。">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'; font-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'self'">
+  <title>面谈之间 · 私密档案</title>
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body class="is-locked">
+  <a class="skip-link" href="#lock-passphrase">跳到口令输入</a>
+
+  <div class="lock-screen" id="lock-screen">
+    <div class="lock-atmosphere" aria-hidden="true">
+      <span class="orb orb-a"></span>
+      <span class="orb orb-b"></span>
+      <span class="grain"></span>
+      <span class="lock-vertical">FIELD NOTES / VOL. 01</span>
+    </div>
+
+    <header class="lock-top">
+      <div class="lock-brand"><span class="brand-mark">FL</span><span>PRIVATE ARCHIVE</span></div>
+      <div class="lock-crypto"><span class="pulse-dot"></span>ENCRYPTED AT REST</div>
+    </header>
+
+    <main class="lock-grid">
+      <section class="lock-intro" aria-labelledby="lock-title">
+        <p class="eyebrow light"><span></span>A PRIVATE INTERVIEW JOURNAL · 2026</p>
+        <h1 class="lock-title" id="lock-title"><span>面谈</span><span class="outline">之间</span></h1>
+        <div class="title-rule"><span></span><em>AFTER THE INTERVIEW</em></div>
+        <p class="lock-quote">把每一场面试，<br>变成下一次<strong>更清楚的表达</strong>。</p>
+        <div class="lock-facts" aria-label="档案概览">
+          <div><b>07</b><span>场面试<br>FIELD NOTES</span></div>
+          <div><b>04:07</b><span>小时录音<br>OF CONVERSATION</span></div>
+          <div><b>01</b><span>条主线<br>KEEP GOING</span></div>
+        </div>
+      </section>
+
+      <section class="unlock-stage" aria-label="解锁档案">
+        <div class="unlock-shadow" aria-hidden="true"></div>
+        <div class="unlock-card">
+          <span class="tape" aria-hidden="true"></span>
+          <div class="card-head"><span>ACCESS CARD</span><span class="seal">仅限本人</span></div>
+          <h2>这是一份<br>只给自己看的复盘。</h2>
+          <p class="unlock-lead">里面有真实的公司、面试官追问、暂时的短板，以及下一次准备怎么说。</p>
+
+          <form id="unlock-form" novalidate>
+            <label for="lock-passphrase">访问口令</label>
+            <div class="pass-field">
+              <input id="lock-passphrase" name="passphrase" type="password" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="输入你的私密口令" aria-describedby="unlock-message" required>
+              <button type="button" id="toggle-passphrase" class="text-btn" aria-label="显示口令" aria-pressed="false">显示</button>
+            </div>
+            <button type="submit" id="unlock-button" class="unlock-submit"><span>解锁档案</span><span aria-hidden="true">→</span></button>
+            <p id="unlock-message" class="unlock-message" role="alert" aria-live="assertive"></p>
+          </form>
+
+          <div class="unlock-note">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="10" rx="2"></rect><path d="M8 10V7a4 4 0 018 0v3"></path></svg>
+            <p>AES-256-GCM 本地解密。口令不上传，明文不写入浏览器存储；刷新页面后会重新上锁。</p>
+          </div>
+          <span class="card-number" aria-hidden="true">No. 001</span>
+        </div>
+      </section>
+    </main>
+
+    <footer class="lock-foot">
+      <span>方璐 / FANG LU</span>
+      <span>2026 秋招 · 面试复盘</span>
+      <span>NO TRACKING · NOINDEX · NOARCHIVE</span>
+    </footer>
+  </div>
+
+  <div id="app" class="app" hidden></div>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <noscript><div class="noscript">这个私密档案需要启用 JavaScript 才能在浏览器中解密。</div></noscript>
+  <script src="app.js" defer></script>
+</body>
+</html>
