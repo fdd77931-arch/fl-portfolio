@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#102b2a">
+  <meta name="robots" content="noindex, nofollow, noarchive">
+  <meta name="referrer" content="no-referrer">
+  <meta name="description" content="一份只对自己打开的加密实习观察。">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'; font-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'self'">
+  <title>格物手记 · 私密档案</title>
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body class="is-locked">
+  <a class="skip-link" href="#lock-passphrase">跳到口令输入</a>
+
+  <section class="lock-screen" id="lock-screen" aria-labelledby="lock-title">
+    <div class="lock-aura lock-aura-one" aria-hidden="true"></div>
+    <div class="lock-aura lock-aura-two" aria-hidden="true"></div>
+    <div class="lock-gridlines" aria-hidden="true"></div>
+
+    <header class="lock-top">
+      <div class="lock-brand"><span class="brand-box">GW</span><span>GE WU FIELD NOTES</span></div>
+      <div class="lock-crypto"><span class="pulse-dot"></span>ENCRYPTED AT REST · 本机解密</div>
+    </header>
+
+    <main class="lock-layout">
+      <div class="lock-intro">
+        <p class="eyebrow light"><span></span>BETWEEN SCALES · VOL. 01</p>
+        <h1 class="lock-title" id="lock-title"><span>格物</span><span class="outline">手记</span></h1>
+        <div class="title-rule"><span></span><em>AI FOR SCIENCE / FIELD NOTES</em></div>
+        <p class="lock-sub">在微尺度与科研智能之间</p>
+        <p class="lock-desc">从科研工作台，到领域知识库、科研语料、采购与科研可信性。这三分四十秒，留给未来的自己。</p>
+        <div class="lock-facts" aria-label="档案信息">
+          <div><b>07</b><span>核心材料<br>DOCUMENTS</span></div>
+          <div><b>06</b><span>观察章节<br>CHAPTERS</span></div>
+          <div><b>220<span>s</span></b><span>录屏时长<br>RECORDING</span></div>
+        </div>
+      </div>
+
+      <div class="unlock-stage">
+        <svg class="constellation" viewBox="0 0 560 620" aria-hidden="true">
+          <g fill="none" stroke="currentColor" stroke-width="1">
+            <circle cx="365" cy="248" r="220" opacity=".18"/>
+            <circle cx="365" cy="248" r="172" opacity=".26" stroke-dasharray="3 9"/>
+            <circle cx="365" cy="248" r="116" opacity=".12"/>
+            <path d="M77 365 L245 206 L376 258 L456 135 L554 206" opacity=".28"/>
+            <path d="M245 206 L288 417 L464 473 L456 135" opacity=".2"/>
+            <path d="M77 365 L288 417" opacity=".2"/>
+          </g>
+          <g fill="#d7b779">
+            <circle cx="77" cy="365" r="4"/>
+            <circle cx="245" cy="206" r="6"/>
+            <circle cx="376" cy="258" r="3.5"/>
+            <circle cx="456" cy="135" r="4"/>
+            <circle cx="288" cy="417" r="4"/>
+            <circle cx="464" cy="473" r="4"/>
+            <circle cx="554" cy="206" r="2.5"/>
+          </g>
+          <g fill="#0c2325" stroke="#78aa9f" stroke-width="1">
+            <circle cx="128" cy="92" r="40"/><text x="128" y="97" text-anchor="middle" fill="#c8d9cf" font-size="15" letter-spacing="1.5">DFT</text>
+            <circle cx="470" cy="338" r="50"/><text x="470" y="343" text-anchor="middle" fill="#c8d9cf" font-size="15" letter-spacing="1.5">DATA</text>
+            <circle cx="143" cy="532" r="46"/><text x="143" y="537" text-anchor="middle" fill="#c8d9cf" font-size="15" letter-spacing="1.5">MD</text>
+            <circle cx="447" cy="548" r="34"/><text x="447" y="553" text-anchor="middle" fill="#c8d9cf" font-size="12" letter-spacing="1.5">AI4S</text>
+          </g>
+        </svg>
+
+        <form class="access-card" id="unlock-form" novalidate autocomplete="off">
+          <span class="card-tape" aria-hidden="true"></span>
+          <div class="card-meta"><span>ACCESS CARD</span><span class="seal">仅限本人 · PRIVATE</span></div>
+          <span class="card-index" aria-hidden="true">GW — 001</span>
+          <h2>这不是一份<br>公开的作品。</h2>
+          <p class="unlock-lead">里面有真实的项目语境、还未定稿的判断，以及只适合留在私人档案里的细节。请用口令打开。</p>
+
+          <label for="lock-passphrase">访问口令</label>
+          <div class="pass-field">
+            <input id="lock-passphrase" name="passphrase" type="password" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="输入你的私密口令" aria-describedby="unlock-message" required>
+            <button type="button" id="toggle-passphrase" class="text-btn" aria-label="显示口令" aria-pressed="false">显示</button>
+          </div>
+          <button type="submit" id="unlock-button" class="unlock-submit">
+            <span class="submit-label">解密并进入</span><span class="submit-arrow" aria-hidden="true">→</span>
+          </button>
+          <p id="unlock-message" class="unlock-message" role="alert" aria-live="assertive"></p>
+
+          <div class="unlock-note">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="10" rx="2"></rect><path d="M8 10V7a4 4 0 018 0v3"></path></svg>
+            <p>PBKDF2 + AES-256-GCM 在本机解密。口令不上传，明文不写入浏览器存储；刷新或锁定后重新上锁。</p>
+          </div>
+        </form>
+      </div>
+    </main>
+
+    <footer class="lock-foot">
+      <span>方璐 / FANG LU</span>
+      <span>个人留档 · 非官方材料</span>
+      <span>NO TRACKING · NOINDEX · NOARCHIVE</span>
+    </footer>
+  </section>
+
+  <div class="archive-app" id="app" hidden>
+    <header class="topbar">
+      <button class="topbar-brand" id="home-button" type="button" aria-label="返回总览"><span class="brand-box">GW</span><span class="brand-text">格物手记<small>INTERNSHIP FIELD NOTES</small></span></button>
+      <div class="topbar-crumb"><span>FL / PRIVATE ARCHIVES</span><span class="crumb-slash">/</span><span id="current-chapter">总览</span></div>
+      <div class="topbar-actions">
+        <span class="decrypted-chip"><span class="dot"></span><span>明文仅在本页</span></span>
+        <button class="lock-now" id="lock-now" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="10" rx="2"></rect><path d="M8 10V7a4 4 0 018 0v3"></path></svg><span>立即锁定</span></button>
+        <button class="menu-toggle" id="menu-toggle" type="button" aria-controls="sidebar" aria-expanded="false"><span class="menu-lines" aria-hidden="true"></span><span>目录</span></button>
+      </div>
+      <div class="reading-progress" aria-hidden="true"><i id="reading-bar"></i></div>
+    </header>
+
+    <div class="archive-layout">
+      <aside class="sidebar" id="sidebar" aria-label="档案目录">
+        <div class="side-issue"><span>VOL. 01</span><span>2026</span></div>
+        <p class="side-title">档案目录<small>CONTENTS</small></p>
+        <nav class="side-nav" id="side-nav" aria-label="章节导航"></nav>
+        <div class="side-foot">
+          <span class="rainbow-mark" aria-hidden="true"></span>
+          <p>记录不是结论。<br>保留来源，也保留未知。</p>
+          <small id="side-date"></small>
+        </div>
+      </aside>
+      <button class="menu-scrim" id="menu-scrim" type="button" aria-label="关闭目录" tabindex="-1"></button>
+
+      <main class="content" id="content" tabindex="-1"></main>
+    </div>
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  </div>
+  <noscript><div class="noscript">这份档案需要启用 JavaScript 才能在本机解密。</div></noscript>
+  <script src="app.js" defer></script>
+</body>
+</html>
