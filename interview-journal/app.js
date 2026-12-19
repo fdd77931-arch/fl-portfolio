@@ -663,12 +663,14 @@
 
     return `
       <div class="qa-map">
-        <aside class="qa-root">
-          <span class="qa-root-kicker">本场问题</span>
-          <h3>${esc(interview.company)}</h3>
-          <p>${esc(interview.role)}</p>
-          <p class="qa-root-note">${esc(qaMap.rootNote)}</p>
-        </aside>
+        <details class="qa-context" open>
+          <summary class="qa-context-summary">
+            <span class="qa-context-kicker">本场问题</span>
+            <span class="qa-context-title"><strong>${esc(interview.company)}</strong><em>${esc(interview.role)}</em></span>
+            <span class="qa-context-action"><span class="qa-when-closed">展开背景</span><span class="qa-when-open">收拢背景</span><span class="qa-toggle" aria-hidden="true">+</span></span>
+          </summary>
+          <div class="qa-context-body"><p>${esc(qaMap.rootNote)}</p></div>
+        </details>
         <div class="qa-branches">${branches}</div>
       </div>`;
   }
