@@ -8,6 +8,9 @@
     archiveTheme: 'all',
     libraryCategory: '全部',
     digestMode: 'summary',
+    frameworkTab: 'self',
+    projectTab: 'notes',
+    bankSection: 'all',
     checked: new Set(),
     toastTimer: null,
     lastPath: null
@@ -16,10 +19,10 @@
   const PRIORITY = { P0: '优先改', P1: '下一场前', P2: '有空再练' };
   const NAV = [
     { id: 'overview', no: '01', label: '总览', en: 'Overview', href: '#/overview' },
-    { id: 'summary', no: '02', label: '文字总结', en: 'Digest', href: '#/summary' },
-    { id: 'archive', no: '03', label: '面试档案', en: 'Archive', href: '#/archive' },
-    { id: 'library', no: '04', label: '表达改写', en: 'Phrase Book', href: '#/library' },
-    { id: 'practice', no: '05', label: '练习清单', en: 'Practice', href: '#/practice' }
+    { id: 'archive', no: '02', label: '面试导图', en: 'Maps', href: '#/archive' },
+    { id: 'frameworks', no: '03', label: '共通框架', en: 'Frameworks', href: '#/frameworks' },
+    { id: 'gaps', no: '04', label: '问题补强', en: 'Drills', href: '#/gaps' },
+    { id: 'projects', no: '05', label: '项目深挖', en: 'Projects', href: '#/projects' }
   ];
 
   const $ = (selector, root = document) => root.querySelector(selector);
@@ -222,10 +225,11 @@
           </div>
           <div class="rail-foot">
             <div class="rail-stamp">
-              <span>${esc(meta.season)}</span>
-              <strong>${String(meta.includedCount).padStart(2, '0')} 场面试</strong>
+              <span>CONTINUOUSLY UPDATED</span>
+              <strong>持续更新</strong>
               <small>更新于 ${esc(meta.updated.replaceAll('-', '.'))}</small>
             </div>
+            <a class="rail-digest" href="#/summary"><span>文字总结</span><span aria-hidden="true">↗</span></a>
             <button type="button" class="rail-lock" data-action="lock" aria-label="立即锁定档案">
               <span class="lock-label">立即锁定</span><span aria-hidden="true">↗</span>
             </button>
@@ -235,7 +239,7 @@
         <div class="workspace">
           <header class="topbar">
             <div class="topbar-path"><span>PRIVATE INTERVIEW NOTES</span><i>/</i><span id="topbar-current">总览</span></div>
-            <div class="topbar-right"><span>VOL. 01</span><span class="topbar-live"><i></i>已解锁</span></div>
+            <div class="topbar-right"><a class="topbar-digest" href="#/summary">文字总结 ↗</a><span class="topbar-live"><i></i>已解锁</span></div>
           </header>
           <main id="view" class="view" tabindex="-1"></main>
           <footer class="site-foot">
@@ -258,7 +262,11 @@
   function handleRoute() {
     if (!state.data) return;
     const route = parseRoute();
-    const validPaths = ['overview', 'summary', 'archive', 'interview', 'library', 'practice'];
+    // Keep older links working after the information architecture changed.
+    if (route.path === 'library') { location.hash = '#/gaps'; return; }
+    if (route.path === 'practice') { location.hash = '#/frameworks?tab=practice'; return; }
+
+    const validPaths = ['overview', 'summary', 'archive', 'interview', 'frameworks', 'gaps', 'projects'];
     if (!validPaths.includes(route.path)) {
       location.hash = '#/overview';
       return;
@@ -273,9 +281,15 @@
       state.archiveTheme = requestedTheme === 'all' || themeById(requestedTheme) ? requestedTheme : 'all';
       if (state.lastPath !== 'archive') state.archiveQuery = '';
     }
-    if (route.path === 'library') {
-      const requested = route.params.get('category') || '全部';
-      state.libraryCategory = requested;
+    if (route.path === 'frameworks') {
+      const requested = route.params.get('tab') || 'self';
+      state.frameworkTab = ['self', 'cases', 'common', 'salary', 'practice'].includes(requested) ? requested : 'self';
+    }
+    if (route.path === 'projects') {
+      const requested = route.params.get('tab') || 'notes';
+      state.projectTab = ['notes', 'bank'].includes(requested) ? requested : 'notes';
+      const requestedSection = route.params.get('section') || 'all';
+      state.bankSection = requestedSection === 'all' || state.data.questionBank.some(item => item.sectionId === requestedSection) ? requestedSection : 'all';
     }
 
     let active = route.path === 'interview' ? 'archive' : route.path;
@@ -296,21 +310,26 @@
     } else if (route.path === 'archive') {
       view.innerHTML = renderArchiveView();
       updateArchiveResults();
-      title = '面试档案 · 面谈之间';
-      topbar = '面试档案';
+      title = '面试导图 · 面谈之间';
+      topbar = '面试导图';
     } else if (route.path === 'interview') {
       view.innerHTML = renderDetailView(route.id);
       const current = interviewById(route.id);
       title = `${current.company} · ${current.role} · 面谈之间`;
       topbar = `${current.dateLabel} / ${current.company}`;
-    } else if (route.path === 'library') {
-      view.innerHTML = renderLibraryView();
-      title = '表达改写 · 面谈之间';
-      topbar = '表达改写';
-    } else if (route.path === 'practice') {
-      view.innerHTML = renderPracticeView();
-      title = '练习清单 · 面谈之间';
-      topbar = '练习清单';
+    } else if (route.path === 'frameworks') {
+      view.innerHTML = renderFrameworksView();
+      title = '共通框架 · 面谈之间';
+      topbar = '共通框架';
+    } else if (route.path === 'gaps') {
+      view.innerHTML = renderGapsView();
+      title = '问题补强 · 面谈之间';
+      topbar = '问题补强';
+    } else if (route.path === 'projects') {
+      view.innerHTML = renderProjectsView();
+      if (state.projectTab === 'bank') updateBankResults();
+      title = '项目深挖 · 面谈之间';
+      topbar = '项目深挖';
     }
 
     document.title = title;
@@ -319,7 +338,11 @@
 
     const isDifferent = state.lastPath !== route.path || route.path === 'interview';
     state.lastPath = route.path;
-    if (isDifferent) window.scrollTo(0, 0);
+    if (isDifferent) {
+      window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+      const toast = $('#toast');
+      if (toast) toast.classList.remove('show');
+    }
     // Re-trigger the tiny page entrance only when switching routes.
     if (view && isDifferent) {
       view.style.animation = 'none';
@@ -337,49 +360,45 @@
 
   /* ── overview ───────────────────────────────────────────── */
   function renderOverview() {
-    const { meta } = state.data;
     const asc = sortAsc(state.data.interviews);
     const desc = sortDesc(state.data.interviews);
     const latest = desc[0];
-    const improvements = allImprovements().length;
-    const practice = state.data.practice.length;
-    const headline = esc(meta.headline).replace(/\n/g, '<br>').replace('更清楚的表达', '<em>更清楚的表达</em>');
-    const ringText = 'INTERVIEWS · REFLECTIONS · NEXT STEPS · SINCE NOV 2026 · ';
+    const ringText = 'QUESTION · ANSWER · REFLECT · RETRY · ';
+    const entries = [
+      { href: '#/archive', no: '02', title: '面试导图', en: 'INTERVIEW MAPS', desc: '每一场都有一张问答框架图：对方问了什么、我当时怎么答、问题在哪、下一次怎么说。', note: '按场看' },
+      { href: '#/frameworks', no: '03', title: '共通框架', en: 'SHARED FRAMEWORKS', desc: '自我介绍、案例素材、高频问答、谈薪与反问：同一骨架，按公司换素材。', note: '跨场复用' },
+      { href: '#/gaps', no: '04', title: '问题补强', en: 'WEAK-SPOT DRILLS', desc: '把没答好、答浅了的问题集中起来，每题给一个能直接练的标准回答。', note: '补不会的' },
+      { href: '#/projects', no: '05', title: '项目深挖', en: 'PROJECT DEEP-DIVE', desc: '项目口述卡、技术链路与真实边界，以及按项目整理的追问库。', note: '经得起追问' }
+    ];
 
-    const themeCards = state.data.themes.map(theme => `
-      <a class="theme-card" href="#/archive?theme=${encodeURIComponent(theme.id)}">
-        <div class="theme-top"><span class="theme-index">${theme.index} / ${esc(theme.en)}</span><span class="theme-count">${theme.sources.length} 场出现</span></div>
-        <h3>${esc(theme.name)}</h3>
-        <p>${esc(theme.short)}</p>
-        <span class="theme-foot">查看关联档案 <span class="theme-arrow" aria-hidden="true">→</span></span>
+    const routeCards = entries.map(entry => `
+      <a class="route-card" href="${entry.href}">
+        <span class="route-no">${entry.no}</span>
+        <span class="route-en">${esc(entry.en)}</span>
+        <h3>${esc(entry.title)}</h3>
+        <p>${esc(entry.desc)}</p>
+        <span class="route-foot"><span>${esc(entry.note)}</span><span class="route-arrow" aria-hidden="true">→</span></span>
       </a>`).join('');
 
     const timeline = asc.map(interview => `
-      <a class="timeline-item${interview.id === latest.id ? ' is-latest' : ''}" href="#/interview/${esc(interview.id)}">
+      <a class="timeline-item${interview.id === latest?.id ? ' is-latest' : ''}" href="#/interview/${esc(interview.id)}">
         <span class="timeline-dot" aria-hidden="true"></span>
         <span class="timeline-date">${esc(shortDate(interview.dateLabel))}</span>
         <span class="timeline-co">${esc(interview.company)}</span>
         <span class="timeline-role">${esc(interview.role)}</span>
       </a>`).join('');
 
-    const preview = state.data.practice.slice(0, 3).map((item, index) => `
-      <a class="action-row" href="#/practice">
-        <span class="action-no">${String(index + 1).padStart(2, '0')}</span>
-        <div><h3>${esc(item.title)}</h3><p>${esc(item.detail.split('。')[0])}。</p></div>
-        <span class="action-time">${esc(item.time)}</span>
-      </a>`).join('');
-
     return `
       <div class="overview-page">
         <header class="overview-hero">
           <div class="hero-copy">
-            <p class="eyebrow"><span></span>INTERVIEW FIELD NOTES · 2026 AUTUMN</p>
-            <h1 class="hero-title">${headline}</h1>
-            <p class="hero-lead">${esc(meta.intro)}</p>
+            <p class="eyebrow"><span></span>A LIVING INTERVIEW NOTEBOOK</p>
+            <h1 class="hero-title">${esc(state.data.meta.headline).replace(/\n/g, '<br>').replace('把回答说清楚', '<em>把回答说清楚</em>')}</h1>
+            <p class="hero-lead">${esc(state.data.meta.intro)}</p>
             <div class="hero-actions">
-              <a class="btn btn-primary" href="#/interview/${esc(latest.id)}"><span>从最近一场看起</span><span class="arrow" aria-hidden="true">→</span></a>
-              <a class="btn btn-quiet" href="#/summary">读文字总结</a>
-              <a class="btn btn-quiet" href="#/practice">打开练习清单</a>
+              ${latest ? `<a class="btn btn-primary" href="#/interview/${esc(latest.id)}"><span>看最近一场的导图</span><span class="arrow" aria-hidden="true">→</span></a>` : ''}
+              <a class="btn btn-quiet" href="#/frameworks">打开共通框架</a>
+              <a class="btn btn-quiet" href="#/summary">文字总结</a>
             </div>
           </div>
           <div class="hero-seal" aria-hidden="true">
@@ -387,40 +406,67 @@
               <defs><path id="seal-circle" d="M110,110 m-88,0 a88,88 0 1,1 176,0 a88,88 0 1,1 -176,0"></path></defs>
               <text><textPath href="#seal-circle" startOffset="0">${esc(ringText + ringText)}</textPath></text>
             </svg>
-            <div class="seal-core"><span>KEEP LOOKING</span><b>07</b><span>场面试</span><small>回看 · 重写 · 再练</small></div>
+            <div class="seal-core"><span>ASK · ANSWER</span><b>问答</b><span>AND A BETTER VERSION</span><small>再看一遍，换一种说法</small></div>
           </div>
         </header>
 
-        <section class="metrics" aria-label="档案数据">
-          <div class="metric"><b>${String(meta.includedCount).padStart(2, '0')}<small>场</small></b><span>真实面试，不是角色扮演</span></div>
-          <div class="metric"><b>${esc(meta.durationLabel.replace(' ', ''))}</b><span>录音时长（时:分）</span></div>
-          <div class="metric"><b>${String(improvements).padStart(2, '0')}<small>处</small></b><span>值得重练的表达</span></div>
-          <div class="metric"><b>${String(practice).padStart(2, '0')}<small>件</small></b><span>可以立刻开始的小练习</span></div>
+        <section class="route-grid" aria-label="四个入口">
+          ${routeCards}
         </section>
-        <p class="metric-note">从 ${meta.sourceCount} 份逐字稿中整理出 ${meta.includedCount} 场面试；另有 ${meta.excludedCount} 份聊天 / 课程记录未计入。“建议说法”均为复盘后的改写。</p>
 
-        <section class="chapter">
+        <section class="chapter logic-chapter">
           <div class="section-head">
-            <div><p class="eyebrow"><span></span>WHAT KEEPS COMING BACK</p><h2>这一季，反复出现的 ${state.data.themes.length} 个模式</h2></div>
-            <p>不是七份彼此无关的总结。把它们放在一起，才看得到真正需要练的东西。</p>
+            <div><p class="eyebrow"><span></span>HOW THIS NOTEBOOK WORKS</p><h2>这份档案的整理逻辑</h2></div>
+            <p>不是把总结越写越多，而是让每一段内容都有固定位置。</p>
           </div>
-          <div class="theme-grid">${themeCards}</div>
+          <div class="logic-grid">
+            <article class="logic-card">
+              <span class="logic-no">01</span>
+              <p class="logic-kicker">先按场拆</p>
+              <h3>对方问了什么，我当时怎么答？</h3>
+              <p>每个回合只拆四层：问题、我的回答、问题在哪、推荐表达。先把事实摆清楚，再谈怎么说得更好。</p>
+              <small>落到：面试导图</small>
+            </article>
+            <article class="logic-card">
+              <span class="logic-no">02</span>
+              <p class="logic-kicker">再跨场抽</p>
+              <h3>哪些东西可以带走，换公司还能用？</h3>
+              <p>把自我介绍、案例素材、项目口述、高频问答和谈薪表达抽成通用骨架；只在“换公司”时换变量和动机。</p>
+              <small>落到：共通框架</small>
+            </article>
+            <article class="logic-card">
+              <span class="logic-no">03</span>
+              <p class="logic-kicker">最后补洞</p>
+              <h3>哪些问题，我上次其实没答上来？</h3>
+              <p>把卡住的追问收进补强题库。每题不只给结论，还给因果链、步骤和追问，让你下次能自己讲出来。</p>
+              <small>落到：问题补强</small>
+            </article>
+          </div>
+        </section>
+
+        <section class="growth-note">
+          <div>
+            <p class="eyebrow plain">THIS NOTEBOOK GROWS</p>
+            <h2>以后加新面试，只加信息，不重做结构。</h2>
+          </div>
+          <p>新面试来了：先在「面试导图」追加一场，把问题、当时回答和推荐表达拆开；再把共通的做法归到「共通框架」，把没答好的问题归到「问题补强」。页面里的入口和内容由档案实时生成，不再写死场次、时长或“主线”。</p>
         </section>
 
         <section class="chapter timeline-chapter">
           <div class="section-head">
-            <div><p class="eyebrow"><span></span>SEVEN CONVERSATIONS, ONE LINE</p><h2>七场，一条线</h2></div>
-            <p>从 11 月 16 日到 12 月 18 日。点任意一场，回到当时的追问。</p>
+            <div><p class="eyebrow"><span></span>BY CONVERSATION</p><h2>按时间回看每一场</h2></div>
+            <p>点任意一场，回到当时的问答框架。新场次继续往后排。</p>
           </div>
           <div class="timeline-wrap"><div class="timeline">${timeline}</div></div>
         </section>
 
-        <section class="chapter preview-chapter">
-          <div class="section-head">
-            <div><p class="eyebrow"><span></span>START HERE</p><h2>下一步，先练这三件</h2></div>
-            <a class="section-link" href="#/practice">查看全部 ${practice} 件练习 →</a>
+        <section class="summary-callout">
+          <div>
+            <p class="eyebrow"><span></span>PLAIN-TEXT DIGEST</p>
+            <h2>想从头读到尾？</h2>
+            <p>把已解密的整份档案生成一份文字总结，可切换精简/完整版、复制或下载 Markdown。</p>
           </div>
-          <div class="practice-preview">${preview}</div>
+          <a class="btn btn-primary" href="#/summary"><span>打开文字总结</span><span class="arrow" aria-hidden="true">→</span></a>
         </section>
       </div>`;
   }
@@ -429,10 +475,12 @@
   function archiveMatches(interview, query) {
     const tokens = query.trim().toLowerCase().split(/\s+/).filter(Boolean);
     if (!tokens.length) return true;
+    const qaItems = (state.data.qaMaps[interview.id]?.branches || []).flatMap(branch => branch.questions);
     const haystack = [
       interview.company, interview.track, interview.role, interview.stage,
       interview.dateLabel, interview.summary, ...interview.strengths,
       interview.feedback || '',
+      ...qaItems.flatMap(item => [item.q, item.answer, item.diagnosis, item.template, ...(item.points || [])]),
       ...interview.improvements.flatMap(item => [item.title, item.ask, item.excerpt, item.analysis, item.rewrite, item.why, item.category]),
       ...interview.qmap.flatMap(item => [item.q, item.a, item.note]),
       ...interview.factChecks.flatMap(item => [item.label, item.detail]),
@@ -448,16 +496,16 @@
     return `
       <div class="archive-page">
         <header class="page-head">
-          <p class="eyebrow"><span></span>03 / INTERVIEW ARCHIVE</p>
-          <h1>七场面试，<br><em>七次校准。</em></h1>
-          <p class="page-lead">按时间回看每一场：哪些表达留住了，哪些地方被追问，下一次可以怎样说。公司名、问题和改写都可以搜。</p>
+          <p class="eyebrow"><span></span>02 / INTERVIEW MAPS</p>
+          <h1>每一场面试，<br><em>一张问答导图。</em></h1>
+          <p class="page-lead">先看对方问了什么，再看我当时怎么答、问题出在哪，以及下一次可以直接改用哪种表达。按时间回看，也可以搜公司、问题或原话。</p>
         </header>
         <div class="archive-controls" role="search">
           <div class="search-row">
             <label class="search-field" for="archive-search">
               <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.5"></circle><path d="m16 16 5 5"></path></svg>
               <span class="sr-only">搜索面试档案</span>
-              <input id="archive-search" type="search" autocomplete="off" placeholder="搜索公司、问题、改写，例如「影像」" value="${esc(state.archiveQuery)}">
+              <input id="archive-search" type="search" autocomplete="off" placeholder="搜索公司、问题、回答或模板，例如「影像」" value="${esc(state.archiveQuery)}">
             </label>
             <button type="button" id="clear-search" class="clear-search" ${state.archiveQuery ? '' : 'hidden'}>清除</button>
           </div>
@@ -517,7 +565,7 @@
           <p class="archive-summary">${esc(interview.summary)}</p>
           <div class="archive-bottom">
             <div class="archive-tags">${tags}</div>
-            <span class="archive-cta">查看复盘 <span aria-hidden="true">→</span></span>
+            <span class="archive-cta">打开本场导图 <span aria-hidden="true">→</span></span>
           </div>
         </a>
       </article>`;
@@ -564,6 +612,67 @@
       </article>`;
   }
 
+  function renderQaNode(qa, open = false) {
+    const verdictLabel = { keep: '可保留', polish: '再顺一遍', fix: '重点重练' }[qa.verdict] || qa.verdict;
+    const copyId = `copy-qa-${qa.id}`;
+    return `
+      <details class="qa-node qa-${esc(qa.verdict)}"${open ? ' open' : ''}>
+        <summary>
+          <span class="qa-qmark" aria-hidden="true">Q</span>
+          <span class="qa-qbody">
+            <span class="qa-qtext">${esc(qa.q)}</span>
+            <span class="qa-qmeta"><span class="qa-verdict">${esc(verdictLabel)}</span><span class="qa-time">${esc(qa.asked)}</span></span>
+          </span>
+          <span class="qa-toggle" aria-hidden="true">+</span>
+        </summary>
+        <div class="qa-answer">
+          <div class="qa-row">
+            <span class="qa-label">我当时回答</span>
+            <p>${esc(qa.answer)}</p>
+          </div>
+          <div class="qa-row qa-diagnosis">
+            <span class="qa-label">复盘判断</span>
+            <p>${esc(qa.diagnosis)}</p>
+          </div>
+          <div class="qa-row">
+            <span class="qa-label">下次按这个框架</span>
+            <ol class="qa-points">${qa.points.map(point => `<li>${esc(point)}</li>`).join('')}</ol>
+          </div>
+          <div class="qa-template">
+            <div class="qa-template-head"><span>推荐表达模板</span><button type="button" class="copy-btn" data-copy="${esc(copyId)}">复制</button></div>
+            <blockquote id="${esc(copyId)}">${nl2br(qa.template)}</blockquote>
+          </div>
+        </div>
+      </details>`;
+  }
+
+  function renderQaMap(interview) {
+    const qaMap = state.data.qaMaps[interview.id];
+    if (!qaMap) return '<p class="detail-source">这一场尚未补充问答导图。</p>';
+    const branches = qaMap.branches.map((branch, branchIndex) => `
+      <section class="qa-branch">
+        <div class="qa-stage">
+          <span class="qa-stage-no">${String(branchIndex + 1).padStart(2, '0')}</span>
+          <div><h3>${esc(branch.label)}</h3><small>${esc(branch.en)}</small></div>
+          <span class="qa-stage-count">${branch.questions.length} 个问题</span>
+        </div>
+        <div class="qa-nodes">
+          ${branch.questions.map((qa, index) => renderQaNode(qa, branchIndex === 0 && index === 0)).join('')}
+        </div>
+      </section>`).join('');
+
+    return `
+      <div class="qa-map">
+        <aside class="qa-root">
+          <span class="qa-root-kicker">本场问题</span>
+          <h3>${esc(interview.company)}</h3>
+          <p>${esc(interview.role)}</p>
+          <p class="qa-root-note">${esc(qaMap.rootNote)}</p>
+        </aside>
+        <div class="qa-branches">${branches}</div>
+      </div>`;
+  }
+
   function renderDetailView(id) {
     const interview = interviewById(id);
     const asc = sortAsc(state.data.interviews);
@@ -575,27 +684,9 @@
       if (!theme) return '';
       return `<a class="theme-link-chip" href="#/archive?theme=${encodeURIComponent(tagId)}">${esc(theme.name)}</a>`;
     }).join('');
+    const qaCount = (state.data.qaMaps[interview.id]?.branches || []).reduce((sum, branch) => sum + branch.questions.length, 0);
 
-    const qmap = interview.qmap.map(item => `
-      <details class="qitem">
-        <summary>
-          <span class="qtime">${esc(item.t)}</span>
-          <span class="qq">${esc(item.q)}</span>
-          <span class="qchev" aria-hidden="true">+</span>
-        </summary>
-        <div class="qbody">
-          <p><b>你的回应</b>${esc(item.a)}</p>
-          <p class="qnote"><b>复盘信号</b>${esc(item.note)}</p>
-        </div>
-      </details>`).join('');
-
-    const factChecks = interview.factChecks?.length ? `
-      <div class="fact-card aside-warning">
-        <h3>用之前，先核对</h3>
-        <ul class="check-list">
-          ${interview.factChecks.map(item => `<li><b>${esc(item.label)}</b>${esc(item.detail)}</li>`).join('')}
-        </ul>
-      </div>` : '';
+    const factChecks = (interview.factChecks || []).map(item => `<li><b>${esc(item.label)}</b>${esc(item.detail)}</li>`).join('');
 
     const prevHtml = prev
       ? `<a href="#/interview/${esc(prev.id)}"><small>← 上一场 · ${esc(prev.dateLabel)}</small><strong>${esc(prev.company)} · ${esc(prev.role)}</strong></a>`
@@ -606,13 +697,13 @@
 
     return `
       <div class="detail-page">
-        <a class="back-link" href="#/archive">← 返回全部档案</a>
+        <a class="back-link" href="#/archive">← 返回全部导图</a>
         <header class="detail-hero">
           <div>
-            <p class="eyebrow"><span></span>03.1 / FIELD NOTE · ${esc(interview.dateLabel)} · ${esc(interview.time)}</p>
+            <p class="eyebrow"><span></span>02.1 / INTERVIEW MAP · ${esc(interview.dateLabel)} · ${esc(interview.time)}</p>
             <h1>${esc(interview.company)}</h1>
             <p class="detail-role">${esc(interview.role)}</p>
-            <p class="detail-track">${esc(interview.track)} <span>·</span> ${esc(interview.stage)} <span>·</span> 录音 ${esc(interview.duration)}</p>
+            <p class="detail-track">${esc(interview.track)} <span>·</span> ${esc(interview.stage)}</p>
             <div class="detail-tags">${tags}</div>
           </div>
           <aside class="detail-outcome ${esc(interview.outcomeKind)}">
@@ -622,49 +713,40 @@
           </aside>
         </header>
 
-        <div class="detail-layout">
-          <div class="detail-main">
-            <section class="editor-note" aria-label="本场摘要">
-              <span class="label">EDITOR'S NOTE / 这场发生了什么</span>
-              <p>${esc(interview.summary)}</p>
-            </section>
+        <div class="detail-main detail-main-wide">
+          <section class="editor-note" aria-label="本场摘要">
+            <span class="label">EDITOR'S NOTE / 这场发生了什么</span>
+            <p>${esc(interview.summary)}</p>
+          </section>
 
+          <section class="detail-block" id="qa-map">
+            <div class="block-head"><h2>本场问答导图</h2><span class="block-count">${qaCount} 个问题节点</span></div>
+            <p class="block-lead">沿分支往下看：面试官问了什么 → 我当时怎么答 → 问题在哪 → 推荐表达。点问题节点展开，也可以复制模板。</p>
+            <div class="qa-toolbar">
+              <div class="qa-legend"><span><i class="legend-dot keep"></i>可保留</span><span><i class="legend-dot polish"></i>再顺一遍</span><span><i class="legend-dot fix"></i>重点重练</span></div>
+              <button type="button" class="qa-expand" data-action="toggle-qa">展开全部问题</button>
+            </div>
+            ${renderQaMap(interview)}
+          </section>
+
+          <div class="detail-bottom-grid">
             <section class="detail-block">
-              <div class="block-head"><h2>做得好的，继续保留</h2><span class="block-count">${interview.strengths.length} 个信号</span></div>
+              <div class="block-head"><h2>值得保留</h2><span class="block-count">${interview.strengths.length} 个信号</span></div>
               <ul class="good-list">${interview.strengths.map(item => `<li>${esc(item)}</li>`).join('')}</ul>
             </section>
-
-            <section class="detail-block" id="improvements">
-              <div class="block-head"><h2>下次这样改</h2><span class="block-count">${interview.improvements.length} 处可练</span></div>
-              <p class="block-lead">“逐字稿摘录”只摘关键句；“建议说法”是复盘后的改写，不是当时原话。先挑一个最想改的，不要一次背完。</p>
-              ${interview.improvements.map(renderImprovement).join('')}
-            </section>
-
             <section class="detail-block">
-              <div class="block-head"><h2>追问地图</h2><span class="block-count">${interview.qmap.length} 个回合</span></div>
-              <p class="block-lead">点开任意一条，回看当时怎么答、哪里值得再看一眼。</p>
-              <div class="qmap">${qmap}</div>
+              <div class="block-head"><h2>用之前，先核对</h2></div>
+              <ul class="check-list">${factChecks || '<li>这一场没有额外待核项。</li>'}</ul>
             </section>
-            <p class="detail-source"><b>说明</b> 逐字稿由语音转写，公司名、产品名与数字可能有错字，摘录只为定位上下文；以原始录音和项目底稿为准。</p>
           </div>
 
-          <aside class="detail-aside" aria-label="本场速览与下一步">
-            <div class="fact-card">
-              <h3>本场速览</h3>
-              <dl class="fact-list">
-                <div><dt>日期</dt><dd>${esc(interview.dateLabel)} ${esc(interview.time)}</dd></div>
-                <div><dt>轮次</dt><dd>${esc(interview.stage)}</dd></div>
-                <div><dt>录音</dt><dd>${esc(interview.duration)}</dd></div>
-                <div><dt>关键词</dt><dd>${interview.tags.map(tagId => esc(tagName(tagId))).join(' · ')}</dd></div>
-              </dl>
-              <p class="fact-source"><b>来源 · ${esc(interview.sourceFile)}</b><br>${esc(interview.sourceNote)}</p>
-            </div>
-            ${factChecks}
-            <div class="fact-card">
-              <h3>接下来</h3>
-              <ol class="aside-next">${interview.next.map(item => `<li>${esc(item)}</li>`).join('')}</ol>
-            </div>
-          </aside>
+          <section class="detail-block">
+            <div class="block-head"><h2>接下来</h2></div>
+            <ol class="aside-next detail-next">${interview.next.map(item => `<li>${esc(item)}</li>`).join('')}</ol>
+          </section>
+
+          <p class="detail-source"><b>来源 · ${esc(interview.sourceFile)}</b>　${esc(interview.sourceNote)}</p>
+          <p class="detail-source">逐字稿由语音转写，公司名、产品名和数字可能有错字；节点中的“我当时回答”是复盘摘要，“推荐表达模板”是改写，不是逐字原话。</p>
         </div>
 
         <nav class="detail-nav" aria-label="相邻场次">
@@ -723,6 +805,406 @@
       </div>`;
   }
 
+  function renderSelfIntroTab() {
+    const fw = state.data.frameworks.selfIntro;
+    const formula = fw.formula.map(item => `
+      <article class="formula-card">
+        <div class="formula-top"><span>${esc(item.no)}</span><em>${esc(item.time)}</em></div>
+        <h3>${esc(item.title)}</h3>
+        <span class="formula-fixed">${esc(item.fixed)}</span>
+        <p>${esc(item.what)}</p>
+        <small>${esc(item.example)}</small>
+      </article>`).join('');
+    const templates = fw.templates.map((item, index) => `
+      <details class="framework-template"${index === 0 ? ' open' : ''}>
+        <summary>
+          <span class="template-no">${String(index + 1).padStart(2, '0')}</span>
+          <span class="template-title"><h3>${esc(item.title)}</h3><small>${esc(item.useWhen)}</small></span>
+          <span class="qa-toggle" aria-hidden="true">+</span>
+        </summary>
+        <div class="framework-template-body">
+          <div class="quote-copy-head"><span>可直接改成你的话</span><button type="button" class="copy-btn copy-btn-dark" data-copy="copy-self-${esc(item.id)}">复制</button></div>
+          <blockquote id="copy-self-${esc(item.id)}">${nl2br(item.script)}</blockquote>
+        </div>
+      </details>`).join('');
+
+    return `
+      <div class="fw-tab">
+        <section class="fw-hero">
+          <div>
+            <p class="eyebrow"><span></span>01 / SELF INTRODUCTION</p>
+            <h2>${esc(fw.headline)}</h2>
+            <p>${esc(fw.lead)}</p>
+          </div>
+          <div class="fw-rule"><span>固定骨架</span><i>→</i><span>按岗位换证据</span><i>→</i><span>按公司换动机</span></div>
+        </section>
+
+        <section class="fw-section">
+          <div class="block-head"><h2>五段骨架</h2><span class="block-count">从开场到收尾</span></div>
+          <div class="formula-grid">${formula}</div>
+        </section>
+
+        <div class="two-col fw-split">
+          <section class="fw-panel">
+            <span class="fw-panel-label">FIXED / 通用</span>
+            <h3>这几件事，不随公司变</h3>
+            <ul class="dot-list">${fw.constants.map(item => `<li>${esc(item)}</li>`).join('')}</ul>
+          </section>
+          <section class="fw-panel fw-panel-accent">
+            <span class="fw-panel-label">SWAP / 按企业换</span>
+            <h3>这几处，一定要针对公司和岗位改</h3>
+            <ul class="dot-list">${fw.variables.map(item => `<li>${esc(item)}</li>`).join('')}</ul>
+          </section>
+        </div>
+
+        <section class="fw-section">
+          <div class="block-head"><h2>四版可改写的自我介绍</h2><span class="block-count">不是背稿</span></div>
+          <p class="block-lead">先读一遍，标出属于你的真实经历；把公司名和动机换成目标岗位的版本。没有的不要再往里加。</p>
+          <div class="framework-template-list">${templates}</div>
+        </section>
+
+        <div class="two-col fw-split">
+          <section class="fw-panel">
+            <h3>换岗位时，改哪、不改哪</h3>
+            <div class="swap-guide">${fw.swapGuide.map(item => `<div><b>${esc(item.when)}</b><p><strong>保留</strong>${esc(item.keep)}</p><p><strong>替换</strong>${esc(item.change)}</p></div>`).join('')}</div>
+          </section>
+          <section class="fw-panel fw-panel-warn">
+            <h3>不要这样写</h3>
+            <ul class="check-list">${fw.pitfalls.map(item => `<li>${esc(item)}</li>`).join('')}</ul>
+          </section>
+        </div>
+      </div>`;
+  }
+
+  function renderCasesTab() {
+    const cases = state.data.frameworks.cases;
+    const caseCards = cases.map((item, index) => `
+      <details class="case-card"${index === 0 ? ' open' : ''}>
+        <summary>
+          <span class="case-no">${String(index + 1).padStart(2, '0')}</span>
+          <span class="case-summary">
+            <span class="case-kicker">${esc(item.kicker)} · ${esc(item.stage)}</span>
+            <h3>${esc(item.title)}</h3>
+            <p>${esc(item.oneLine)}</p>
+          </span>
+          <span class="qa-toggle" aria-hidden="true">+</span>
+        </summary>
+        <div class="case-body">
+          <div class="case-star-grid">
+            <div><span>S / 情景</span><p>${esc(item.situation)}</p></div>
+            <div><span>T / 任务</span><p>${esc(item.task)}</p></div>
+          </div>
+          <div class="case-action">
+            <span>A / 我做了什么</span>
+            <ol>${item.actions.map(action => `<li>${esc(action)}</li>`).join('')}</ol>
+          </div>
+          <div class="case-result">
+            <span>R / 结果与证据</span>
+            <ul>${item.results.map(result => `<li>${esc(result)}</li>`).join('')}</ul>
+          </div>
+          <div class="case-transfer">
+            <span>迁移到下一份工作，要补这一句</span>
+            <ul>${item.reuse.map(line => `<li>${esc(line)}</li>`).join('')}</ul>
+          </div>
+          ${item.caution ? `<div class="case-caution"><span>口径提醒</span><p>${esc(item.caution)}</p></div>` : ''}
+          <a class="inline-link" href="#/projects">去「项目深挖」看这个项目的技术链路 →</a>
+        </div>
+      </details>`).join('');
+
+    return `
+      <div class="fw-tab">
+        <div class="fw-callout">
+          <div><p class="eyebrow plain">CASE BANK / 先搭结构，再换素材</p><h2>每个案例，只回答四件事。</h2></div>
+          <p>情景里有什么矛盾，我的任务是什么，我具体做了什么取舍，结果和证据是什么。最后再加一句：这段能力能迁移到目标岗位的哪一步。素材可以继续给我；案例按同一张卡片往里加。</p>
+        </div>
+        <div class="case-list">${caseCards}</div>
+        <div class="fw-addnote"><span>＋</span><div><h3>素材库还可以继续加</h3><p>把新的项目材料或一段真实经历发来，我按「S 情景 / T 任务 / A 行动 / R 结果 / 迁移句 / 口径提醒」拆成同样的一张卡。无数字也可写，不硬造。</p></div></div>
+      </div>`;
+  }
+
+  function renderCommonQuestionsTab() {
+    const items = state.data.frameworks.commonQuestions;
+    const groups = Array.from(new Set(items.map(item => item.group)));
+    const html = groups.map(group => `
+      <section class="faq-group">
+        <h2 class="group-title">${esc(group)} <small>${items.filter(item => item.group === group).length} 个问法</small></h2>
+        <div class="faq-list">
+          ${items.filter(item => item.group === group).map((item, index) => `
+            <details class="faq-card"${index === 0 && group === groups[0] ? ' open' : ''}>
+              <summary><span class="qa-qmark" aria-hidden="true">Q</span><span class="faq-question">${esc(item.question)}</span><span class="qa-toggle" aria-hidden="true">+</span></summary>
+              <div class="faq-body">
+                <span class="qa-label">回答框架</span>
+                <ol class="qa-points">${item.framework.map(point => `<li>${esc(point)}</li>`).join('')}</ol>
+                <div class="quote-copy-head"><span>可以这样开口</span><button type="button" class="copy-btn copy-btn-dark" data-copy="copy-faq-${esc(item.id)}">复制</button></div>
+                <blockquote id="copy-faq-${esc(item.id)}">${nl2br(item.template)}</blockquote>
+              </div>
+            </details>`).join('')}
+        </div>
+      </section>`).join('');
+    return `
+      <div class="fw-tab">
+        <div class="fw-callout">
+          <div><p class="eyebrow plain">COMMON QUESTIONS / 跨岗位复用</p><h2>先给回答框架，再给一句可改写的开头。</h2></div>
+          <p>这些不是标准答案，而是不会跑偏的答题顺序。面试时听完问题，先判断它属于哪一类，再把你的证据放进去。</p>
+        </div>
+        ${html}
+      </div>`;
+  }
+
+  function renderSalaryTab() {
+    const s = state.data.frameworks.salary;
+    return `
+      <div class="fw-tab">
+        <div class="fw-callout">
+          <div><p class="eyebrow plain">SALARY & REVERSE QUESTIONS</p><h2>${esc(s.mainIdea)}</h2></div>
+          <p>“你们看着给”和“随口报一个裸数字”都不是好策略。先确认口径，再说范围、依据和弹性。</p>
+        </div>
+        <ol class="salary-steps">
+          ${s.steps.map(step => `<li><span>${esc(step.no)}</span><div><h3>${esc(step.title)}</h3><p>${esc(step.detail)}</p></div></li>`).join('')}
+        </ol>
+        <section class="fw-section">
+          <div class="block-head"><h2>五个常见场景，直接改用</h2><span class="block-count">把【】换成你的数字</span></div>
+          <div class="salary-script-list">
+            ${s.scripts.map((script, index) => `
+              <article class="salary-script">
+                <span class="script-scene">${esc(script.scene)}</span>
+                <div class="quote-copy-head"><span>建议说法</span><button type="button" class="copy-btn copy-btn-dark" data-copy="copy-salary-${index}">复制</button></div>
+                <blockquote id="copy-salary-${index}">${nl2br(script.say)}</blockquote>
+              </article>`).join('')}
+          </div>
+        </section>
+        <div class="two-col fw-split">
+          <section class="fw-panel fw-panel-warn">
+            <h3>不要这样说</h3>
+            <ul class="check-list">${s.donts.map(item => `<li>${esc(item)}</li>`).join('')}</ul>
+          </section>
+          <section class="fw-panel">
+            <h3>反问对方的 6 个问题</h3>
+            <ul class="dot-list">${s.reverseQuestions.map(item => `<li>${esc(item)}</li>`).join('')}</ul>
+          </section>
+        </div>
+        <div class="fw-callout fw-callout-small"><p><strong>收尾：</strong>${esc(s.closing)}</p></div>
+      </div>`;
+  }
+
+  function renderFrameworksView() {
+    const tabs = [
+      { id: 'self', label: '自我介绍', en: 'Self-intro' },
+      { id: 'cases', label: '案例素材', en: 'Cases' },
+      { id: 'common', label: '高频问答', en: 'Q&A' },
+      { id: 'salary', label: '谈薪与反问', en: 'Salary' },
+      { id: 'practice', label: '练习清单', en: 'Practice' }
+    ];
+    const active = state.frameworkTab;
+    const body = active === 'cases' ? renderCasesTab()
+      : active === 'common' ? renderCommonQuestionsTab()
+      : active === 'salary' ? renderSalaryTab()
+      : active === 'practice' ? renderPracticeContent()
+      : renderSelfIntroTab();
+    return `
+      <div class="frameworks-page">
+        <header class="page-head">
+          <p class="eyebrow"><span></span>03 / SHARED FRAMEWORKS</p>
+          <h1>不背一套答案，<br><em>搭一套能换岗位的表达。</em></h1>
+          <p class="page-lead">面试会换公司、换追问，但有些结构不变。把固定的骨架、可替换的变量和你的真实案例分开，才是真正能带走的准备。</p>
+        </header>
+        <nav class="subnav" aria-label="共通框架分类">
+          ${tabs.map(tab => `<a href="#/frameworks?tab=${tab.id}"${active === tab.id ? ' aria-current="page"' : ''}><span>${esc(tab.label)}</span><small>${esc(tab.en)}</small></a>`).join('')}
+        </nav>
+        <div class="fw-content">${body}</div>
+      </div>`;
+  }
+
+
+  function renderGapsView() {
+    const gaps = state.data.gaps;
+    const groups = Array.from(new Set(gaps.map(item => item.group)));
+    let cardNo = 0;
+    const groupHtml = groups.map((group, groupIndex) => `
+      <section class="gap-group">
+        <div class="section-head">
+          <div><p class="eyebrow"><span></span>${String(groupIndex + 1).padStart(2, '0')} / ${esc(group)}</p><h2>${esc(group)}</h2></div>
+          <p>${groups.length ? '' : ''}</p>
+        </div>
+        <div class="gap-list">
+          ${gaps.filter(item => item.group === group).map(item => {
+            cardNo += 1;
+            const isFirst = groupIndex === 0 && cardNo === 1;
+            return `
+              <details class="gap-card"${isFirst ? ' open' : ''}>
+                <summary>
+                  <span class="gap-no">${String(cardNo).padStart(2, '0')}</span>
+                  <span class="gap-summary"><span class="gap-title">${esc(item.title)}</span><span class="gap-question">${esc(item.question)}</span><span class="gap-source">${esc(item.source)}</span></span>
+                  <span class="qa-toggle" aria-hidden="true">+</span>
+                </summary>
+                <div class="gap-body">
+                  <div class="gap-why"><span>当时卡在哪</span><p>${esc(item.why)}</p></div>
+                  <div class="gap-answer">
+                    <div class="quote-copy-head"><span>下次可以这样答</span><button type="button" class="copy-btn copy-btn-dark" data-copy="copy-gap-${esc(item.id)}">复制</button></div>
+                    <blockquote id="copy-gap-${esc(item.id)}">${nl2br(item.answer)}</blockquote>
+                  </div>
+                  <div class="gap-points"><span>记住这几步</span><ul>${item.points.map(point => `<li>${esc(point)}</li>`).join('')}</ul></div>
+                  ${item.followUp ? `<div class="gap-follow"><span>如果继续追问</span><p>${esc(item.followUp)}</p></div>` : ''}
+                </div>
+              </details>`;
+          }).join('')}
+        </div>
+      </section>`).join('');
+
+    return `
+      <div class="gaps-page">
+        <header class="page-head">
+          <p class="eyebrow"><span></span>04 / WEAK-SPOT DRILLS</p>
+          <h1>没答好的问题，<br><em>集中补到会。</em></h1>
+          <p class="page-lead">从面试逐字稿和项目材料里，把当时没答上来、答浅了、被追问就散掉的问题挑出来。每题给：当时为什么卡住、下次怎么答、记忆点，以及可能的继续追问。</p>
+        </header>
+        <div class="gaps-summary">
+          <span>适合这样用</span>
+          <p>先读“当时卡在哪”，只看一分钟；合上页面，用自己的话说一遍“下次可以这样答”；说不顺的地方，再回来读记忆点。不要一次背完。</p>
+        </div>
+        ${groupHtml}
+        <div class="growth-note">
+          <div><p class="eyebrow plain">KEEP ADDING</p><h2>再有答不上来的题，就继续往这里放。</h2></div>
+          <p>把面试官的原问题、你当时的卡点和想到的答案发来，我按同一张卡补进对应分组：RAG 与知识库、数据治理、模型评测、项目证据、岗位动机与选择。</p>
+        </div>
+      </div>`;
+  }
+
+  function renderProjectNotesTab() {
+    const projects = state.data.projects;
+    const cards = projects.map((project, index) => {
+      const numbers = project.currentNumbers.map(item => `
+        <div class="number-card">
+          <strong>${esc(item.value)}</strong>
+          <span>${esc(item.label)}</span>
+          <p>${esc(item.note)}</p>
+        </div>`).join('');
+      const bankLinks = (project.bankSections || []).length
+        ? `<a class="inline-link" href="#/projects?tab=bank&section=${encodeURIComponent(project.bankSections[0])}">看这个项目的追问题 →</a>` : '';
+      return `
+        <details class="project-card"${index === 0 ? ' open' : ''}>
+          <summary>
+            <span class="project-no">${String(index + 1).padStart(2, '0')}</span>
+            <span class="project-summary"><span class="project-kicker">${esc(project.kicker)} · ${esc(project.stage)}</span><h3>${esc(project.title)}</h3><p>${esc(project.oneLine)}</p></span>
+            <span class="qa-toggle" aria-hidden="true">+</span>
+          </summary>
+          <div class="project-body">
+            <div class="project-ownership"><span>我的角色与边界</span><p>${esc(project.ownership)}</p></div>
+            <div class="quote-copy-head"><span>30–60 秒口述版</span><button type="button" class="copy-btn copy-btn-dark" data-copy="copy-project-${esc(project.id)}">复制</button></div>
+            <blockquote class="project-short" id="copy-project-${esc(project.id)}">${nl2br(project.shortAnswer)}</blockquote>
+            <h4>把链路讲清楚</h4>
+            <ol class="project-flow">${project.flow.map(step => `
+              <li><span class="flow-step">${esc(step.step)}</span><div><h5>${esc(step.title)}</h5><p>${esc(step.what)}</p><small>${esc(step.tech)}</small></div></li>`).join('')}
+            </ol>
+            <h4>当前口径 / 数字</h4>
+            <div class="number-grid">${numbers}</div>
+            <h4>说到哪里必须停</h4>
+            <ul class="boundary-list">${project.boundaries.map(item => `<li>${esc(item)}</li>`).join('')}</ul>
+            <div class="project-stack"><span>技术栈</span>${project.techStack.map(item => `<em>${esc(item)}</em>`).join('')}</div>
+            <div class="project-links"><span>材料来源：${esc(project.source)}</span>${bankLinks}</div>
+          </div>
+        </details>`;
+    }).join('');
+    return `
+      <div class="fw-tab">
+        <div class="fw-callout">
+          <div><p class="eyebrow plain">PROJECT STORIES / 先讲判断，再讲技术栈</p><h2>项目不是功能清单，是一条“我做了什么判断”的链。</h2></div>
+          <p>每个项目先看清自己的角色和项目阶段，再讲一条从问题到验收的链路。数字要回到当前能核实的记录；已经证伪或过期的口径，不写进答案。</p>
+        </div>
+        <div class="project-list">${cards}</div>
+        <div class="fw-addnote"><span>＋</span><div><h3>项目素材可以继续加</h3><p>把项目的背景、你做的环节、技术栈、结果和失败案例发来，我按同样结构补一张口述卡，并把对应追问归到「项目深挖题库」。</p></div></div>
+      </div>`;
+  }
+
+  function renderBankResultsHtml() {
+    const selected = state.bankSection;
+    const list = selected === 'all' ? state.data.questionBank : state.data.questionBank.filter(item => item.sectionId === selected);
+    const sections = [];
+    list.forEach(item => { if (!sections.includes(item.sectionId)) sections.push(item.sectionId); });
+    if (!list.length) return '<p class="detail-source">这一分区暂时没有题目。</p>';
+    return sections.map(sectionId => {
+      const items = list.filter(item => item.sectionId === sectionId);
+      return `
+        <section class="bank-section">
+          <div class="block-head"><h2>${esc(items[0].section)}</h2><span class="block-count">${items.length} 题</span></div>
+          <div class="bank-list">
+            ${items.map(item => `
+              <details class="bank-card${item.priority ? ' is-priority' : ''}">
+                <summary>
+                  <span class="bank-no">${String(item.number).padStart(2, '0')}</span>
+                  <span class="bank-q">${item.priority ? '<span class="bank-star" aria-label="高频">★</span>' : ''}${esc(item.question)}</span>
+                  <span class="qa-toggle" aria-hidden="true">+</span>
+                </summary>
+                <div class="bank-answer"><p>${nl2br(item.answer)}</p></div>
+              </details>`).join('')}
+          </div>
+        </section>`;
+    }).join('');
+  }
+
+  function syncBankChips() {
+    $$('[data-bank-section]').forEach(button => {
+      button.setAttribute('aria-pressed', String(button.dataset.bankSection === state.bankSection));
+    });
+  }
+
+  function updateBankResults() {
+    const holder = $('#bank-results');
+    if (!holder) return;
+    const count = state.bankSection === 'all'
+      ? state.data.questionBank.length
+      : state.data.questionBank.filter(item => item.sectionId === state.bankSection).length;
+    const label = $('#bank-count');
+    if (label) label.textContent = `${state.bankSection === 'all' ? '全部项目' : state.data.questionBank.find(item => item.sectionId === state.bankSection)?.section || ''} · ${count} 题`;
+    holder.innerHTML = renderBankResultsHtml();
+    syncBankChips();
+  }
+
+  function renderQuestionBankTab() {
+    const sections = [];
+    state.data.questionBank.forEach(item => {
+      if (!sections.some(section => section.id === item.sectionId)) sections.push({ id: item.sectionId, label: item.section });
+    });
+    return `
+      <div class="fw-tab">
+        <div class="fw-callout">
+          <div><p class="eyebrow plain">PROJECT DEEP-DIVE / 60 个追问</p><h2>面试官往下追，通常只关心三件事。</h2></div>
+          <p>你是不是亲自做过？结果有没有证据？如果换个条件，你还能不能讲清取舍？题库按项目分组，带 ★ 的是优先准备的高频问题。</p>
+        </div>
+        <div class="bank-note"><strong>口径提醒</strong><span>题目和回答来自你提供的《PPT拷打》材料。当中涉及旧数字、版本或已更新的项目结果，以「项目深挖」和「问题补强」里的边界提醒为准。不要照背未经核实的百分比。</span></div>
+        <div class="filter-row bank-filters" role="group" aria-label="按项目筛选题库">
+          <button type="button" class="filter-chip" data-bank-section="all" aria-pressed="${state.bankSection === 'all'}">全部<small>${state.data.questionBank.length}</small></button>
+          ${sections.map(section => {
+            const count = state.data.questionBank.filter(item => item.sectionId === section.id).length;
+            return `<button type="button" class="filter-chip" data-bank-section="${esc(section.id)}" aria-pressed="${state.bankSection === section.id}">${esc(section.label)}<small>${count}</small></button>`;
+          }).join('')}
+        </div>
+        <p class="library-count" id="bank-count"></p>
+        <div id="bank-results">${renderBankResultsHtml()}</div>
+      </div>`;
+  }
+
+  function renderProjectsView() {
+    const tabs = [
+      { id: 'notes', label: '项目口述卡', en: 'Stories' },
+      { id: 'bank', label: '项目深挖题库', en: '60 questions' }
+    ];
+    const active = state.projectTab;
+    return `
+      <div class="projects-page">
+        <header class="page-head">
+          <p class="eyebrow"><span></span>05 / PROJECT DEEP-DIVE</p>
+          <h1>项目要讲清判断，<br><em>不是复述技术栈。</em></h1>
+          <p class="page-lead">先把每个项目讲成一条“问题—判断—动作—证据”的链，再用追问检查自己有没有真正做过、能不能换个条件还讲清楚。</p>
+        </header>
+        <nav class="subnav" aria-label="项目深挖分类">
+          ${tabs.map(tab => `<a href="#/projects?tab=${tab.id}"${active === tab.id ? ' aria-current="page"' : ''}><span>${esc(tab.label)}</span><small>${esc(tab.en)}</small></a>`).join('')}
+        </nav>
+        <div class="fw-content">${active === 'bank' ? renderQuestionBankTab() : renderProjectNotesTab()}</div>
+      </div>`;
+  }
+
+
   /* ── practice checklist ─────────────────────────────────── */
   const STORAGE_KEY = 'fl-interview-journal-practice-v1';
 
@@ -760,7 +1242,7 @@
     if (holder) holder.innerHTML = renderProgressHtml();
   }
 
-  function renderPracticeView() {
+  function renderPracticeContent() {
     const groups = [];
     state.data.practice.forEach(item => {
       if (!groups.includes(item.group)) groups.push(item.group);
@@ -792,18 +1274,29 @@
     }).join('');
 
     return `
-      <div class="practice-page">
-        <header class="page-head">
-          <p class="eyebrow"><span></span>05 / PRACTICE LIST</p>
-          <h1>别急着背稿。<br><em>先练最常失分处。</em></h1>
-          <p class="page-lead">把七场面试里反复出现的问题，拆成可以马上动手的小练习。做完一件，勾一件。</p>
-        </header>
+      <div class="practice-content">
+        <div class="fw-callout">
+          <div><p class="eyebrow plain">PRACTICE / 把共通短板拆成动作</p><h2>别急着背稿，先练会反复失分的地方。</h2></div>
+          <p>这些不是为某一场面试准备的临时答案，而是跨岗位都要用的能力：把事实讲准、把案例讲成结构、把不会的题讲成可信边界。</p>
+        </div>
         <section id="practice-progress" class="practice-summary" aria-label="练习进度">${renderProgressHtml()}</section>
         <p class="practice-intro-note">
           <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="10" rx="2"></rect><path d="M8 10V7a4 4 0 018 0v3"></path></svg>
           <span>练习进度只保存在你这台设备的浏览器里，不会上传，也不会同步。换一台设备打开时，勾选不会跟过去。</span>
         </p>
         ${groupHtml}
+      </div>`;
+  }
+
+  function renderPracticeView() {
+    return `
+      <div class="practice-page">
+        <header class="page-head">
+          <p class="eyebrow"><span></span>PRACTICE LIST</p>
+          <h1>别急着背稿。<br><em>先练最常失分处。</em></h1>
+          <p class="page-lead">把面试里反复出现的问题，拆成可以马上动手的小练习。做完一件，勾一件。</p>
+        </header>
+        ${renderPracticeContent()}
       </div>`;
   }
 
@@ -905,6 +1398,7 @@
     const { meta } = state.data;
     const interviews = sortDesc(state.data.interviews);
     const improvements = allImprovements();
+    const fw = state.data.frameworks;
     const isFull = mode === 'full';
     const out = [];
     const blank = () => out.push('');
@@ -912,17 +1406,17 @@
 
     out.push('# 面谈之间 · 面试复盘文字总结'); blank();
     out.push(`${meta.owner}｜${meta.season}｜更新于 ${meta.updated.replaceAll('-', '.')}`); blank();
-    out.push(`> 从 ${meta.sourceCount} 份原始逐字稿中整理出 ${meta.includedCount} 场面试，录音 ${meta.durationLabel.replace(' ', '')}；共 ${improvements.length} 处可练的表达、${state.data.practice.length} 件练习。另有 ${meta.excludedCount} 份聊天 / 课程记录未计入。`);
+    out.push(`> 当前已整理 ${interviews.length} 场面试，共 ${improvements.length} 处可练的表达、${state.data.practice.length} 件练习。另有 ${(meta.excluded || []).length} 份聊天 / 课程记录未计入。`);
     out.push('>');
     out.push(`> 当前版本：${isFull ? '完整逐条版（含每处分析、建议说法与追问地图）' : '精简总结（每场结论、重点改写与行动清单）'}`); blank();
     out.push('## 写在前面'); blank();
-    out.push('这份总结把七场面试放在一起看。真正需要改的，不只是“答案不够漂亮”，而是更前面的三件事：事实是否准确、贡献是否说清、结论是否越界。'); blank();
+    out.push('这份总结把已经整理的面试放在一起看。真正需要改的，不只是“答案不够漂亮”，而是更前面的三件事：事实是否准确、贡献是否说清、结论是否越界。'); blank();
     out.push('### 四句话，先记这里'); blank();
     out.push('- 先保证事实准确，再谈表达漂亮。论文作者顺序、项目数字、个人贡献，只讲核实过的一版。');
     out.push('- 每个项目准备一个能追到第二层的真实细节：一条坏数据、一次返工、一次用户反馈。');
     out.push('- 被问动机，不只说“我适合”，要说这份工作解决什么问题、我愿意承担哪些基础工作。');
     out.push('- 不会的部分，先划边界，再给相邻证据和学习验证；不要用“我只是小 demo”把自己说小。'); blank();
-    out.push('## 一、五个贯穿主题'); blank();
+    out.push(`## 一、反复出现的问题模式（${state.data.themes.length} 个）`); blank();
     state.data.themes.forEach(theme => {
       out.push(`### ${theme.index} ${theme.name}（${theme.sources.length} 场）`); blank();
       out.push(`**${theme.short}**`); blank();
@@ -931,7 +1425,21 @@
       out.push(`- 怎么练：${theme.practice}`); blank();
     });
 
-    out.push('## 二、逐场复盘'); blank();
+    out.push('## 二、共通框架速记'); blank();
+    out.push('### 自我介绍：五段骨架'); blank();
+    fw.selfIntro.formula.forEach(item => out.push(`- **${item.title}（${item.time}，${item.fixed}）**：${item.what}`));
+    blank();
+    out.push(`- ${fw.selfIntro.templates.length} 版可直接改写的模板：${fw.selfIntro.templates.map(item => item.title).join('、')}。模板全文在站内「共通框架 → 自我介绍」。`); blank();
+    out.push(`### ${fw.cases.length} 个可迁移案例`); blank();
+    fw.cases.forEach(item => out.push(`- **${item.title}**：${item.oneLine}`)); blank();
+    out.push('### 高频问答：先说回答框架'); blank();
+    fw.commonQuestions.forEach(item => out.push(`- **${item.question}** ${item.framework[0]}`)); blank();
+    out.push('### 谈薪：先口径，再范围，再依据'); blank();
+    fw.salary.steps.forEach(item => out.push(`- **${item.title}**：${item.detail}`)); blank();
+    out.push(`### ${state.data.gaps.length} 个补强问题`); blank();
+    state.data.gaps.forEach(item => out.push(`- **${item.title}**（${item.group}）`)); blank();
+
+    out.push('## 三、逐场复盘'); blank();
     interviews.forEach((interview, index) => {
       out.push(`### ${index + 1}. ${interview.dateLabel}｜${interview.company}｜${interview.role}`); blank();
       out.push(`- **结果**：${interview.outcome}`);
@@ -977,7 +1485,7 @@
       interview.next.forEach(item => out.push(`- ${item}`)); blank();
     });
 
-    out.push('## 三、十件练习'); blank();
+    out.push('## 四、练习清单'); blank();
     const groups = Array.from(new Set(state.data.practice.map(item => item.group)));
     groups.forEach(group => {
       out.push(`### ${group}`); blank();
@@ -1003,7 +1511,7 @@
       <div class="digest-page">
         <header class="page-head digest-head">
           <p class="eyebrow"><span></span>02 / TEXT DIGEST</p>
-          <h1>把七场面试，<br><em>读成一份文字总结。</em></h1>
+          <h1>把每场面试，<br><em>读成一份文字总结。</em></h1>
           <p class="page-lead">适合从头读到尾，也适合复制给未来的自己。默认是精简总结；需要逐条查原话、建议说法与追问地图时，切到完整逐条版。</p>
           <div class="digest-actions">
             <button type="button" class="btn btn-primary" data-action="copy-digest"><span>复制当前文字总结</span><span class="arrow" aria-hidden="true">⧉</span></button>
@@ -1058,6 +1566,22 @@
 
       if (event.target.closest('[data-action="download-digest"]')) {
         downloadDigest();
+        return;
+      }
+
+      const expandQaButton = event.target.closest('[data-action="toggle-qa"]');
+      if (expandQaButton) {
+        const qaNodes = $$('.qa-node');
+        const shouldOpen = qaNodes.some(node => !node.open);
+        qaNodes.forEach(node => { node.open = shouldOpen; });
+        expandQaButton.textContent = shouldOpen ? '收起全部问题' : '展开全部问题';
+        return;
+      }
+
+      const bankChip = event.target.closest('[data-bank-section]');
+      if (bankChip) {
+        state.bankSection = bankChip.dataset.bankSection;
+        updateBankResults();
         return;
       }
 
