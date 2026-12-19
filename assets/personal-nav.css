@@ -1,0 +1,25 @@
+/* 个人沉淀：让新增的一级入口在窄屏也能完整显示。 */
+@media (max-width: 600px) {
+  nav {
+    max-width: calc(100vw - 12px);
+  }
+}
+
+@media (max-width: 420px) {
+  nav {
+    font-size: 13px;
+  }
+
+  nav > a,
+  .project-menu > a {
+    padding-inline: 8px;
+  }
+
+  nav .animal-icon {
+    display: none;
+  }
+
+  .project-menu > button {
+    width: 23px;
+  }
+}
