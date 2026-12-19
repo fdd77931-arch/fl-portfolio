@@ -484,6 +484,11 @@
       ...interview.improvements.flatMap(item => [item.title, item.ask, item.excerpt, item.analysis, item.rewrite, item.why, item.category]),
       ...interview.qmap.flatMap(item => [item.q, item.a, item.note]),
       ...interview.factChecks.flatMap(item => [item.label, item.detail]),
+      ...(interview.prep?.sections || []).flatMap(section => [
+        section.heading || '', section.text || '',
+        ...(section.bullets || []),
+        ...(section.qa || []).flatMap(item => [item.no || '', item.q || '', item.a || ''])
+      ]),
       ...interview.next
     ].join(' ').toLowerCase();
     return tokens.every(token => haystack.includes(token));
@@ -675,6 +680,45 @@
       </div>`;
   }
 
+  function renderPrepBlock(interview) {
+    const prep = interview.prep;
+    if (!prep || !Array.isArray(prep.sections) || !prep.sections.length) return '';
+    const sections = prep.sections.map(section => {
+      let inner = '';
+      if (section.text) inner += `<p>${nl2br(section.text)}</p>`;
+      if (Array.isArray(section.bullets) && section.bullets.length) {
+        inner += `<ul class="dot-list">${section.bullets.map(item => `<li>${esc(item)}</li>`).join('')}</ul>`;
+      }
+      if (Array.isArray(section.qa) && section.qa.length) {
+        inner += section.qa.map(item => `
+          <details class="prep-qa">
+            <summary>
+              <span class="prep-qa-no">${esc(item.no || 'Q')}</span>
+              <strong>${esc(item.q)}</strong>
+              <span class="qa-toggle" aria-hidden="true">+</span>
+            </summary>
+            <div class="prep-qa-answer">${nl2br(item.a)}</div>
+          </details>`).join('');
+      }
+      return `<section class="prep-section"><h3>${esc(section.heading)}</h3>${inner}</section>`;
+    }).join('');
+
+    return `
+      <section class="detail-block prep-block" id="prep-notes">
+        <div class="block-head"><h2>面试前准备稿</h2><span class="block-count">${prep.sections.length} 个准备模块</span></div>
+        <p class="block-lead">${esc(prep.note)}</p>
+        <details class="prep-details">
+          <summary>
+            <span class="prep-summary-label">展开当时的准备稿</span>
+            <span class="prep-summary-text">${esc(prep.summary)}</span>
+            <span class="qa-toggle" aria-hidden="true">+</span>
+          </summary>
+          <div class="prep-body">${sections}</div>
+        </details>
+        <p class="detail-source prep-source"><b>准备稿来源 · ${esc(prep.sourceFile)}</b>　${esc(prep.sourceNote || '')}</p>
+      </section>`;
+  }
+
   function renderDetailView(id) {
     const interview = interviewById(id);
     const asc = sortAsc(state.data.interviews);
@@ -689,6 +733,7 @@
     const qaCount = (state.data.qaMaps[interview.id]?.branches || []).reduce((sum, branch) => sum + branch.questions.length, 0);
 
     const factChecks = (interview.factChecks || []).map(item => `<li><b>${esc(item.label)}</b>${esc(item.detail)}</li>`).join('');
+    const prepHtml = renderPrepBlock(interview);
 
     const prevHtml = prev
       ? `<a href="#/interview/${esc(prev.id)}"><small>← 上一场 · ${esc(prev.dateLabel)}</small><strong>${esc(prev.company)} · ${esc(prev.role)}</strong></a>`
@@ -741,6 +786,8 @@
               <ul class="check-list">${factChecks || '<li>这一场没有额外待核项。</li>'}</ul>
             </section>
           </div>
+
+          ${prepHtml}
 
           <section class="detail-block">
             <div class="block-head"><h2>接下来</h2></div>
@@ -1445,7 +1492,7 @@
     interviews.forEach((interview, index) => {
       out.push(`### ${index + 1}. ${interview.dateLabel}｜${interview.company}｜${interview.role}`); blank();
       out.push(`- **结果**：${interview.outcome}`);
-      out.push(`- **场次**：${interview.stage}｜${interview.track}｜录音 ${interview.duration}`);
+      out.push(`- **场次**：${interview.stage}｜${interview.track}${interview.duration ? `｜录音 ${interview.duration}` : ''}`);
       out.push(`- **关键词**：${interview.tags.map(tagName).join('、')}`); blank();
       out.push('**本场结论**'); blank();
       out.push(interview.summary); blank();
