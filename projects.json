@@ -1,5 +1,39 @@
 [
   {
+    "id": "classics-workbench",
+    "name": "古籍研习台",
+    "en": "Classics Workbench",
+    "cat": "Classics / QA",
+    "kind": "Personal",
+    "image": "media/classics-workbench.jpg",
+    "cover": "classics-workbench.jpg",
+    "url": "https://fdd77931-arch.github.io/fl-portfolio/classics/",
+    "desc": "从八字和紫微命盘出发，逐条核对古籍原文、白话译文与适用条件。查看问答、排盘和四主题解读的实际界面。",
+    "intro": "从八字和紫微命盘出发，逐条核对古籍原文、白话译文与适用条件。查看问答、排盘和四主题解读的实际界面。",
+    "tags": [
+      "古籍检索",
+      "八字",
+      "紫微斗数"
+    ],
+    "tech": [
+      "Python",
+      "Node.js",
+      "MySQL"
+    ],
+    "cta": "查看项目案例",
+    "color": "ink",
+    "metrics": [],
+    "scope": "本地完整版界面展示，公网服务待开通",
+    "flow": [
+      "检索",
+      "排盘",
+      "解读",
+      "原文核查"
+    ],
+    "challenge": "怎样知道一句古文是否适用于当前命盘？",
+    "result": "原文回查 · 运限对照 · 私人档案"
+  },
+  {
     "id": "interview-journal",
     "name": "面谈之间",
     "en": "After the Interview",
