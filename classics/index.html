@@ -9,12 +9,12 @@ main,header,footer{max-width:1140px;margin:auto;padding:0 5vw}header,footer{disp
 a{color:inherit;text-underline-offset:5px}header a{text-decoration:none}header b{letter-spacing:.12em}h1,h2,h3{font-family:"Songti SC","Noto Serif CJK SC",serif;line-height:1.3}h1{font-size:clamp(2.6rem,7vw,5.4rem);margin:.6rem 0;letter-spacing:.08em}h2{font-size:1.7rem;margin-bottom:.6em}p{margin:.55em 0}.intro{background:#183e35;color:#fff9ea;padding:clamp(22px,5vw,58px);border-radius:5px}.intro p{max-width:36em}.intro small{color:#e7cd9c;letter-spacing:.12em}
 nav{display:flex;gap:.4rem;flex-wrap:wrap;margin:1rem 0}button{cursor:pointer;background:transparent;font:inherit;padding:.4rem .85rem;color:inherit;border:1px solid #b9c4b6;border-radius:4px}button[aria-pressed=true]{background:#28584a;color:white}
 figure{margin:0}img{width:100%;height:auto;display:block;border:1px solid #d3d5c5;border-radius:5px}figcaption{padding:.75rem 0;color:#53685f}section{margin:2.5rem 0}aside{font-size:.92rem;padding:.85em 1em;border-left:3px solid #a87348;background:#efeadd}.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:1.4rem}.cols article,footer{border-top:1px solid #bdcbbc}h3{margin:.8rem 0}.cols p{font-size:.95rem}footer{flex-wrap:wrap} @media(max-width:540px){button{font-size:14px;padding:.4rem .6rem}header{font-size:.8rem}}
-</style></head>
+.try{display:inline-block;margin-top:1.1rem;padding:.6rem 1.15rem;border-radius:5px;background:#f5dfa9;color:#183e35;text-decoration:none;font-weight:600}.try:hover{background:#fff0cc}</style></head>
 <body><header><a href="../#qa">← 返回作品集</a><b>方璐 · FANG LU</b></header>
 <main><div class="intro"><small>项目案例　/　古籍检索与对读</small><h1>古籍研习台</h1>
-<p>一句古文能不能用在这张盘上？先找到出处，再逐项核对宫位、星曜和运年条件。读者可以沿着每条解释回到原书。</p></div>
+<p>一句古文能不能用在这张盘上？先找到出处，再逐项核对宫位、星曜和运年条件。读者可以沿着每条解释回到原书。</p><a class="try" href="https://classics-workbench.fdd77931-drug-safety.workers.dev/">进入古籍研习台 →</a></div>
 <section><h2>从问题到出处</h2>
-<aside>以下为本地完整版的运行截图。公网服务尚未开放，当前页面不收集出生信息、不接受注册或付款。</aside>
+<aside>可直接用示例资料排盘，无需注册。首次访问可能需要等待服务唤醒。以下截图可放大查看。</aside>
 <nav aria-label="查看项目截图"></nav>
 <figure><a id="open" href="home.jpg" target="_blank" rel="noopener"><img id="screen" src="home.jpg" width="1260" height="790" alt="古籍研习台首页"></a><figcaption id="caption" aria-live="polite">点击截图可放大查看。</figcaption></figure>
 </section>
@@ -23,7 +23,7 @@ figure{margin:0}img{width:100%;height:auto;display:block;border:1px solid #d3d5c
 <article><h3>二 · 核对条件</h3><p>八字分开说明月令、扶抑与调候。紫微区分本宫、对宫和三合，遇到要求入庙的条文，先检查星曜实际亮度。</p></article>
 <article><h3>三 · 留下记录</h3><p>档案按账号隔离。保存当时的命盘和解读，分享时隐藏私人备注，可撤销链接或导出离线报告。</p></article>
 </div></section>
-<section><h2>实现方式</h2><p>Python 和 Node.js 负责规则计算，MySQL 保存账号、会员订单和档案。模型研读可选千问或 DeepSeek，回答中的古文引句须能在对应版本逐字查到。</p>
+<section><h2>实现方式</h2><p>Python 和 Node.js 负责规则计算，线上由 Supabase PostgreSQL 保存账号、会员订单和档案。模型研读预留千问和 DeepSeek 接口，回答中的古文引句须能在对应版本逐字查到。</p>
 <small>传统术数文献研习项目。现代解读与古籍原意分列，不能用于预测个人结果。</small></section></main>
 <footer><a href="../#qa">返回项目档案</a><span>古籍研习台 · 项目案例</span></footer>
 <script>

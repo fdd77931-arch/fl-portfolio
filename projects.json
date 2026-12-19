@@ -7,9 +7,9 @@
     "kind": "Personal",
     "image": "media/classics-workbench.jpg",
     "cover": "classics-workbench.jpg",
-    "url": "https://fdd77931-arch.github.io/fl-portfolio/classics/",
-    "desc": "从八字和紫微命盘出发，逐条核对古籍原文、白话译文与适用条件。查看问答、排盘和四主题解读的实际界面。",
-    "intro": "从八字和紫微命盘出发，逐条核对古籍原文、白话译文与适用条件。查看问答、排盘和四主题解读的实际界面。",
+    "url": "https://classics-workbench.fdd77931-drug-safety.workers.dev/",
+    "desc": "从八字和紫微命盘出发，逐条核对古籍原文、白话译文与适用条件。在线试用古籍问答、排盘和四主题解读。",
+    "intro": "从八字和紫微命盘出发，逐条核对古籍原文、白话译文与适用条件。在线试用古籍问答、排盘和四主题解读。",
     "tags": [
       "古籍检索",
       "八字",
@@ -18,12 +18,12 @@
     "tech": [
       "Python",
       "Node.js",
-      "MySQL"
+      "Supabase PostgreSQL"
     ],
-    "cta": "查看项目案例",
+    "cta": "在线体验",
     "color": "ink",
     "metrics": [],
-    "scope": "本地完整版界面展示，公网服务待开通",
+    "scope": "在线排盘、古籍对读与私人档案",
     "flow": [
       "检索",
       "排盘",
