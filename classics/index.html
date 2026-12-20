@@ -16,14 +16,14 @@ figure{margin:0}img{width:100%;height:auto;display:block;border:1px solid #d3d5c
 <section><h2>从问题到出处</h2>
 <aside>可直接用示例资料排盘，无需注册。首次访问可能需要等待服务唤醒。以下截图可放大查看。</aside>
 <nav aria-label="查看项目截图"></nav>
-<figure><a id="open" href="home.jpg" target="_blank" rel="noopener"><img id="screen" src="home.jpg" width="1260" height="790" alt="古籍研习台首页"></a><figcaption id="caption" aria-live="polite">点击截图可放大查看。</figcaption></figure>
+<figure><a id="open" href="home.jpg?v=3" target="_blank" rel="noopener"><img id="screen" src="home.jpg?v=3" width="1260" height="790" alt="古籍研习台首页"></a><figcaption id="caption" aria-live="polite">点击截图可放大查看。</figcaption></figure>
 </section>
 <section><h2>如何核对一条解读</h2><div class="cols">
 <article><h3>一 · 找到文本</h3><p>9 个有正文的版本共 16,566 段。保留版本、卷章、原段和上下文，303 条选句解读附白话试译及适用范围。</p></article>
 <article><h3>二 · 核对条件</h3><p>八字分开说明月令、扶抑与调候。紫微区分本宫、对宫和三合，遇到要求入庙的条文，先检查星曜实际亮度。</p></article>
-<article><h3>三 · 留下记录</h3><p>档案按账号隔离。保存当时的命盘和解读，分享时隐藏私人备注，可撤销链接或导出离线报告。</p></article>
+<article><h3>三 · 留下记录</h3><p>档案按账号隔离。保存出生资料、命盘和解读，按姓名即可重新排盘，分享时隐藏私人备注，可撤销链接或导出离线报告。</p></article>
 </div></section>
-<section><h2>实现方式</h2><p>Python 和 Node.js 负责规则计算，线上由 Supabase PostgreSQL 保存账号、会员订单和档案。模型研读预留千问和 DeepSeek 接口，回答中的古文引句须能在对应版本逐字查到。</p>
+<section><h2>实现方式</h2><p>Python 和 Node.js 负责规则计算，线上由 Supabase PostgreSQL 保存账号、会员订单和档案。会员研读支持千问和 DeepSeek，回答中的古文引句须能在对应版本逐字查到。</p>
 <small>传统术数文献研习项目。现代解读与古籍原意分列，不能用于预测个人结果。</small></section></main>
 <footer><a href="../#qa">返回项目档案</a><span>古籍研习台 · 项目案例</span></footer>
 <script>
@@ -38,7 +38,7 @@ const nav=document.querySelector('nav');
 images.forEach(([id,name,caption])=>{
  const btn=document.createElement('button');btn.textContent=name;
  btn.onclick=()=>{for(const child of nav.children)child.setAttribute('aria-pressed',child===btn);
- document.getElementById('screen').src=document.getElementById('open').href=id+'.jpg';
+ document.getElementById('screen').src=document.getElementById('open').href=id+'.jpg?v=3';
  document.getElementById('screen').alt=name;
  document.getElementById('caption').textContent=caption+'　点击截图可放大。'};
  nav.append(btn);

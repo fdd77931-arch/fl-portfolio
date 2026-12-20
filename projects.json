@@ -5,8 +5,8 @@
     "en": "Classics Workbench",
     "cat": "Classics / QA",
     "kind": "Personal",
-    "image": "media/classics-workbench.jpg",
-    "cover": "classics-workbench.jpg",
+    "image": "media/classics-workbench-v2.jpg",
+    "cover": "classics-workbench-v2.jpg",
     "url": "https://classics-workbench.fdd77931-drug-safety.workers.dev/",
     "desc": "从八字和紫微命盘出发，逐条核对古籍原文、白话译文与适用条件。在线试用古籍问答、排盘和四主题解读。",
     "intro": "从八字和紫微命盘出发，逐条核对古籍原文、白话译文与适用条件。在线试用古籍问答、排盘和四主题解读。",
@@ -39,8 +39,8 @@
     "en": "After the Interview",
     "cat": "Career Reflection / Private",
     "kind": "Personal",
-    "image": "media/interview-journal-preview.webp",
-    "cover": "interview-journal-preview.webp",
+    "image": "media/interview-journal-preview-v2.jpg",
+    "cover": "interview-journal-preview-v2.jpg",
     "url": "https://fl-interview-journal.pages.dev/",
     "desc": "把面试逐场拆成问答框架：对方问了什么、我当时怎么答、问题在哪、下一次怎么表达。内含共通框架、补强题库与项目深挖。私密档案，凭口令进入。",
     "intro": "一份会持续更新的私密面试档案：每场一张问答导图，可复用的自我介绍与案例框架，以及没答好问题的补强题库。",
@@ -111,8 +111,8 @@
     "en": "Public Health Research Workspace",
     "cat": "Research AI",
     "kind": "Research",
-    "image": "assets/public-health-file-chat.webp",
-    "cover": "public-health-file-chat.webp",
+    "image": "media/public-health-chat-v2.jpg",
+    "cover": "public-health-chat-v2.jpg",
     "url": "https://fdd77931-arch.github.io/fl-portfolio/research-lab/index.html",
     "desc": "撰写研究方案 · 检索文献 · 进行统计分析 · 绘制可视化图",
     "intro": "辅助公共卫生科研，支持撰写研究方案、检索文献、进行统计分析和绘制可视化图。",
@@ -173,7 +173,7 @@
   {
     "id": "healthinvest",
     "name": "HealthInvest AI",
-    "cover": "healthinvest-live-630e3e5e.webp",
+    "cover": "healthinvest-terminal-v2.jpg",
     "en": "Healthcare Investment Research",
     "cat": "Research AI",
     "kind": "Research",
@@ -202,7 +202,7 @@
     ],
     "challenge": "同一研究问题常需跨临床登记与财报核对，且两家公司报告币种不同。",
     "result": "以同币种增速、净利率和来源链接支持比较，模型回答可附来源加入研究草稿。",
-    "image": "assets/healthinvest-live-630e3e5e.webp"
+    "image": "media/healthinvest-terminal-v2.jpg"
   },
   {
     "id": "drug-safety",
@@ -255,7 +255,7 @@
   {
     "id": "pharma-qa-mindmap",
     "name": "医药行业与 QA 岗位思维导图",
-    "cover": "pharma-qa-mindmap-cover.webp",
+    "cover": "pharma-qa-mindmap-preview-v2.jpg",
     "en": "Pharma Industry & QA Role Mind Map",
     "cat": "Pharma Career",
     "kind": "Research",
@@ -297,7 +297,7 @@
     ],
     "challenge": "行业链条长、岗位多、缩写密，缺少一张能把「阶段—岗位—法规」串起来的总览。",
     "result": "单文件交互式导图：支持逐层展开、关键词搜索、节点详解、缩放平移与打印导出。",
-    "image": "assets/pharma-qa-mindmap-cover.webp"
+    "image": "media/pharma-qa-mindmap-preview-v2.jpg"
   },
   {
     "id": "hbv-insights",
@@ -533,8 +533,8 @@
     ],
     "challenge": "分散表格中的名称差异与混填，增加了回收和汇总成本。",
     "result": "围绕 7 个区域、31 省、150 城的终端数据开展治理，并实现静态网页与 Supabase 的数字化交付。",
-    "image": "assets/terminal-live-37143c1f.webp",
-    "cover": "terminal-live-37143c1f.webp"
+    "image": "media/terminal-screen-v2.jpg",
+    "cover": "terminal-screen-v2.jpg"
   },
   {
     "id": "forest-evolution",
