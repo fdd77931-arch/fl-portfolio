@@ -630,5 +630,53 @@
     ],
     "challenge": "将 ADC 全链路知识与竞争格局压缩为可逐层探索、可检索的视觉结构。",
     "result": "9 大章节、39 个主题、166 条要点与 127 项你的作用，含耐维思生物与 ADC 竞争格局，支持离线交互与导出。"
+  },
+  {
+    "id": "cabo-online",
+    "name": "CABO! 在线桌游",
+    "en": "CABO! Online",
+    "cat": "Interactive Game / Web Game",
+    "kind": "Game",
+    "image": "media/cabo-online.webp",
+    "cover": "cabo-online.webp",
+    "url": "https://fdd77931-arch.github.io/cabo-online/",
+    "desc": "2–4 人在浏览器里实时开桌的 CABO 桌游：可加机器人陪练，支持公开明牌、清晰慢速的飞牌路线动画和 60 秒操作倒计时。",
+    "intro": "一个不需要后端的 CABO 在线牌桌：房主浏览器运行完整规则引擎，访客通过加密的 MQTT 中继同步牌局，也可以随时添加机器人陪练。",
+    "tags": [
+      "在线联机",
+      "机器人陪练",
+      "CABO 桌游"
+    ],
+    "tech": [
+      "JavaScript ES Modules",
+      "MQTT over WebSocket",
+      "Web Crypto"
+    ],
+    "cta": "在线开桌",
+    "color": "mint",
+    "metrics": [
+      [
+        "2–4",
+        "人联机"
+      ],
+      [
+        "60",
+        "秒操作倒计时"
+      ],
+      [
+        "1",
+        "键添加机器人"
+      ]
+    ],
+    "scope": "纯静态浏览器游戏，支持 2–4 人房间、加密状态同步与机器人陪练；公共中继无 SLA。",
+    "flow": [
+      "创建房间或添加机器人",
+      "看牌并靠记忆追踪",
+      "摸牌或拿弃牌",
+      "换牌、使用技能或叫 CABO",
+      "摊牌计分"
+    ],
+    "challenge": "没有传统服务器，怎样让 2–4 名玩家实时同步，同时保护每个人的隐藏手牌？",
+    "result": "通过 MQTT WebSocket 转发加密房间状态，在浏览器内实现联机房间、机器人、记忆牌与公开明牌、慢速飞牌动画、60 秒倒计时和完整计分。"
   }
 ]
