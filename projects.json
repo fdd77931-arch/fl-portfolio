@@ -432,36 +432,53 @@
     "cover": "pharmagenome-live-938ed910.webp"
   },
   {
-    "id": "splendor",
-    "name": "璀璨宝石：对决",
-    "en": "Interactive Web Game",
-    "cat": "Web Product",
-    "kind": "Web",
-    "desc": "两位玩家轮流拿取资源、预订或购买卡牌，在棋盘上争夺皇冠。",
-    "intro": "围绕资源、卡牌、玩家动作与胜利条件，开展 AI Coding 与 Web 产品交付实践。",
+    "id": "jeweler-online",
+    "name": "宝石商人",
+    "en": "Gem Merchant",
+    "cat": "Interactive Game / Web Game",
+    "kind": "Game",
+    "image": "media/jeweler-game.webp",
+    "cover": "jeweler-game.webp",
+    "url": "https://jeweler-online.fdd77931-drug-safety.workers.dev/",
+    "desc": "2–4 人在线玩：拿宝石、买发展卡、邀请贵族，先到 15 分获胜。支持公开牌桌、邀请码、断线续局和电脑对手。",
+    "intro": "一个 2–4 人在线宝石商人桌游：支持公开大厅、私人牌桌、邀请码、断线续局、聊天、回合计时和电脑对手。",
     "tags": [
-      "资源管理",
-      "卡牌交互",
-      "双人对战"
+      "在线联机",
+      "宝石桌游",
+      "电脑对手",
+      "断线续局"
     ],
     "tech": [
-      "JavaScript",
-      "WebRTC"
+      "Vue 3",
+      "TypeScript",
+      "Cloudflare Workers",
+      "Durable Objects"
     ],
-    "url": "https://fdd77931-arch.github.io/splendor-duel/",
+    "cta": "在线开桌",
     "color": "gold",
-    "metrics": [],
-    "scope": "支持双人热座对局。",
-    "flow": [
-      "游戏状态",
-      "玩家动作",
-      "资源与卡牌",
-      "胜利判定"
+    "metrics": [
+      [
+        "2–4",
+        "人实时联机"
+      ],
+      [
+        "90",
+        "张发展卡"
+      ],
+      [
+        "6",
+        "种宝石"
+      ]
     ],
-    "challenge": "将桌游规则拆成明确状态和可验证动作，同时保持交互易懂。",
-    "result": "实现卡牌购买、预订、皇冠与双人对战等机制。",
-    "image": "assets/splendor-live-ce40a983.webp",
-    "cover": "splendor-live-ce40a983.webp"
+    "scope": "支持 2–4 人实时联机，桌面端与手机浏览器均已适配。",
+    "flow": [
+      "开桌或加入",
+      "拿宝石与买卡",
+      "邀请贵族",
+      "先到 15 分获胜"
+    ],
+    "challenge": "让朋友不用注册就能随时开一桌，并让计时、断线续局和规则校验保持一致。",
+    "result": "服务端权威规则、公开大厅、邀请码、聊天、电脑对手和 Cloudflare 部署均已完成。"
   },
   {
     "id": "calculator",
