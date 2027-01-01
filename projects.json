@@ -481,6 +481,38 @@
     "result": "服务端权威规则、公开大厅、邀请码、聊天、电脑对手和 Cloudflare 部署均已完成。"
   },
   {
+    "id": "steady-meals",
+    "name": "稳糖生活计划",
+    "en": "Steady Meals",
+    "cat": "Web Product",
+    "kind": "Web",
+    "desc": "每天排一份宜宾家常菜单，饭、面、水果和课间加餐都能换。手机上改好，一周食谱印在一张 A4 纸上。",
+    "intro": "每天排一份宜宾家常菜单，饭、面、水果和课间加餐都能换。手机上改好，一周食谱印在一张 A4 纸上。",
+    "tags": [
+      "宜宾家常菜",
+      "一周食谱",
+      "手机编辑"
+    ],
+    "tech": [
+      "JavaScript",
+      "CSS"
+    ],
+    "url": "https://fdd77931-arch.github.io/fl-portfolio/steady-meals/",
+    "cta": "打开食谱",
+    "color": "blue",
+    "metrics": [],
+    "scope": "菜单只保存在当前浏览器。",
+    "flow": [
+      "选日期",
+      "换菜与保存",
+      "打印"
+    ],
+    "challenge": "怎样保留熟悉的口味，又把每顿分量讲清楚？",
+    "result": "按日期排餐、手机编辑、单页打印",
+    "image": "media/steady-meals.webp",
+    "cover": "steady-meals.webp"
+  },
+  {
     "id": "calculator",
     "name": "择优与脱落率计算器",
     "en": "Selection & Dropout",
