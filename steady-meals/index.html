@@ -289,6 +289,66 @@ dialog{width:min(580px,95%);padding:0 20px;max-height:96dvh}
 #dateTitle span{display:inline-block;white-space:nowrap}
 @media screen and (max-width:780px){#dateTitle:has(span){text-align:left;line-height:1.5}}
 @media screen and (max-width:360px){#dateTitle{font-size:18px}}
+#editor .switch{display:grid;grid-template-columns:1fr 1fr;padding:4px;gap:4px;background:var(--soft);border-radius:12px;flex-shrink:0;margin:0 5px 8px}
+#editor .switch button[aria-pressed=true]{background:white;box-shadow:0 1px 5px #22558325;font-weight:700}
+#editor .switch button[aria-pressed=false]{color:var(--muted)}
+#editor.custom .recipe{display:none}
+#editor.custom #fields{display:flex;flex-direction:column;margin-top:0}
+#editor textarea{color:var(--ink);font-family:inherit}
+#editor .switch svg{width:19px;height:19px}
+#editor .actions{flex-shrink:0}
+.morning.ownBreakfast{padding-right:5%}
+.day p:empty{display:none}
+.week .editMeal{font:inherit;color:var(--ink);width:100%;padding:0;margin:0;overflow-wrap:anywhere;white-space:normal}
+.week .editMeal strong{font-weight:650}
+@media screen{
+ .week .tip{margin:0 0 18px;display:flex;align-items:center;gap:8px;font-size:17px}
+ .week td{padding:5px 6px;vertical-align:top}
+ .week th{padding-left:13px}
+ .week .editMeal{padding:7px 8px;line-height:1.52;min-height:44px}
+ .week .editMeal:hover,.week .editMeal:focus-visible{background:#e5f1ff}
+ .week .editMeal[data-swap="4"]{padding-top:1px}
+ .week .editMeal[data-swap="3"]{padding-bottom:1px}
+}
+@media screen and (max-width:780px){
+ .week td{display:block;padding:0}
+ .week td:before{content:none}
+ .week .editMeal{display:grid;grid-template-columns:2.6em 1fr;grid-auto-rows:auto;gap:1px 9px;text-align:left;align-items:baseline;padding:10px 4px;min-height:50px;position:relative;padding-right:26px}
+ .editMeal:before{content:attr(data-label);color:var(--blue);font-weight:600;grid-row:1/5}
+ .week .editMeal>*{grid-column:2}
+ .week .editMeal:after{content:"";position:absolute;width:8px;height:8px;border:solid var(--blue);border-width:1.8px 1.8px 0 0;right:9px;top:calc(50% - 5px);transform:rotate(45deg)}
+ .week .editMeal[data-swap="4"],.week .editMeal[data-swap="3"]{padding:10px 26px 10px 4px}
+ .week .editMeal[data-swap="4"]{border-top:1px solid var(--line);border-radius:0}
+ .week .editMeal[data-swap="4"] strong,.week .editMeal[data-swap="3"] span{color:var(--ink)}
+ .week .editMeal strong{font-size:18px}
+ .week .tip{font-size:16px;align-items:baseline;display:block}
+ .week .tip svg{margin-right:4px;width:19px}
+ .week th:first-child{padding-left:14px}
+ .week tr{margin-bottom:24px}
+ .week .editMeal[data-swap="4"]{grid-template-columns:2.6em auto 1fr}
+ .week .editMeal[data-swap="4"] span{grid-column:3}
+}
+@media print{
+ .week .editMeal{min-height:0;border-radius:0;line-height:1.29}
+ .week tr{break-inside:avoid}
+ .week td span:last-child{color:var(--blue)}
+ .week .editMeal[data-swap="3"] span{color:var(--muted)}
+ .week .hints p+p:not(.note){margin-top:.65mm}
+ .week .hints{padding-top:3mm}
+ .week td,.week th{padding-top:1.9mm;padding-bottom:1.9mm}
+ .week td span,.week td strong{display:block}
+ .week .editMeal{display:block}
+ .week button:focus-visible{outline:0}
+ .mainMeal .rice+.method,.mainMeal .rice+.alert{display:block}
+}
+@media print{
+  .week td{vertical-align:top;padding-left:1.2mm;padding-right:1.3mm}
+  .week td strong,.week td span{text-wrap:balance}
+  .week td:not(:last-child){border-right:1px solid #dfebf6}
+  .week td:has(.editMeal[data-swap="4"]) .editMeal{display:block}
+  .week:has(.longRow) th,.week:has(.longRow) td{padding-top:1.3mm;padding-bottom:1.3mm}
+  .week:has(.longRow) .hints{line-height:1.4}
+}
 
   </style>
 </head>
@@ -337,6 +397,7 @@ dialog{width:min(580px,95%);padding:0 20px;max-height:96dvh}
       <div class="mealTop"><h2>办公室零食怎么换</h2><button id="printSnacks">打印这张</button></div>
       <p><b>抽屉里放什么</b>核桃酥和牛轧糖别整袋放在手边。课间饿了，挑一样，分一份。</p>
       <section class="snackRows">
+        <div><h3>想吃点坚果</h3><p>原味坚果和籽仁含不饱和脂肪。核桃仁 5 克搭南瓜籽仁 5 克，或单吃腰果 10 克。去壳后合计约 10 克，装一小包就够了。</p></div>
         <div><h3>想吃核桃酥那口脆</h3><p>原味全麦脆饼 20 克，或全粒黑麦脆片 20 克。要的是核桃香，也可以直接吃核桃仁 10 克。</p></div>
         <div><h3>想嚼点牛轧糖</h3><p>换原味烘黄豆 15 克，或烤鹰嘴豆 20 克。选熟的、不裹糖的。想吃点甜的，就吃当天那份水果。</p></div>
         <div><h3>连堂课，午饭还早</h3><p>纯燕麦片 20 克，用开水泡软。赶时间就带一小片全麦面包，约 30 克，不夹馅、不抹果酱。</p></div>
@@ -368,10 +429,11 @@ dialog{width:min(580px,95%);padding:0 20px;max-height:96dvh}
       <p>有肾病，或正用胰岛素、格列美脲等降糖药，调整饮食和运动前先问医生。突发心慌、手抖、出冷汗，尽快测血糖。若为低血糖，按医嘱及时补快速糖，不能靠坚果。意识不清时禁止喂食，立即拨打 120。</p>
     </article>
     <details><summary>怎样修改、保存和打印</summary>
-      <p>打开每日食谱，点“换早饭”等按钮，选一组搭配，也可以直接改菜名、分量和做法。点“保存修改”，一周食谱同步更新。下次点“选一组搭配”，可以找到最近保存的菜单。</p>
+      <p>在周表直接点菜名、水果或加餐。点“自己写”，可以只填一道菜，也能用顿号隔开写几道。点“保存修改”，当天和周表一起更新。以后在“选搭配”里的“最近保存”可以再用。</p>
       <p>修改只存于当前浏览器，不会改动别人的菜单。清除网站数据会丢失记录。想发给家人，打印时选“存储为 PDF”。</p>
     </details>
     <details><summary>查阅依据</summary>
+      <a href="https://www.tzhl.gov.cn/ztzl/zwzt/2023nzwzt/jkjyzl/art/2025/art_1b0cfdbacbef433ebf7d33515bf82cf4.html" target="_blank" rel="noopener">健康素养 · 原味坚果的分量</a>
       <a href="https://www.jingyuan.gov.cn/zfxxgk/bmhxzxxgk/xzxxgk/jax/fdzdgknr/spaq/art/2026/art_748920005f5345afbdeab155d07313c2.html" target="_blank" rel="noopener">预包装零食的含糖量和标签</a>
       <a href="https://www.nhc.gov.cn/cms-search/downFiles/052d122901f54a8aaea74edf68a2e78d.pdf" target="_blank" rel="noopener">国家卫生健康委 · 高血糖症营养和运动指导原则（2024 年版）</a>
       <a href="https://www.nhc.gov.cn/sps/c100088/202301/f01895a06c5349ef999f25da833c166d/files/1732844468278_20318.pdf#page=51" target="_blank" rel="noopener">国家卫生健康委 · 成人糖尿病食养指南（2023 年版）西南地区食谱</a>
@@ -538,6 +600,18 @@ snacks.push(
  ['蒸红薯','80 克','早上留一小块，及时冷藏，吃前热透。'],
  ['原味烘黑豆','15 克','选熟的、无糖衣、少盐的。']
 );
+
+snacks.push(
+ ['开心果仁','10 克','选原味的，去壳再称。'],
+ ['榛子仁','10 克','不裹糖衣，分成小包带去。'],
+ ['南瓜籽仁','10 克','选无盐原味，提前分装。'],
+ ['葵花籽仁','10 克','只称去壳的仁，别抓一大把。'],
+ ['混合坚果','10 克','核桃仁和腰果各 5 克，不加果干。'],
+ ['核桃配南瓜籽','合计 10 克','核桃仁和南瓜籽仁各 5 克。'],
+ ['松子仁','10 克','选原味，吃前倒出一小份。']
+);
+const snackOrder=[2,27,28,6,8,23,24,25,26,29,1,13,14,15,16,17,18,19,22,20,21,0,3,4,5,7,9,10,11,12];
+icons.pencil='M4 16 16 4q1-1 2 0l2 2q1 1 0 2L8 20l-5 1zM14 6l4 4';
 const days=Array.from('一二三四五六日');
 const dayMs=86400000;
 const iso=d=>new Date(d).toISOString().slice(0,10);
@@ -591,8 +665,9 @@ function plan(d){
   const mix=shuffle(grains.slice(0,10));
   const rice=shuffle(['白米饭','白米饭','白米饭','白米饭','白米饭',mix[0],mix[1]]);
   const f=shuffle([0,1,2,3,7,13,...(warm?[4,5,9,14,15,17,18,19,20]:[6,10,15])]).slice(0,7);
-  const dry=shuffle([13,14,15,16,17,18,19,22]),rest=shuffle([0,1,2,3,4,5,6,7,8,9,10,11,20,21]);
-  const bites=shuffle([...dry.slice(0,4),...rest.slice(0,3)]);
+  const dry=shuffle([13,14,15,16,17,18,19,22]),rest=shuffle([0,3,4,5,7,9,10,11,20,21]);
+  const nuts=shuffle([1,2,6,8,23,24,25,26,27,28,29]);
+  const bites=[nuts[0],dry[0],rest[0],nuts[1],dry[1],nuts[2],rest[1]];
   const b=breakfast[bs[i]];
   return [[...b.slice(0,4),b[4]||'noodle',drinks[i%3===2?1:0]],
     ...mains[i].map(id=>[...dishes[id],rice[i],'180']),
@@ -632,6 +707,13 @@ const noodleTip='照常吃面，三两先减到二两半，多烫点菜。';
 const note='一人份示例，按活动量、体重和血糖调整。用降糖药或有肾病，先问医生。';
 function mainMeal(a,i){
   const [dish,veg,protein,how,rice,weight]=a[i];
+  if(!weight)return `<article class="mainMeal">
+    <div class="mealTop">${label(i===1?'sun':'moon',names[i])}${swap(i)}</div>
+    <h2>${dish}</h2>${veg?'<p>'+veg+'</p>':''}
+    ${rice?'<p class="rice">'+rice+'</p>':''}
+    ${how?'<p class="method">'+how+'</p>':''}
+    ${/面条|面$|拉面|燃面|小面|干面/.test(dish+rice)?'<p class="alert">'+noodleTip+'</p>':/米饭|白饭/.test(rice+dish)?'<p class="alert">'+riceTip+'</p>':''}
+  </article>`;
   return `<article class="mainMeal">
     <div class="mealTop">${label(i===1?'sun':'moon',names[i])}${swap(i)}</div>
     <h2>${dish}、${veg}</h2>
@@ -642,20 +724,20 @@ function mainMeal(a,i){
   </article>`;
 }
 function dayPage(d){
-  const a=choices(d).map(r=>r.map(escapeText)), [name,,amount,how,kind,drink]=a[0], [snack,q,tip]=a[4];
+  const a=choices(d).map(r=>r.map(escapeText)), [name,side,amount,how,kind,drink]=a[0], [snack,q,tip]=a[4];
   return `<div class="day">
     ${paperTitle('一日食谱',title(d))}
-    <article class="morning">
+    <article class="morning ${kind==='custom'?'ownBreakfast':''}">
       <div class="mealTop">${label('rise','早饭')}${swap(0)}</div>
-      <h2>${name}</h2><p>${amount}</p><p>${drink}</p>
+      <h2>${name}</h2><p>${kind==='custom'?side:amount}</p><p>${drink}</p>
       <p class="method">${how}</p>
-      ${kind==='noodle'?'<p class="alert">'+noodleTip+'</p>':''}
-      ${drawing(kind==='soup'?'noodle':kind,amount.includes('鸡蛋'))}
+      ${(kind==='noodle'||(kind==='custom'&&/面条|面$|燃面|小面|干面/.test(name)))?'<p class="alert">'+noodleTip+'</p>':''}
+      ${kind==='custom'?'':drawing(kind==='soup'?'noodle':kind,amount.includes('鸡蛋'))}
     </article>
     <div class="pair">${mainMeal(a,1)}${mainMeal(a,2)}</div>
     <div class="extra">
       <div class="fruit"><div class="mealTop">${label('fruit','两餐之间')}${swap(3)}</div>
-        <p>上午吃${a[3][0]}，下午吃${a[3][1]}。</p>
+        <p>上午吃${a[3][0]}${a[3][1]?'，下午吃'+a[3][1]:''}。</p>
         <p>每次 100 克果肉，不榨汁。</p>
       </div>
       <div><div class="mealTop">${label('cup','课间饿了')}${swap(4)}</div>
@@ -666,7 +748,7 @@ function dayPage(d){
     <div class="hints">
       <p><b>在面馆</b>照常点喜欢的面，配个蛋或瘦肉，红油和芽菜少放点。</p>
       <p><b>在家里</b>菜和肉按生的净重称。红薯、玉米也算主食，吃了就少盛点饭。</p>
-      <p><b>在学校</b>饿了再加餐。用原味烘黄豆或全麦脆饼替换核桃酥、牛轧糖，一次选一样。</p>
+      <p><b>在学校</b>课间饿了再吃。原味坚果可以替代核桃酥，几种果仁合计约 10 克。</p>
       <p class="note">${note}</p>
     </div>
     <button class="more" data-tab="guide">办公室备什么、杂粮饭怎么煮 ${icon('next')}</button>
@@ -677,14 +759,15 @@ function weekPage(d){
   for(let i=0;i<7;i++){
     const dt=start(d)+i*dayMs,[b,l,s,f,t]=choices(dt).map(r=>r.map(escapeText));
     const date=new Date(dt),str=(date.getUTCMonth()+1)+'/'+date.getUTCDate();
-    const cell=(r,label)=>`<td data-name="${label}"><strong>${r[0]}</strong><span>${r[1]}</span><span>${r[4]}${r[5]}克</span></td>`;
-    rows+=`<tr class="${dt===realDay?'today':''}">
+    const button=(n,content)=>`<button type="button" class="editMeal" data-on="${dt}" data-label="${names[n]}" data-swap="${n}" aria-label="编辑周${days[i]}${names[n]}" title="编辑周${days[i]}${names[n]}">${content}</button>`;
+    const cell=(r,n)=>`<td data-name="${names[n]}">${button(n,`<strong>${r[0]}</strong>${line(r[1])}${line(n===0?r[5].replaceAll(' ',''):r[4]+(r[5]?r[5]+'克':''))}`)}</td>`;
+    rows+=`<tr class="${dt===realDay?'today':''} ${[b,l,s].some(r=>r[0].length>8||r[1].length>8)?'longRow':''}">
       <th scope="row"><button data-day="${dt}" aria-label="查看${md(dt)}的食谱">周${days[i]}<span>${str}</span></button></th>
-      <td data-name="早饭"><strong>${b[0]}</strong><span>${b[1]}</span><span>${b[5].replaceAll(' ','')}</span></td>
-      ${cell(l,'午饭')}${cell(s,'晚饭')}
-      <td data-name="水果与加餐"><span>${f.join(' / ')}</span><strong>${t[0]}</strong><span>${t[1]}</span></td></tr>`;
+      ${cell(b,0)}${cell(l,1)}${cell(s,2)}
+      <td data-name="水果与加餐">${button(3,line(f.filter(Boolean).join(' / ')))}${button(4,'<strong>'+t[0]+'</strong>'+line(t[1]))}</td></tr>`;
   }
   return `<div class="week">${paperTitle('一周食谱',range(d))}
+    <p class="tip">${icon('pencil')} 点一餐，选「自己写」，能填多道菜。</p>
     <table><thead><tr><th>日期</th><th>早饭</th><th>午饭</th><th>晚饭</th><th>水果与加餐</th></tr></thead>
     <tbody>${rows}</tbody></table>
     <div class="hints">
@@ -692,11 +775,13 @@ function weekPage(d){
       <p><b>早餐</b>普通干面 80 克作参考，配蛋、肉或豆制品，加蔬菜 100 克。</p>
       <p><b>蒸着吃</b>玉米和薯类称熟净重，搭配全麦馒头 40 克和蛋、鸡肉或豆花。</p>
       <p><b>午晚饭</b>饭称熟重。每顿蔬菜 200 克，配鱼或瘦肉约 90 克或老豆腐 150 克。</p>
-      <p><b>水果</b>按表中顺序，上午、下午各 100 克果肉。下方的加餐饿了再吃。</p>
+      <p><b>水果</b>按表中顺序，上午、下午各 100 克果肉。加餐饿了再吃。</p>
+      <p><b>坚果</b>选原味的，去壳后几种合起来约 10 克，替换糕点和糖果。</p>
       <p class="note">${note}</p>
     </div>
-    <p class="tip">点星期看当天做法。换菜或修改分量后，周表会一起更新。</p></div>`;
+    </div>`;
 }
+function line(s){return s?'<span>'+s+'</span>':''}
 function render(){
   document.body.classList.remove('printingSnacks');
   const guide=tab==='guide', week=tab==='week';
@@ -743,45 +828,101 @@ function buildEditor(row){
     el.onchange=()=>{const preset=Number(el.value)<fruits.length;$('#other'+k).hidden=preset;input.disabled=preset;if(!preset){input.value='';input.focus()}};
   }
 }
+// Custom entries use the same per-day slots as the preset menu.
+function freeEntry(i,r){
+  return i===0?r[4]==='custom':i===1||i===2?!r[5]:i===3?!r[1]||!fruits.includes(r[0])||!fruits.includes(r[1]):!r[1]||!r[2]||!snacks.some(x=>x[0]===r[0]);
+}
+function customFields(row){
+  const i=editing,holder=$('#fields');
+  const input=(k,label,hint,required=false,limit=36)=>`<label>${label}<input name="f${k}" type="text" maxlength="${limit}" ${required?'required':''} placeholder="${hint}" value="${escapeText(row?.[k]??'')}"></label>`;
+  const notes=(k)=>`<label>做法或备注（选填）<textarea name="f${k}" rows="2" maxlength="64" placeholder="比如少油、少放芽菜">${escapeText(row?.[k]??'')}</textarea></label>`;
+  let html;
+  if(i<3){
+    html=input(0,i===0?'早饭吃什么':'菜名','可以只写一道菜，也可以用顿号隔开',true)
+      +input(1,'再加几样（选填）',i===0?'比如水煮蛋、凉拌黄瓜':'比如炒莴笋、豌豆尖汤')
+      +input(i===0?5:4,i===0?'饮品或搭配（选填）':'主食和分量（选填）',i===0?'比如无糖豆浆 250 毫升':'比如白米饭 150 克',false,20)+notes(3);
+  }else if(i===3){
+    html=input(0,'上午水果','比如耙耙柑',true,10)+input(1,'下午水果（选填）','比如青脆李',false,10);
+  }else{
+    html=input(0,'课间吃什么','比如核桃仁、南瓜籽仁',true,18)+input(1,'分量（选填）','比如合计 10 克',false,15)+notes(2);
+  }
+  holder.innerHTML=html;
+}
+function editorMode(free,row){
+  const editor=$('#editor');
+  editor.classList.toggle('custom',free);
+  $('#manual').setAttribute('aria-pressed',String(free));
+  $('#preset').setAttribute('aria-pressed',String(!free));
+  if(free)customFields(row);else buildEditor(row);
+  $('.body').scrollTop=0;
+}
 function openPicker(btn){
-  editing=Number(btn.dataset.swap);editingDay=selected;
-  const i=editing, curr=choices(selected)[i], past=recent(i);
-  const list=i===0?breakfast.map(r=>[...r.slice(0,4),r[4]||'noodle',curr[5]]):i===3?[]:i===4?[...snacks.slice(13),...snacks.slice(0,13)]:dishes.map(r=>[...r,...curr.slice(4)]);
+  editing=Number(btn.dataset.swap);editingDay=btn.dataset.on===undefined?selected:Number(btn.dataset.on);
+  const i=editing, curr=choices(editingDay)[i], past=recent(i);
+  const list=i===0?breakfast.map(r=>[...r.slice(0,4),r[4]||'noodle',drinks.includes(curr[5])?curr[5]:drinks[0]]):i===3?[]:i===4?snackOrder.map(k=>snacks[k]):dishes.map(r=>[...r,...(curr[5]?curr:plan(editingDay)[i]).slice(4)]);
   library=[curr,...past,...list];
-  const caption=r=>i===3?r.join('、'):i===0?r[0]:r[0]+' · '+r[1];
+  const caption=r=>i===3?r.filter(Boolean).join('、'):i===0?r[0]:r.slice(0,2).filter(Boolean).join(' · ');
   const options=(label,begin,end)=>end===begin?'':'<optgroup label="'+label+'">'+library.slice(begin,end).map((r,n)=>'<option value="'+(begin+n)+'">'+escapeText(caption(r))+'</option>').join('')+'</optgroup>';
-  $('#choiceTitle').textContent=md(selected)+' · 换'+names[i];
+  $('#choiceTitle').textContent=md(editingDay)+' · 周'+days[weekday(editingDay)]+' · '+names[i];
   $('#options').innerHTML=`<form id="editor">
+    <div class="switch"><button type="button" id="preset">选搭配</button><button type="button" id="manual">${icon('pencil')} 自己写</button></div>
     <div class="body">
     <label class="recipe">选一组搭配<select id="recipe"><option value="0">当前 · ${escapeText(caption(curr))}</option>
-    ${options('最近保存',1,1+past.length)}${options('家常搭配',1+past.length,library.length)}</select></label>
+    ${options('最近保存',1,1+past.length)}${i===4?options('原味坚果和籽仁',1+past.length,12+past.length)+options('谷物、豆类和其他',12+past.length,library.length):options('家常搭配',1+past.length,library.length)}</select></label>
     <div id="fields"></div>
     <p class="saveNote">可以直接改写，保存后可在这台设备上重复选用。</p>
     </div>
     <div class="actions"><button type="button" id="reset">恢复当天默认</button><button class="primary" type="submit">保存修改</button></div>
   </form>`;
-  buildEditor(curr);
+  let draft=freeEntry(i,curr)?curr:undefined;
+  const saveDraft=()=>{if($('#editor').classList.contains('custom')){
+    draft=[];$('#fields').querySelectorAll('[name]').forEach(el=>draft[Number(el.name.slice(1))]=el.value);
+  }};
+  $('#manual').onclick=()=>{
+    if($('#editor').classList.contains('custom'))return;
+    editorMode(true,draft);$('#fields input').focus();
+  };
+  $('#preset').onclick=()=>{
+    if(!$('#editor').classList.contains('custom'))return;
+    saveDraft();$('#recipe').value='0';
+    editorMode(false,freeEntry(i,curr)?plan(editingDay)[i]:curr);
+    if(freeEntry(i,curr)){
+      const defaultRow=plan(editingDay)[i];
+      const k=list.findIndex(r=>r[0]===defaultRow[0]);
+      if(k>=0)$('#recipe').value=String(1+past.length+k);
+      else{$('#recipe').options[0].textContent='当天默认 · '+caption(defaultRow); library[0]=defaultRow;}
+    }
+  };
+  editorMode(freeEntry(i,curr),curr);
   $('#recipe').onchange=e=>{
     const k=Number(e.target.value),r=library[k].slice();
+    if(freeEntry(i,r)){editorMode(true,r);return}
     if(k>past.length && i===0)r[5]=drinks[$('#drink').value];
     if(k>past.length && (i===1||i===2)){r[4]=grains[$('#grain').value];r[5]=$('#fields [name=f5]').value||'180'}
     buildEditor(r);
   };
-  $('#reset').onclick=()=>{const a=plan(editingDay)[i];buildEditor(a);$('#recipe').options[0].textContent='当天默认 · '+caption(a);library[0]=a;$('#recipe').value=0;$('.body').scrollTop=0};
+  $('#reset').onclick=()=>{const a=plan(editingDay)[i];draft=null;editorMode(false,a);$('#recipe').options[0].textContent='当天默认 · '+caption(a);library[0]=a;$('#recipe').value=0;$('.body').scrollTop=0};
   $('#editor').onsubmit=e=>{
     e.preventDefault();
     const input=k=>$('#editor [name=f'+k+']').value.trim().replace(/\s+/g,' ');
-    const blank=[...$('#editor').querySelectorAll('input:enabled,textarea:enabled')].find(el=>!el.value.trim());
+    const blank=[...$('#editor').querySelectorAll('input:enabled:required,textarea:enabled:required')].find(el=>!el.value.trim());
     if(blank){blank.value='';blank.reportValidity();return}
     let row;
-    if(i===0)row=[...([0,1,2,3].map(input)),$('#fields').dataset.kind,drinks[$('#drink').value]];
+    if($('#editor').classList.contains('custom')){
+      if(i===0)row=[input(0),input(1),'',input(3),'custom',input(5)];
+      else if(i<3)row=[input(0),input(1),'',input(3),input(4),''];
+      else if(i===3)row=[input(0),input(1)];
+      else row=[input(0),input(1),input(2)];
+    }else if(i===0)row=[...([0,1,2,3].map(input)),$('#fields').dataset.kind,drinks[$('#drink').value]];
     else if(i===3)row=[0,1].map(k=>fruits[$('#fruit'+k).value]||input(k));
     else if(i===4)row=[0,1,2].map(input);
     else row=[...([0,1,2,3].map(input)),grains[$('#grain').value],String(Number(input(5)))];
     persist(editingDay,i,row);
     $('#choices').close();render();
-    $('[data-swap="'+i+'"]').focus({preventScroll:true});
+    const focus=(tab==='week'?'[data-on="'+editingDay+'"]':'')+'[data-swap="'+i+'"]';
+    $(focus)?.focus({preventScroll:true});
   };
+  $('#notice').textContent='';
   $('#choices').showModal();$('.body').scrollTop=0;
 }
 $('#close').onclick=()=>$('#choices').close();
