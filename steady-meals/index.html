@@ -349,6 +349,82 @@ dialog{width:min(580px,95%);padding:0 20px;max-height:96dvh}
   .week:has(.longRow) th,.week:has(.longRow) td{padding-top:1.3mm;padding-bottom:1.3mm}
   .week:has(.longRow) .hints{line-height:1.4}
 }
+/* 血糖常识 */
+#learn{max-width:940px;margin:40px auto 0;font-size:19px;line-height:1.75}
+#learn h1{font-size:34px}
+#learn h2{font-size:26px;margin-bottom:13px}
+#learn .leadIn{color:var(--muted);margin:8px 0 23px}
+#learn .levels{font-variant-numeric:tabular-nums;font-size:20px}
+#learn .levels th,#learn .levels td{padding:14px 8px;text-align:center}
+#learn .levels th:first-child{text-align:left;width:28%;padding-left:16px}
+#learn .levels th:nth-child(2){width:21%}
+#learn .levels th:nth-child(3){width:27%}
+#learn .levels th:last-child{width:24%}
+#learn .levels th span{display:block;font-size:17px}
+#learn .levels td:nth-child(3){font-weight:650;color:var(--blue);background:#f4f9ff}
+#learn .levels td:last-child{font-weight:650}
+#learn .example{background:var(--soft);padding:16px 19px;border-radius:10px;margin:22px 0}
+#learn .example b,#learn .reading b{margin-right:12px}
+#learn .seek b{color:#b12726}
+#learn p+p{margin-top:10px}
+#learn article{padding:26px 0 0;margin-top:26px;border-top:1px solid var(--line)}
+#learn .eatMove{display:grid;grid-template-columns:202px 1fr;gap:28px;align-items:center}
+.plate svg{width:100%;height:auto}
+#learn .rhymes b{margin-right:4px}
+#learn .safe{margin:22px 0 32px;color:var(--muted)}
+#learn .learnExtra{border-top:1px solid var(--line);padding:16px 0}
+.learnExtra summary{font-weight:600}
+#learn .learnExtra p{margin-top:10px}
+.learnRef{display:none}
+@media screen and (min-width:781px) and (max-width:1040px){
+ .bar{grid-template-columns:auto 1fr auto}
+ nav{justify-content:center;gap:14px}
+ nav button{font-size:17px}
+ .brand{font-size:21px}
+ #learn .levels{font-size:18px}
+}
+@media screen and (max-width:780px){
+ nav{gap:0;justify-content:space-between}
+ nav button{padding:3px 2px 0;font-size:clamp(16px,4.6vw,18px)}
+ #learn{margin:22px auto 0;font-size:18px;line-height:1.67}
+ #learn h1{font-size:27px}
+ #learn h2{font-size:22px}
+ #learn .leadIn{margin-bottom:15px}
+ #learn .levels{font-size:18px}
+ #learn .levels tr{margin:0 0 12px;padding-bottom:7px;border:0}
+ #learn .levels th:first-child{width:100%;padding:8px 12px;display:flex;align-items:center;justify-content:space-between;background:var(--soft);color:var(--blue);border-radius:8px}
+ #learn .levels td{display:flex;justify-content:space-between;align-items:baseline;gap:3px;padding:5px 10px;border:0}
+ #learn .levels td:nth-child(3){background:white}
+ #learn .levels td:before{content:attr(data-range);color:var(--muted);font-size:17px;font-weight:450}
+ #learn .levels th span{font-size:16px}
+ #learn .example{margin:6px 0 16px;padding:13px 15px}
+ #learn article{padding-top:19px;margin-top:19px}
+ #learn .eatMove{display:block}
+ #learn .plate{margin:4px auto 17px;width:198px}
+ #learn .rhymes b{display:block}
+ #learn .rhymes p+p{margin-top:14px}
+}
+@media screen and (max-width:365px){
+ #learn .levels td,#learn .levels th:first-child{font-size:17px;padding:6px 3px}
+ #learn .levels td:before{font-size:16px}
+}
+@media print{
+ #learn{margin:0;width:100%;font-size:13pt;line-height:1.36}
+ #learn h1{font-size:23pt;color:var(--blue)}
+ #learn .leadIn{margin:1.5mm 0 3mm}
+ #learn .levels{font-size:13pt;line-height:1.36}
+ #learn .levels th,#learn .levels td,#learn .levels th:first-child{padding:1.2mm 1.1mm}
+ #learn .levels th:first-child{width:29%}
+ #learn .levels th span{font-size:12pt}
+ #learn .example{padding:2mm 3mm;margin:2mm 0}
+ #learn p+p{margin-top:1mm}
+ #learn article{padding-top:2.4mm;margin-top:2.4mm}
+ #learn h2{font-size:16pt;margin-bottom:1.8mm}
+ #learn .eatMove{grid-template-columns:40mm 1fr;gap:4mm}
+ #learn .safe{margin:2mm 0}
+ #learn .learnRef{display:block;color:var(--muted);border-top:1px solid var(--line);margin-top:2mm;padding-top:1.8mm;font-size:12pt}
+}
+@media print{#learn .plate text{font-size:23.5px}}
 
   </style>
 </head>
@@ -363,10 +439,11 @@ dialog{width:min(580px,95%);padding:0 20px;max-height:96dvh}
       </svg>
       <span>稳糖生活计划</span>
     </div>
-    <nav aria-label="食谱和备餐">
+    <nav aria-label="食谱与血糖常识">
       <button data-tab="day" aria-pressed="true">每日食谱</button>
       <button data-tab="week" aria-pressed="false">一周食谱</button>
       <button data-tab="guide" aria-pressed="false">备餐指南</button>
+      <button data-tab="learn" aria-pressed="false">血糖常识</button>
     </nav>
     <button class="primary" id="print"></button>
   </div>
@@ -440,6 +517,78 @@ dialog{width:min(580px,95%);padding:0 20px;max-height:96dvh}
       <a href="https://www.niddk.nih.gov/health-information/diabetes/overview/what-is-diabetes/prediabetes-insulin-resistance" target="_blank" rel="noopener">美国国立糖尿病、消化和肾脏疾病研究所 · 胰岛素抵抗与糖尿病前期</a>
       <a href="https://www.cdc.gov/diabetes/treatment/treatment-low-blood-sugar.html" target="_blank" rel="noopener">美国疾控中心 · 低血糖处理</a>
     </details>
+  </section>
+  <section id="learn" hidden aria-labelledby="learnTitle">
+    <h1 id="learnTitle">血糖报告怎么看</h1>
+    <p class="leadIn">适用于非孕成年人。血糖看医院静脉血浆检测结果。</p>
+    <table class="levels" aria-label="血糖与糖化血红蛋白分界值">
+      <thead><tr><th scope="col">检查项目</th><th scope="col">低于前期界值</th><th scope="col">糖尿病前期范围</th><th scope="col">糖尿病诊断界值</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">空腹血糖<span>mmol/L</span></th><td data-range="低于前期界值">＜6.1</td><td data-range="糖尿病前期范围">6.1 至不足 7.0</td><td data-range="糖尿病诊断界值">≥7.0</td></tr>
+        <tr><th scope="row">糖耐量试验 2 小时血糖<span>mmol/L</span></th><td data-range="低于前期界值">＜7.8</td><td data-range="糖尿病前期范围">7.8 至不足 11.1</td><td data-range="糖尿病诊断界值">≥11.1</td></tr>
+        <tr><th scope="row">糖化血红蛋白<span>HbA1c</span></th><td data-range="低于前期界值">＜5.7%</td><td data-range="糖尿病前期范围">5.7% 至不足 6.5%</td><td data-range="糖尿病诊断界值">≥6.5%</td></tr>
+      </tbody>
+    </table>
+    <p class="example"><b>同样是 6.5</b>空腹 6.5 mmol/L 属前期范围，糖化血红蛋白 6.5% 已达诊断界值。</p>
+    <div class="reading">
+      <p><b>空腹</b>至少 8 小时没摄入热量。空腹血糖低于 3.9 mmol/L 也要留意。</p>
+      <p><b>糖耐量试验（OGTT）</b>服 75 克葡萄糖后 2 小时抽血，普通饭后血糖不能套用。</p>
+      <p><b>糖化血红蛋白</b>看近 2～3 个月的平均血糖，诊断要用标准化检测结果。</p>
+      <p class="seek"><b>什么时候去医院</b>任一项达到诊断界值就尽快就诊。没有典型症状，通常要改日复查确认。家用血糖仪不能确诊。</p>
+    </div>
+    <article class="terms">
+      <h2>胰岛素抵抗和糖尿病有什么关系？</h2>
+      <p>胰岛素帮助身体利用血液里的葡萄糖。肌肉、肝脏对它的反应变弱，叫<b>胰岛素抵抗</b>。起初胰腺会多分泌一些，血糖可能还正常。</p>
+      <p><b>糖尿病</b>以血糖持续升高为特征。血糖高于正常、还没达到诊断界值，称为<b>糖尿病前期</b>。改善饮食、多运动，能降低发展为 2 型糖尿病的风险。</p>
+    </article>
+    <article class="habits">
+      <h2>吃饭、运动，记住这四句</h2>
+      <div class="eatMove">
+        <div class="plate" role="img" aria-label="半盘非淀粉类蔬菜，四分之一盘鱼肉蛋豆，四分之一盘主食">
+          <svg viewBox="0 0 220 220" aria-hidden="true">
+            <circle cx="110" cy="110" r="107" fill="white" stroke="#afcde9" stroke-width="2"/>
+            <path d="M108 16a94 94 0 0 0 0 188Z" fill="#155ab5"/>
+            <path d="M112 16a94 94 0 0 1 92 92h-92Z" fill="#c5defd"/>
+            <path d="M112 204a94 94 0 0 0 92-92h-92Z" fill="#e6f2ff"/>
+            <g text-anchor="middle" font-size="19" font-weight="600" fill="#123762">
+              <text x="66" y="104" fill="white">蔬菜</text><text x="66" y="132" fill="white">一半</text>
+              <text x="151" y="66">鱼肉</text><text x="151" y="90">蛋豆</text><text x="153" y="154">主食</text>
+            </g>
+          </svg>
+        </div>
+        <div class="rhymes">
+          <p><b>青菜占一半，另一半平分。</b>鱼肉蛋豆和主食各占四分之一。玉米、红薯也算主食。</p>
+          <p><b>面少半两，蛋菜跟上。</b>三两先试二两半，添个蛋、烫把菜。燃面少放红油和芽菜。</p>
+          <p><b>课间起身，饭后走走。</b>从 10 分钟起步，逐渐达到每周至少 150 分钟中等强度运动。可分 5 天快走，每天 30 分钟。</p>
+          <p><b>一周练两次，力量别落下。</b>可做椅子起坐或靠墙俯卧撑，两次至少隔 48 小时。</p>
+        </div>
+      </div>
+      <p class="safe">用胰岛素或易引起低血糖的药，调整饮食和运动前先问医生。运动时胸痛、明显气短，立即停下并及时就医。</p>
+    </article>
+    <details class="learnExtra">
+      <summary>上午老是饿，就是胰岛素抵抗吗？</summary>
+      <p>单凭容易饿、爱吃面或一次血糖偏高，都判断不了。胰岛素抵抗的人常常没有明显症状。平时先记下早饭的时间、搭配和几点开始饿，带着化验单一起问医生。</p>
+      <p>2 型糖尿病常伴有胰岛素抵抗。胰腺分泌的胰岛素逐渐赶不上身体的需要时，血糖就会升高。长期血糖过高会损伤血管和神经，影响心脏、肾脏和眼睛。</p>
+    </details>
+    <details class="learnExtra">
+      <summary>化验单上还有“随机血糖”，怎么看？</summary>
+      <p>随机血糖指一天中任意时间的血糖。若明显口渴、多尿或无故消瘦，同时医院随机静脉血糖达到 11.1 mmol/L 或以上，符合糖尿病诊断标准，应尽快就医。随机血糖不能用来划分糖尿病前期。</p>
+    </details>
+    <details class="learnExtra">
+      <summary>处在临界范围，下一步做什么？</summary>
+      <p>带上化验单和采血时间去门诊。空腹血糖达到 6.1 mmol/L 或糖化血红蛋白达到 5.7% 时，医生可能建议做糖耐量试验。空腹一项正常，也可能有糖耐量异常。</p>
+      <p>确认为糖尿病前期后，按医生安排定期复查。已经确诊糖尿病的人，控糖目标要和医生商量，不能照搬表里的诊断界值。</p>
+    </details>
+    <details class="learnExtra">
+      <summary>查看参考依据</summary>
+      <p>血糖分界值采用中国指南的静脉血浆葡萄糖标准。糖化血红蛋白前期范围参考中国成人糖尿病前期专家共识。</p>
+      <a target="_blank" rel="noopener" href="https://doi.org/10.3760/cma.j.cn115791-20241203-00705">中华医学会糖尿病学分会 · 中国糖尿病防治指南（2024 版）</a>
+      <a target="_blank" rel="noopener" href="https://seleguide.yiigle.com/uploads/guide_html/5377.html">中国成人糖尿病前期干预的专家共识（2023 版）</a>
+      <a target="_blank" rel="noopener" href="https://www.nhc.gov.cn/cms-search/downFiles/052d122901f54a8aaea74edf68a2e78d.pdf">国家卫生健康委 · 高血糖症营养和运动指导原则（2024 年版）</a>
+      <a target="_blank" rel="noopener" href="https://www.niddk.nih.gov/health-information/diabetes/overview/what-is-diabetes/prediabetes-insulin-resistance">美国国立糖尿病、消化和肾脏疾病研究所 · 胰岛素抵抗</a>
+      <a target="_blank" rel="noopener" href="https://www.cdc.gov/diabetes/healthy-eating/diabetes-meal-planning.html">美国疾控中心 · 餐盘搭配</a>
+    </details>
+    <p class="learnRef">依据《中国糖尿病防治指南（2024 版）》及中国成人糖尿病前期专家共识（2023 版）。</p>
   </section>
   <noscript>请在浏览器中启用 JavaScript，再查看食谱。</noscript>
   <p id="notice" role="status"></p>
@@ -626,7 +775,8 @@ const range=d=>{const a=start(d),b=a+6*dayMs; return full(a)+' — '+(year(a)===
 const parse=s=>/^\d{4}-\d{2}-\d{2}$/.test(s)&&Number.isFinite(Date.parse(s))&&iso(Date.parse(s))===s?Date.parse(s):null;
 const params=new URLSearchParams(location.search);
 let realDay=today(),selected=parse(params.get('date'))??realDay;
-let tab=params.get('view')==='week'?'week':'day',editing,editingDay;
+const initialTab=()=>['learn','week','guide'].includes(new URLSearchParams(location.search).get('view'))?new URLSearchParams(location.search).get('view'):'day';
+let tab=initialTab(),editing,editingDay;
 const memory=new Map(), prefix='yibin-menu-v3-';
 function read(key){
   if(memory.has(key))return memory.get(key);
@@ -784,14 +934,20 @@ function weekPage(d){
 function line(s){return s?'<span>'+s+'</span>':''}
 function render(){
   document.body.classList.remove('printingSnacks');
-  const guide=tab==='guide', week=tab==='week';
+  const guide=tab==='guide', week=tab==='week',learn=tab==='learn';
   document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tab===tab));
   $('#guide').hidden=!guide;
-  $('.tools').hidden=guide;
-  $('#paper').hidden=guide;
+  $('#learn').hidden=!learn;
+  $('.tools').hidden=guide||learn;
+  $('#paper').hidden=guide||learn;
   $('#print').hidden=guide;
   document.title=(guide?'备餐指南':week?'一周食谱 '+iso(start(selected)):'一日食谱 '+iso(selected))+' · 稳糖生活计划';
   if(guide)return;
+  if(learn){
+    document.title='血糖常识 · 稳糖生活计划';
+    $('#print').innerHTML=icon('print')+'打印本页';
+    return;
+  }
   $('#print').innerHTML=icon('print')+(week?'打印一周':'打印当天');
   $('#dateTitle').textContent=week?range(selected):title(selected);
   if(week&&year(start(selected))!==year(start(selected)+6*dayMs)){
@@ -930,8 +1086,18 @@ $('#choices').onclick=e=>{if(e.target===$('#choices'))$('#choices').close()};
 document.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;
   const {day,swap,tab:view}=b.dataset;
-  if(day||view){if(day)selected=Number(day);tab=view||'day';render();if(b.hasAttribute('data-snacks'))$('#snackGuide').scrollIntoView();else window.scrollTo(0,0)}
+  if(day||view){if(day)selected=Number(day);tab=view||'day';
+    if(location.protocol==='https:'||location.protocol==='http:'){
+      const address=new URL(location.href);
+      if(tab==='day')address.searchParams.delete('view');else address.searchParams.set('view',tab);
+      if(address.href!==location.href)history.pushState({date:selected},'',address);
+    }
+    render();if(b.hasAttribute('data-snacks'))$('#snackGuide').scrollIntoView();else window.scrollTo(0,0)}
   if(swap!==undefined)openPicker(b);
+});
+window.addEventListener('popstate',event=>{
+  if($('#choices').open)$('#choices').close();
+  tab=initialTab();selected=event.state?.date??selected;render();
 });
 $('#pick').innerHTML=icon('calendar');
 $('#pick').onclick=()=>{
